@@ -331,8 +331,6 @@ export async function fetchMediaPage(request: MediaPageQuery): Promise<MediaPage
   if (hasValidYearFilter && completedYear) {
     const startOfYear = `${completedYear}-01-01`;
     const startOfNextYear = `${Number(completedYear) + 1}-01-01`;
-    // A data no registro de conclusão prevalece. completed_year é usado apenas
-    // para itens antigos que ainda não têm uma data registrada nessa tabela.
     query = query
       .gte(`matching_completion.${completionRelation.dateColumn}`, startOfYear)
       .lt(`matching_completion.${completionRelation.dateColumn}`, startOfNextYear)
@@ -371,6 +369,14 @@ export async function fetchMediaPage(request: MediaPageQuery): Promise<MediaPage
     nextCursor: hasMore ? getPageCursor(rows.at(-1), column) : null,
     total: count ?? items.length,
   };
+}
+
+export async function fetchProfileLibrary(ownerId: string) {
+  const { data, error } = await supabase.rpc("get_profile_library", { p_owner_id: ownerId });
+
+  if (error) throw error;
+
+  return ((data ?? []) as MediaItemRow[]).map(normalizeMediaItem);
 }
 
 export async function fetchWishlistMedia(type: MediaItem["type"]) {
@@ -1037,7 +1043,6 @@ let offlineSyncInFlight: Promise<boolean> | null = null;
 async function withCrossTabSyncLock(task: () => Promise<boolean>) {
   if (typeof navigator === "undefined" || !navigator.locks) return task();
 
-  // ifAvailable: se outra aba já está sincronizando, esta não repete as mesmas operações.
   const result = await navigator.locks.request(SYNC_LOCK_NAME, { ifAvailable: true }, (lock) => lock ? task() : Promise.resolve(false));
 
   return Boolean(result);

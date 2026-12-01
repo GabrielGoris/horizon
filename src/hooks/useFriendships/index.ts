@@ -1,0 +1,94 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useToast } from "../../components/ToastProvider/hooks/useToast";
+import { supabase } from "../../lib/supabase";
+import { acceptFriendRequest, fetchFriendships, removeFriendship, sendFriendRequest } from "../../services/friendshipService";
+import type { FriendshipRelation, FriendshipWithProfile } from "../../services/friendshipService/types";
+
+export function useFriendships() {
+  const { notify } = useToast();
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [friendships, setFriendships] = useState<FriendshipWithProfile[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [busyUserId, setBusyUserId] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    setFriendships(await fetchFriendships());
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    void supabase.auth.getSession().then(({ data }) => {
+      if (isMounted) setCurrentUserId(data.session?.user.id ?? null);
+    });
+
+    fetchFriendships()
+      .then((nextFriendships) => {
+        if (isMounted) setFriendships(nextFriendships);
+      })
+      .catch((error) => {
+        console.error(error);
+        if (isMounted) notify({ tone: "error", title: "Amigos indisponíveis", message: "Não foi possível carregar suas amizades." });
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [notify]);
+
+  const byUserId = useMemo(
+    () => new Map(friendships.map((friendship) => [friendship.profile.user_id, friendship])),
+    [friendships],
+  );
+
+  const getRelation = useCallback((userId: string): FriendshipRelation => {
+    if (userId === currentUserId) return "self";
+    return byUserId.get(userId)?.relation ?? "none";
+  }, [byUserId, currentUserId]);
+
+  const runAction = useCallback(async (userId: string, action: () => Promise<void>, successMessage: string) => {
+    setBusyUserId(userId);
+    try {
+      await action();
+      await refresh();
+      notify({ tone: "success", title: "Amizades", message: successMessage });
+    } catch (error) {
+      console.error(error);
+      notify({ tone: "error", title: "Ação não concluída", message: error instanceof Error ? error.message : "Tente novamente." });
+    } finally {
+      setBusyUserId(null);
+    }
+  }, [notify, refresh]);
+
+  const sendRequest = useCallback((userId: string) => runAction(userId, () => sendFriendRequest(userId), "Pedido de amizade enviado."), [runAction]);
+
+  const acceptRequest = useCallback((userId: string) => {
+    const friendship = byUserId.get(userId);
+    if (!friendship) return Promise.resolve();
+    return runAction(userId, () => acceptFriendRequest(friendship.id), "Agora vocês são amigos.");
+  }, [byUserId, runAction]);
+
+  const removeRelation = useCallback((userId: string) => {
+    const friendship = byUserId.get(userId);
+    if (!friendship) return Promise.resolve();
+    const message = friendship.relation === "friends" ? "Amizade desfeita." : "Pedido removido.";
+    return runAction(userId, () => removeFriendship(friendship.id), message);
+  }, [byUserId, runAction]);
+
+  return {
+    acceptRequest,
+    busyUserId,
+    friends: friendships.filter((friendship) => friendship.relation === "friends"),
+    getRelation,
+    isLoading,
+    receivedRequests: friendships.filter((friendship) => friendship.relation === "pending_received"),
+    removeRelation,
+    sendRequest,
+    sentRequests: friendships.filter((friendship) => friendship.relation === "pending_sent"),
+  };
+}
+
+export type FriendshipsState = ReturnType<typeof useFriendships>;
