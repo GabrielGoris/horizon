@@ -6,7 +6,7 @@ import type { RecommendationWithProfile } from "../../../../services/recommendat
 import type { MediaStatus } from "../../../../types";
 import type { UseRecommendationInboxParams } from "../types";
 
-export function useRecommendationInbox({ scope, onAccepted }: UseRecommendationInboxParams) {
+export function useRecommendationInbox({ scope, onAccepted, onOpenMedia }: UseRecommendationInboxParams) {
   const { notify } = useToast();
   const pendingCounts = usePendingRecommendations();
   const pendingForScope = scope === "all"
@@ -61,8 +61,9 @@ export function useRecommendationInbox({ scope, onAccepted }: UseRecommendationI
       message: accepted.wasAlreadyInLibrary
         ? `“${recommendation.media.title}” já estava na sua lista e agora aparece como recomendação.`
         : `“${recommendation.media.title}” entrou na sua lista como recomendação.`,
+      action: { label: "Abrir dossiê", onAction: () => onOpenMedia(accepted.mediaItemId) },
     });
-  }), [notify, onAccepted, respond]);
+  }), [notify, onAccepted, onOpenMedia, respond]);
 
   const decline = useCallback(() => respond((recommendation) => declineRecommendation(recommendation.id)), [respond]);
 

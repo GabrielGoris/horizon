@@ -10,6 +10,7 @@ export interface InitialScreenProps {
 
 export type StatusFilter = "all" | MediaStatus;
 export type MediaFormatFilter = "all" | "movie" | "series";
+export type OriginFilter = "all" | "recommended";
 export type GamePlatformFilter = "all" | GamePlatformOption["label"];
 
 export type SortMode =
@@ -28,6 +29,7 @@ export interface LibraryFilterState {
   activeTab: string;
   completedYearFilter: string;
   gamePlatformFilter: GamePlatformFilter;
+  originFilter: OriginFilter;
   isFiltersOpen: boolean;
   mediaFormatFilter: MediaFormatFilter;
   sortMode: SortMode;

@@ -57,6 +57,7 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
     completedYearFilter: filters.completedYearFilter,
     gamePlatformFilter: filters.gamePlatformFilter,
     mediaFormatFilter: filters.mediaFormatFilter,
+    originFilter: filters.originFilter,
     searchQuery: debouncedSearchQuery,
     sortMode: filters.sortMode,
     statusFilter: filters.statusFilter,
@@ -125,6 +126,7 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
   const recommendationInbox = useRecommendationInbox({
     scope: debouncedSearchQuery.trim() ? undefined : activeTab === "overview" ? "all" : activeCategory?.id,
     onAccepted: () => libraryPage.refresh(),
+    onOpenMedia: (mediaItemId) => void openMediaById(mediaItemId).catch((error) => console.error(error)),
   });
   const recommendationsModal = useRecommendationsModal(
     recommendationInbox.recommendations,

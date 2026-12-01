@@ -26,6 +26,7 @@ function saveLockedFilterPreset(activeTab: string, filterState: LibraryFilterSta
     completedYearFilter: filterState.completedYearFilter,
     gamePlatformFilter: filterState.gamePlatformFilter,
     mediaFormatFilter: filterState.mediaFormatFilter,
+    originFilter: filterState.originFilter,
     sortMode: filterState.sortMode,
     statusFilter: filterState.statusFilter,
   };
@@ -43,6 +44,7 @@ function getDefaultFilterState(activeTab: string): LibraryFilterState {
     completedYearFilter: "",
     gamePlatformFilter: "all",
     mediaFormatFilter: "all",
+    originFilter: "all",
     sortMode: "title_asc",
     statusFilter: "all",
   };
@@ -50,7 +52,8 @@ function getDefaultFilterState(activeTab: string): LibraryFilterState {
   return {
     activeTab,
     isFiltersOpen: false,
-    ...(getLockedFilterPreset(activeTab) ?? defaultPreset),
+    ...defaultPreset,
+    ...getLockedFilterPreset(activeTab),
   };
 }
 
@@ -77,6 +80,7 @@ export function useLibraryFilters(activeTab: string) {
     gamePlatformFilter,
     isFiltersOpen,
     mediaFormatFilter,
+    originFilter,
     sortMode,
     statusFilter,
   } = activeFilterState;
@@ -85,6 +89,7 @@ export function useLibraryFilters(activeTab: string) {
     statusFilter !== "all" ||
     mediaFormatFilter !== "all" ||
     gamePlatformFilter !== "all" ||
+    originFilter !== "all" ||
     /^\d{4}$/.test(completedYearFilter) ||
     sortMode !== "title_asc";
 
@@ -99,10 +104,12 @@ export function useLibraryFilters(activeTab: string) {
     isLocked,
     isFiltersOpen,
     mediaFormatFilter,
+    originFilter,
     setCompletedYearFilter: (nextCompletedYearFilter: string) => updateFilterState(activeTab, setFilterState, { completedYearFilter: nextCompletedYearFilter }),
     setGamePlatformFilter: (nextGamePlatformFilter: LibraryFilterState["gamePlatformFilter"]) => updateFilterState(activeTab, setFilterState, { gamePlatformFilter: nextGamePlatformFilter }),
     setIsFiltersOpen: (nextIsFiltersOpen: boolean) => updateFilterState(activeTab, setFilterState, { isFiltersOpen: nextIsFiltersOpen }),
     setMediaFormatFilter: (nextMediaFormatFilter: "all" | "movie" | "series") => updateFilterState(activeTab, setFilterState, { mediaFormatFilter: nextMediaFormatFilter }),
+    setOriginFilter: (nextOriginFilter: LibraryFilterState["originFilter"]) => updateFilterState(activeTab, setFilterState, { originFilter: nextOriginFilter }),
     setSortMode: (nextSortMode: LibraryFilterState["sortMode"]) => updateFilterState(activeTab, setFilterState, { sortMode: nextSortMode }),
     setStatusFilter: (nextStatusFilter: LibraryFilterState["statusFilter"]) => updateFilterState(activeTab, setFilterState, { statusFilter: nextStatusFilter }),
     sortMode,

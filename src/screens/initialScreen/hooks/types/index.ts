@@ -39,4 +39,5 @@ export type RecommendationInboxScope = MediaType | "all";
 export type UseRecommendationInboxParams = {
   scope?: RecommendationInboxScope;
   onAccepted: () => unknown;
+  onOpenMedia: (mediaItemId: string) => void;
 };

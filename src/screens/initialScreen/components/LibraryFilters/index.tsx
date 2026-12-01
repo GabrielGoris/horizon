@@ -6,6 +6,7 @@ import { GAME_PLATFORM_OPTIONS } from "../../../../consts/gamePlatforms";
 import { getMediaStatusLabel, getMediaStatusOptions } from "../../../../consts/mediaStatus";
 import type { GamePlatformFilter, SortMode } from "../../types";
 import { MediaFormatFilters } from "../MediaFormatFilters/index";
+import { OriginFilters } from "../OriginFilters";
 import type { LibraryFiltersProps } from "../types";
 
 function getCompletionYearLabel(activeTab: string) {
@@ -27,6 +28,7 @@ export function LibraryFilters({
   completedYearFilter,
   gamePlatformFilter,
   mediaFormatFilter,
+  originFilter,
   sortMode,
   onToggle,
   onClose,
@@ -34,6 +36,7 @@ export function LibraryFilters({
   onCompletedYearFilterChange,
   onGamePlatformFilterChange,
   onMediaFormatFilterChange,
+  onOriginFilterChange,
   onSortModeChange,
   onClearFilters,
   onToggleLock,
@@ -125,6 +128,10 @@ export function LibraryFilters({
                 mediaFormatFilter={mediaFormatFilter}
                 onChange={onMediaFormatFilterChange}
               />
+            )}
+
+            {originFilter && onOriginFilterChange && (
+              <OriginFilters originFilter={originFilter} onChange={onOriginFilterChange} />
             )}
 
             <div className="flex flex-col gap-2">

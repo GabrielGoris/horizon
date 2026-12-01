@@ -44,6 +44,7 @@ export function CategorySection({ activeItems, activeLabel, activeTab, filters, 
             completedYearFilter={filters.completedYearFilter}
             gamePlatformFilter={filters.gamePlatformFilter}
             mediaFormatFilter={filters.mediaFormatFilter}
+            originFilter={filters.originFilter}
             sortMode={filters.sortMode}
             onToggle={() => filters.setIsFiltersOpen(!filters.isFiltersOpen)}
             onClose={() => filters.setIsFiltersOpen(false)}
@@ -51,6 +52,7 @@ export function CategorySection({ activeItems, activeLabel, activeTab, filters, 
             onCompletedYearFilterChange={filters.setCompletedYearFilter}
             onGamePlatformFilterChange={filters.setGamePlatformFilter}
             onMediaFormatFilterChange={filters.setMediaFormatFilter}
+            onOriginFilterChange={filters.setOriginFilter}
             onSortModeChange={filters.setSortMode}
             onClearFilters={filters.clearFilters}
             onToggleLock={filters.toggleLock}
@@ -62,11 +64,13 @@ export function CategorySection({ activeItems, activeLabel, activeTab, filters, 
           completedYear: filters.completedYearFilter,
           mediaFormat: filters.mediaFormatFilter,
           mediaType,
+          origin: filters.originFilter,
           platform: filters.gamePlatformFilter,
           sortMode: filters.sortMode,
           status: filters.statusFilter,
         }).map((chip) => ({ ...chip, remove: () => {
-          if (chip.id === "status") filters.setStatusFilter("all");
+          if (chip.id === "origin") filters.setOriginFilter("all");
+          else if (chip.id === "status") filters.setStatusFilter("all");
           else if (chip.id === "year") filters.setCompletedYearFilter("");
           else if (chip.id === "platform") filters.setGamePlatformFilter("all");
           else if (chip.id === "format") filters.setMediaFormatFilter("all");

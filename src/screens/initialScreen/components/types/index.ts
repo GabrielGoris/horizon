@@ -6,7 +6,7 @@ import type { RecommendationInbox } from "../../hooks/useRecommendationInbox";
 import type { MediaItem, MediaType } from "../../../../types";
 import type { CustomEntry, CustomLibraryCategory } from "../../../../types/customLibrary";
 import type { RecommendationWithProfile } from "../../../../services/recommendationService/types";
-import type { GamePlatformFilter, LibraryFilterState, MediaFormatFilter, SortMode, StatusFilter } from "../../types";
+import type { GamePlatformFilter, LibraryFilterState, MediaFormatFilter, OriginFilter, SortMode, StatusFilter } from "../../types";
 
 export type CategorySectionProps = {
   activeItems: MediaItem[];
@@ -21,10 +21,12 @@ export type CategorySectionProps = {
     isLocked: boolean;
     isFiltersOpen: boolean;
     mediaFormatFilter: LibraryFilterState["mediaFormatFilter"];
+    originFilter: LibraryFilterState["originFilter"];
     setCompletedYearFilter: (value: string) => void;
     setGamePlatformFilter: (value: LibraryFilterState["gamePlatformFilter"]) => void;
     setIsFiltersOpen: (value: boolean) => void;
     setMediaFormatFilter: (value: LibraryFilterState["mediaFormatFilter"]) => void;
+    setOriginFilter: (value: LibraryFilterState["originFilter"]) => void;
     setSortMode: (value: LibraryFilterState["sortMode"]) => void;
     setStatusFilter: (value: LibraryFilterState["statusFilter"]) => void;
     sortMode: LibraryFilterState["sortMode"];
@@ -72,6 +74,7 @@ export interface LibraryFiltersProps {
   completedYearFilter: string;
   gamePlatformFilter: GamePlatformFilter;
   mediaFormatFilter: MediaFormatFilter;
+  originFilter?: OriginFilter;
   sortMode: SortMode;
   onToggle: () => void;
   onClose: () => void;
@@ -79,11 +82,17 @@ export interface LibraryFiltersProps {
   onCompletedYearFilterChange: (year: string) => void;
   onGamePlatformFilterChange: (platform: GamePlatformFilter) => void;
   onMediaFormatFilterChange: (mediaFormat: MediaFormatFilter) => void;
+  onOriginFilterChange?: (origin: OriginFilter) => void;
   onSortModeChange: (sortMode: SortMode) => void;
   onClearFilters: () => void;
   onToggleLock?: () => void;
 };
 
+
+export interface OriginFiltersProps {
+  originFilter: OriginFilter;
+  onChange: (origin: OriginFilter) => void;
+};
 
 export interface MediaFormatFiltersProps {
   mediaFormatFilter: MediaFormatFilter;

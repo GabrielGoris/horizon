@@ -25,6 +25,7 @@ type LibraryPageParams = {
   completedYearFilter: LibraryFilterState["completedYearFilter"];
   gamePlatformFilter: LibraryFilterState["gamePlatformFilter"];
   mediaFormatFilter: LibraryFilterState["mediaFormatFilter"];
+  originFilter: LibraryFilterState["originFilter"];
   searchQuery: string;
   sortMode: LibraryFilterState["sortMode"];
   statusFilter: LibraryFilterState["statusFilter"];
@@ -44,6 +45,7 @@ function filterCachedMedia(items: MediaItem[], params: LibraryPageParams) {
     const matchesFormat = params.mediaFormatFilter === "all"
       || (params.mediaFormatFilter === "series" ? isSeriesItem(item) : !isSeriesItem(item));
     if (!matchesFormat) return false;
+    if (params.originFilter === "recommended" && !item.recommended_by) return false;
     if (params.gamePlatformFilter !== "all" && getGamePlatformOption(item.meta)?.label !== params.gamePlatformFilter) return false;
     if (/^\d{4}$/.test(params.completedYearFilter) && getCompletionYear(item) !== params.completedYearFilter) return false;
 
@@ -82,10 +84,11 @@ export function useLibraryPage(params: LibraryPageParams) {
     completedYearFilter: params.completedYearFilter,
     gamePlatformFilter: params.gamePlatformFilter,
     mediaFormatFilter: params.mediaFormatFilter,
+    originFilter: params.originFilter,
     searchQuery: params.searchQuery.trim(),
     sortMode: params.sortMode,
     statusFilter: params.statusFilter,
-  }), [params.activeTab, params.completedYearFilter, params.gamePlatformFilter, params.mediaFormatFilter, params.searchQuery, params.sortMode, params.statusFilter]);
+  }), [params.activeTab, params.completedYearFilter, params.gamePlatformFilter, params.mediaFormatFilter, params.originFilter, params.searchQuery, params.sortMode, params.statusFilter]);
   const isOverview = query.activeTab === "overview";
   const isMediaLibrary = isMediaType(query.activeTab);
   const queryKey = JSON.stringify(query);
@@ -172,6 +175,7 @@ export function useLibraryPage(params: LibraryPageParams) {
           gamePlatform: query.gamePlatformFilter,
           mediaFormat: query.mediaFormatFilter,
           pageSize: PAGE_SIZE,
+          recommendedOnly: query.originFilter === "recommended",
           searchQuery: query.searchQuery,
           sortMode: query.sortMode,
           status: query.statusFilter,
@@ -200,6 +204,7 @@ export function useLibraryPage(params: LibraryPageParams) {
           gamePlatform: query.gamePlatformFilter,
           mediaFormat: query.mediaFormatFilter,
           pageSize: PAGE_SIZE,
+          recommendedOnly: query.originFilter === "recommended",
           searchQuery: query.searchQuery,
           sortMode: query.sortMode,
           status: query.statusFilter,
@@ -275,6 +280,7 @@ export function useLibraryPage(params: LibraryPageParams) {
         mediaFormat: query.mediaFormatFilter,
         cursor: nextCursor ?? undefined,
         pageSize: PAGE_SIZE,
+        recommendedOnly: query.originFilter === "recommended",
         searchQuery: query.searchQuery,
         sortMode: query.sortMode,
         status: query.statusFilter,
