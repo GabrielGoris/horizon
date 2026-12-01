@@ -1,19 +1,8 @@
 import { supabase } from "../../lib/supabase";
 import type { MediaItem, MediaType } from "../../types";
+import type { PriorityItem, PriorityPreview, WishlistPositionUpdate, WishlistPreview } from "./types";
 
 export const WISHLIST_LIMIT = 10;
-
-export type WishlistPreview = {
-  items: MediaItem[];
-  removedItem?: MediaItem;
-  targetPosition: number;
-};
-
-type WishlistPositionUpdate = {
-  id: string;
-  position: number | null;
-  added_at?: string | null;
-};
 
 async function saveWishlistPositions(updates: WishlistPositionUpdate[]) {
   const { error } = await supabase.rpc("set_wishlist_positions", {
@@ -23,7 +12,9 @@ async function saveWishlistPositions(updates: WishlistPositionUpdate[]) {
   if (error) throw error;
 }
 
-function getWishlistPosition(item: MediaItem) {
+function getWishlistPosition(item: PriorityItem) {
+  if (item.wishlist_position === null || item.wishlist_position === undefined || item.wishlist_position === "") return null;
+
   const position = Number(item.wishlist_position);
 
   return Number.isFinite(position) ? position : null;
@@ -45,19 +36,23 @@ async function getCurrentUserId() {
   return data.user.id;
 }
 
-export function getWishlistItems(collection: MediaItem[], mediaType: MediaType) {
+export function getPriorityItems<T extends PriorityItem>(collection: T[]) {
   return collection
-    .filter((item) => item.type === mediaType && getWishlistPosition(item) !== null)
+    .filter((item) => getWishlistPosition(item) !== null)
     .sort((firstItem, secondItem) => Number(firstItem.wishlist_position) - Number(secondItem.wishlist_position));
 }
 
-export function buildWishlistPreview(
-  collection: MediaItem[],
-  item: MediaItem,
+export function getWishlistItems(collection: MediaItem[], mediaType: MediaType) {
+  return getPriorityItems(collection.filter((item) => item.type === mediaType));
+}
+
+export function buildPriorityPreview<T extends PriorityItem>(
+  collection: T[],
+  item: T,
   position: number
-): WishlistPreview {
+): PriorityPreview<T> {
   const targetPosition = normalizeWishlistPosition(position);
-  const currentWishlist = getWishlistItems(collection, item.type).filter((wishlistItem) => wishlistItem.id !== item.id);
+  const currentWishlist = getPriorityItems(collection).filter((wishlistItem) => wishlistItem.id !== item.id);
   const nextWishlist = [...currentWishlist];
 
   nextWishlist.splice(targetPosition - 1, 0, item);
@@ -69,8 +64,15 @@ export function buildWishlistPreview(
   };
 }
 
-export async function saveWishlistPreview(preview: WishlistPreview) {
-  await getCurrentUserId();
+export function buildWishlistPreview(
+  collection: MediaItem[],
+  item: MediaItem,
+  position: number
+): WishlistPreview {
+  return buildPriorityPreview(collection.filter((wishlistItem) => wishlistItem.type === item.type), item, position);
+}
+
+export function getPreviewUpdates<T extends PriorityItem>(preview: PriorityPreview<T>) {
   const now = new Date().toISOString();
   const updates: WishlistPositionUpdate[] = preview.items.map((item, index) => ({
     id: item.id,
@@ -86,7 +88,24 @@ export async function saveWishlistPreview(preview: WishlistPreview) {
     });
   }
 
-  await saveWishlistPositions(updates);
+  return updates;
+}
+
+export function getRemovalUpdates<T extends PriorityItem>(collection: T[], item: T) {
+  const updates: WishlistPositionUpdate[] = getPriorityItems(collection)
+    .filter((wishlistItem) => wishlistItem.id !== item.id)
+    .map((wishlistItem, index) => ({
+      id: wishlistItem.id,
+      position: index + 1,
+    }));
+
+  updates.push({ id: item.id, position: null, added_at: null });
+  return updates;
+}
+
+export async function saveWishlistPreview(preview: WishlistPreview) {
+  await getCurrentUserId();
+  await saveWishlistPositions(getPreviewUpdates(preview));
 }
 
 export async function moveMediaToWishlist(collection: MediaItem[], item: MediaItem, position: number) {
@@ -99,12 +118,5 @@ export async function moveMediaToWishlist(collection: MediaItem[], item: MediaIt
 
 export async function removeMediaFromWishlist(collection: MediaItem[], item: MediaItem) {
   await getCurrentUserId();
-  const currentWishlist = getWishlistItems(collection, item.type).filter((wishlistItem) => wishlistItem.id !== item.id);
-  const updates: WishlistPositionUpdate[] = currentWishlist.map((wishlistItem, index) => ({
-    id: wishlistItem.id,
-    position: index + 1,
-  }));
-
-  updates.push({ id: item.id, position: null, added_at: null });
-  await saveWishlistPositions(updates);
+  await saveWishlistPositions(getRemovalUpdates(collection.filter((wishlistItem) => wishlistItem.type === item.type), item));
 }

@@ -1,3 +1,5 @@
+import type { PriorityItem } from "../services/wishlistService/types";
+
 export type CustomFieldType =
   | "text"
   | "textarea"
@@ -61,6 +63,8 @@ export interface CustomEntry {
   completed_at?: string;
   created_at?: string;
   updated_at?: string;
+  wishlist_position?: number | null;
+  wishlist_added_at?: string | null;
   photos: CustomEntryPhoto[];
 }
 
@@ -83,3 +87,8 @@ export interface CustomEntryInput {
   status: CustomEntryStatus;
   values: Record<string, CustomFieldValue>;
 }
+
+export type CustomPriorityItem = PriorityItem & {
+  category: CustomLibraryCategory;
+  entry: CustomEntry;
+};

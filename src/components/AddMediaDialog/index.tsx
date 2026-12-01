@@ -17,7 +17,7 @@ import { fieldCopy, getDefaultValues } from "./consts";
 import { useMediaCatalogSearch } from "./hooks/useMediaCatalogSearch";
 import type { AddMediaDialogProps, PendingDuplicateMedia } from "./types";
 
-export function AddMediaDialog({ isOpen, onClose, onOpenDossier, onSuccess, onPriorityCreate, initialType }: AddMediaDialogProps) {
+export function AddMediaDialog({ availableTypes, isOpen, onClose, onOpenDossier, onSuccess, onPriorityCreate, initialType }: AddMediaDialogProps) {
   const { notify } = useToast();
   const requestDiscard = useConfirmUnsavedChanges();
   const [manualSelectedType, setManualSelectedType] = useState<MediaType | null>(null);
@@ -200,7 +200,7 @@ export function AddMediaDialog({ isOpen, onClose, onOpenDossier, onSuccess, onPr
 
         {!selectedType && (
           <div className="overflow-y-auto px-5 py-5 sm:px-8 sm:py-6">
-            <MediaTypePicker onSelect={selectType} />
+            <MediaTypePicker availableTypes={availableTypes} onSelect={selectType} />
           </div>
         )}
 

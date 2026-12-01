@@ -116,3 +116,5 @@ export function useWishlistPriority({ refreshMedia }: UseWishlistPriorityParams)
     wishlistDialogCollection,
   };
 }
+
+export type WishlistPriority = ReturnType<typeof useWishlistPriority>;

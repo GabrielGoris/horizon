@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import type { MediaType } from '../../../types';
-import type { CustomLibraryCategory } from '../../../types/customLibrary';
 
 export interface CategoryDef {
   id: MediaType;
@@ -10,9 +9,17 @@ export interface CategoryDef {
   unit?: string;
 }
 
+export interface SidebarCategory {
+  key: string;
+  label: string;
+  shortLabel: string;
+  icon: ReactNode;
+  to: string;
+}
+
 export interface SidebarProps {
-  categories: CategoryDef[];
-  customCategories?: CustomLibraryCategory[];
+  mainCategories: SidebarCategory[];
+  secondaryCategories?: SidebarCategory[];
   onAddCategory?: () => void;
   isMobileMenuOpen?: boolean;
   onMobileMenuOpenChange?: (isOpen: boolean) => void;

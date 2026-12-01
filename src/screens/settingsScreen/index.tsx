@@ -1,8 +1,9 @@
-import { AlertTriangle, ArrowLeft, Bell, CreditCard, LogOut, Plug, Shield, Trash2, User, UserRound, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Bell, CreditCard, LayoutGrid, LogOut, Plug, Shield, Trash2, User, UserRound, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { getApiUrl } from '../../services/apiUrl';
 import { ConfirmationDialog } from '../../components/ConfirmationDialog';
+import { LibrarySettings } from './components/LibrarySettings';
 import { SecuritySettings } from './components/SecuritySettings';
 import { SteamIntegrationSettings } from './components/SteamIntegrationSettings';
 import { getPushPermissionState, sendPushNotificationTest } from '../../services/pushNotificationService';
@@ -15,6 +16,7 @@ import type {
 
 const settingsLinks = [
   { label: 'Conta', icon: <User size={15} strokeWidth={2.3} />, to: '/settings', end: true },
+  { label: 'Biblioteca', icon: <LayoutGrid size={15} strokeWidth={2.3} />, to: '/settings/library' },
   { label: 'Segurança', icon: <Shield size={15} strokeWidth={2.3} />, to: '/settings/security' },
   { label: 'Integrações', icon: <Plug size={15} strokeWidth={2.3} />, to: '/settings/integrations' },
   { label: 'Notificações', icon: <Bell size={15} strokeWidth={2.3} />, to: '/settings/notifications' },
@@ -28,11 +30,12 @@ export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const userEmail = session.user.email ?? 'Conta Horizon';
+  const isLibrarySection = location.pathname === '/settings/library';
   const isSecuritySection = location.pathname === '/settings/security';
   const isIntegrationsSection = location.pathname === '/settings/integrations';
   const isNotificationsSection = location.pathname === '/settings/notifications';
   const isBillingSection = location.pathname === '/settings/billing';
-  const sectionTitle = isSecuritySection ? 'Segurança' : isIntegrationsSection ? 'Integrações' : isNotificationsSection ? 'Notificações' : isBillingSection ? 'Plano' : 'Conta';
+  const sectionTitle = isLibrarySection ? 'Biblioteca' : isSecuritySection ? 'Segurança' : isIntegrationsSection ? 'Integrações' : isNotificationsSection ? 'Notificações' : isBillingSection ? 'Plano' : 'Conta';
 
   const handleDeleteAccount = async (email: string, password: string) => {
     setIsDeletingAccount(true);
@@ -73,7 +76,9 @@ export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
             <p className="font-mono text-[10px] font-bold uppercase tracking-[0.28em] text-noir-gold">Configurações</p>
             <h1 className="mt-3 text-3xl font-bold text-white">{sectionTitle}</h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-400">
-              {isSecuritySection
+              {isLibrarySection
+                ? 'Defina quais categorias são principais, secundárias ou ocultas.'
+                : isSecuritySection
                 ? 'Fortaleca sua senha e configure uma segunda etapa de verificação.'
                 : isIntegrationsSection
                   ? 'Conecte suas plataformas e mantenha sua biblioteca sincronizada.'
@@ -85,7 +90,9 @@ export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
             </p>
           </header>
 
-          {isSecuritySection ? (
+          {isLibrarySection ? (
+            <LibrarySettings />
+          ) : isSecuritySection ? (
             <SecuritySettings session={session} />
           ) : isIntegrationsSection ? (
             <SteamIntegrationSettings session={session} />

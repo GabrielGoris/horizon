@@ -1,101 +1,165 @@
 export type StartupSoundResult = "played" | "blocked" | "failed";
 
-let startupSoundPromise: Promise<StartupSoundResult> | null = null;
-let stopCurrentStartupSound: (() => void) | null = null;
-let startupAudio: HTMLAudioElement | null = null;
-let preparingStartupSound: Promise<void> | null = null;
-
+const SOUND_URL = "/audio/film-projector-start.mp3";
 const START_TIME_SECONDS = 0;
 const SEGMENT_DURATION_MS = 3_000;
 const FADE_DURATION_MS = 120;
 const PLAYBACK_VOLUME = 0.1;
+const RESUME_TIMEOUT_MS = 400;
+const LOAD_TIMEOUT_MS = 4_000;
 
-function isAutoplayBlocked(error: unknown) {
-  return typeof error === "object"
-    && error !== null
-    && "name" in error
-    && error.name === "NotAllowedError";
+type AudioContextConstructor = typeof AudioContext;
+
+let audioContext: AudioContext | null = null;
+let bufferPromise: Promise<AudioBuffer | null> | null = null;
+let startupSoundPromise: Promise<StartupSoundResult> | null = null;
+let stopCurrentStartupSound: (() => void) | null = null;
+let preparingStartupSound: Promise<void> | null = null;
+
+function getAudioContextConstructor(): AudioContextConstructor | null {
+  if (typeof window === "undefined") return null;
+
+  return window.AudioContext
+    ?? (window as unknown as { webkitAudioContext?: AudioContextConstructor }).webkitAudioContext
+    ?? null;
 }
 
-function getStartupAudio() {
-  if (startupAudio) return startupAudio;
-  startupAudio = new Audio("/audio/film-projector-start.mp3");
-  startupAudio.preload = "auto";
-  startupAudio.volume = PLAYBACK_VOLUME;
-  return startupAudio;
+function getAudioContext() {
+  if (audioContext && audioContext.state !== "closed") return audioContext;
+
+  const AudioContextClass = getAudioContextConstructor();
+  if (!AudioContextClass) return null;
+
+  try {
+    audioContext = new AudioContextClass();
+  } catch {
+    audioContext = null;
+  }
+
+  return audioContext;
+}
+
+function releaseAudioContext() {
+  const context = audioContext;
+  audioContext = null;
+  if (context && context.state !== "closed") void context.close().catch(() => undefined);
+}
+
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number, fallback: T) {
+  return new Promise<T>((resolve) => {
+    const timer = window.setTimeout(() => resolve(fallback), timeoutMs);
+    promise
+      .then((value) => resolve(value))
+      .catch(() => resolve(fallback))
+      .finally(() => window.clearTimeout(timer));
+  });
+}
+
+function loadStartupBuffer(context: AudioContext) {
+  if (bufferPromise) return bufferPromise;
+
+  bufferPromise = fetch(SOUND_URL)
+    .then((response) => {
+      if (!response.ok) throw new Error(`Falha ao carregar o som de abertura (${response.status}).`);
+      return response.arrayBuffer();
+    })
+    .then((data) => context.decodeAudioData(data))
+    .catch(() => {
+      bufferPromise = null;
+      return null;
+    });
+
+  return bufferPromise;
+}
+
+async function resumeAudioContext(context: AudioContext) {
+  if (context.state === "running") return true;
+
+  await withTimeout(context.resume().then(() => true), RESUME_TIMEOUT_MS, false);
+  return (context.state as AudioContextState) === "running";
+}
+
+function stopSource(source: AudioBufferSourceNode) {
+  try {
+    source.stop();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function prepareStartupSound() {
-  if (typeof Audio === "undefined" || startupSoundPromise) return Promise.resolve();
+  if (startupSoundPromise) return Promise.resolve();
   if (preparingStartupSound) return preparingStartupSound;
 
-  const audio = getStartupAudio();
-  audio.muted = true;
-  preparingStartupSound = audio.play()
-    .then(() => {
-      audio.pause();
-      audio.currentTime = START_TIME_SECONDS;
-    })
-    .catch(() => undefined)
-    .finally(() => {
-      audio.muted = false;
-    });
+  const context = getAudioContext();
+  if (!context) return Promise.resolve();
+
+  preparingStartupSound = Promise.all([
+    context.resume().catch(() => undefined),
+    loadStartupBuffer(context),
+  ]).then(() => undefined);
 
   return preparingStartupSound;
 }
 
 export function playStartupSound() {
   if (startupSoundPromise) return startupSoundPromise;
-  if (typeof Audio === "undefined") return Promise.resolve<StartupSoundResult>("failed");
 
-  startupSoundPromise = (async () => {
+  const context = getAudioContext();
+  if (!context) return Promise.resolve<StartupSoundResult>("failed");
+
+  startupSoundPromise = (async (): Promise<StartupSoundResult> => {
     if (preparingStartupSound) await preparingStartupSound;
 
-    return new Promise<StartupSoundResult>((resolve) => {
-      const audio = getStartupAudio();
-      audio.muted = false;
-      audio.volume = PLAYBACK_VOLUME;
-      let fadeFrame: number | undefined;
-      let finished = false;
-      let stopTimer: number | undefined;
+    const isRunning = await resumeAudioContext(context);
+    if (!isRunning) {
+      releaseAudioContext();
+      return "blocked";
+    }
 
-      const handleEnded = () => finishPlayback("played");
+    const buffer = await withTimeout(loadStartupBuffer(context), LOAD_TIMEOUT_MS, null);
+    if (!buffer || context.state !== "running") {
+      releaseAudioContext();
+      return "failed";
+    }
+
+    return new Promise<StartupSoundResult>((resolve) => {
+      const source = context.createBufferSource();
+      const gain = context.createGain();
+      const startAt = context.currentTime;
+      const segmentSeconds = Math.max(0, Math.min(SEGMENT_DURATION_MS / 1000, buffer.duration - START_TIME_SECONDS));
+      const fadeStartAt = startAt + Math.max(0, segmentSeconds - FADE_DURATION_MS / 1000);
+      let finished = false;
+
+      source.buffer = buffer;
+      source.connect(gain);
+      gain.connect(context.destination);
+      gain.gain.setValueAtTime(PLAYBACK_VOLUME, startAt);
+      gain.gain.setValueAtTime(PLAYBACK_VOLUME, fadeStartAt);
+      gain.gain.linearRampToValueAtTime(0, startAt + segmentSeconds);
 
       function finishPlayback(result: StartupSoundResult, allowRetry = false) {
         if (finished) return;
         finished = true;
-        window.clearTimeout(stopTimer);
-        if (fadeFrame !== undefined) window.cancelAnimationFrame(fadeFrame);
-        audio.removeEventListener("ended", handleEnded);
-        audio.pause();
-        audio.volume = PLAYBACK_VOLUME;
+        source.onended = null;
+        stopSource(source);
+        source.disconnect();
+        gain.disconnect();
         stopCurrentStartupSound = null;
+        releaseAudioContext();
         if (allowRetry) startupSoundPromise = null;
         resolve(result);
       }
 
-      function scheduleStop() {
-        stopTimer = window.setTimeout(() => {
-          const fadeStartedAt = performance.now();
-          const fadeOut = (now: number) => {
-            const progress = Math.min(1, (now - fadeStartedAt) / FADE_DURATION_MS);
-            audio.volume = PLAYBACK_VOLUME * (1 - progress);
-
-            if (progress < 1) fadeFrame = window.requestAnimationFrame(fadeOut);
-            else finishPlayback("played");
-          };
-
-          fadeFrame = window.requestAnimationFrame(fadeOut);
-        }, SEGMENT_DURATION_MS - FADE_DURATION_MS);
-      }
-
+      source.onended = () => finishPlayback("played");
       stopCurrentStartupSound = () => finishPlayback("failed", true);
-      audio.currentTime = START_TIME_SECONDS;
-      void audio.play().then(scheduleStop).catch((error: unknown) => {
-        const wasBlocked = isAutoplayBlocked(error);
-        finishPlayback(wasBlocked ? "blocked" : "failed");
-      });
-      audio.addEventListener("ended", handleEnded, { once: true });
+
+      try {
+        source.start(startAt, START_TIME_SECONDS, segmentSeconds);
+      } catch {
+        finishPlayback("failed");
+      }
     });
   })();
 
@@ -104,8 +168,7 @@ export function playStartupSound() {
 
 export function stopStartupSound() {
   stopCurrentStartupSound?.();
-  startupAudio?.pause();
-  if (startupAudio) startupAudio.currentTime = START_TIME_SECONDS;
   startupSoundPromise = null;
   preparingStartupSound = null;
+  releaseAudioContext();
 }

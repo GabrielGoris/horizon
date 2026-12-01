@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { GripVertical, Trash2 } from 'lucide-react'
 import { WISHLIST_LIMIT } from '../../services/wishlistService'
-import type { MediaItem } from '../../types'
+import type { PriorityItem } from '../../services/wishlistService/types'
 import type { PriorityCoverProps, PriorityListProps } from './types'
 
 const allPositions = Array.from({ length: WISHLIST_LIMIT }, (_, index) => index + 1)
@@ -13,13 +13,13 @@ function PriorityCover({ item, className }: PriorityCoverProps) {
   return <img src={cover} alt={item.title} className={`${className} object-cover`} onError={(event) => event.currentTarget.remove()} />
 }
 
-export function PriorityList({ items, pendingItem, isManagingList, isSaving = false, onPositionPreview, onMoveItem, onRemoveItem }: PriorityListProps) {
+export function PriorityList<T extends PriorityItem>({ items, pendingItem, isManagingList, isSaving = false, onPositionPreview, onMoveItem, onRemoveItem }: PriorityListProps<T>) {
   const [draggedItemId, setDraggedItemId] = useState<string | null>(null)
   const [dragOverPosition, setDragOverPosition] = useState<number | null>(null)
   const positions = isManagingList ? allPositions.slice(0, Math.max(items.length, 1)) : allPositions
   const draggedItem = draggedItemId ? items.find((item) => item.id === draggedItemId) : null
 
-  function canDragItem(item?: MediaItem) {
+  function canDragItem(item?: T) {
     return Boolean(item) && !isSaving && (isManagingList || pendingItem?.id === item?.id)
   }
 
@@ -30,7 +30,7 @@ export function PriorityList({ items, pendingItem, isManagingList, isSaving = fa
     return Number.isFinite(value) ? value : null
   }
 
-  function finishDrag(item: MediaItem, fallbackPosition: number) {
+  function finishDrag(item: T, fallbackPosition: number) {
     const targetPosition = dragOverPosition ?? fallbackPosition
     setDraggedItemId(null)
     setDragOverPosition(null)

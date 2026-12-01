@@ -13,6 +13,7 @@ export interface AddMediaDialogProps {
   onSuccess: () => void | Promise<void>;
   onPriorityCreate?: (item: MediaItem) => void | Promise<void>;
   initialType?: MediaType | null;
+  availableTypes?: MediaType[];
 }
 
 export interface PendingDuplicateMedia {
@@ -21,6 +22,7 @@ export interface PendingDuplicateMedia {
 }
 
 export interface MediaTypePickerProps {
+  availableTypes?: MediaType[];
   onSelect: (type: MediaType) => void;
 }
 

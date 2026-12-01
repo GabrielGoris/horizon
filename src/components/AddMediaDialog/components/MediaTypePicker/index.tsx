@@ -1,10 +1,12 @@
 import { typeOptions } from "../../consts";
 import type { MediaTypePickerProps } from "../../types";
 
-export function MediaTypePicker({ onSelect }: MediaTypePickerProps) {
+export function MediaTypePicker({ availableTypes, onSelect }: MediaTypePickerProps) {
+  const options = availableTypes ? typeOptions.filter((option) => availableTypes.includes(option.type)) : typeOptions;
+
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {typeOptions.map((option) => {
+      {options.map((option) => {
         const Icon = option.icon;
 
         return (

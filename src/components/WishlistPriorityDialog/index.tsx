@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import { PriorityList } from "../PriorityList";
-import { buildWishlistPreview, getWishlistItems, WISHLIST_LIMIT } from "../../services/wishlistService";
+import { buildPriorityPreview, getPriorityItems, WISHLIST_LIMIT } from "../../services/wishlistService";
+import type { PriorityItem } from "../../services/wishlistService/types";
 import type { WishlistPriorityDialogProps } from "./types";
 
 function DialogItemCover({ cover, title }: { cover?: string; title: string }) {
@@ -27,18 +28,16 @@ function DialogItemCover({ cover, title }: { cover?: string; title: string }) {
   );
 }
 
-export function WishlistPriorityDialog({
+export function WishlistPriorityDialog<T extends PriorityItem>({
   collection,
   item,
-  mediaType,
   isSaving = false,
   onCancel,
   onConfirm,
   onMoveItem,
   onRemoveItem,
-}: WishlistPriorityDialogProps) {
-  const targetMediaType = item?.type ?? mediaType;
-  const isManagingList = !item && Boolean(targetMediaType);
+}: WishlistPriorityDialogProps<T>) {
+  const isManagingList = !item;
   const [selectedPosition, setSelectedPosition] = useState(() => {
     if (!item) return 1;
 
@@ -46,10 +45,10 @@ export function WishlistPriorityDialog({
 
     if (Number.isFinite(currentPosition) && currentPosition > 0) return currentPosition;
 
-    return Math.min(getWishlistItems(collection, item.type).length + 1, WISHLIST_LIMIT);
+    return Math.min(getPriorityItems(collection).length + 1, WISHLIST_LIMIT);
   });
-  const wishlistItems = targetMediaType ? getWishlistItems(collection, targetMediaType) : [];
-  const preview = item ? buildWishlistPreview(collection, item, selectedPosition) : null;
+  const wishlistItems = getPriorityItems(collection);
+  const preview = item ? buildPriorityPreview(collection, item, selectedPosition) : null;
   const previewItems = preview?.items ?? wishlistItems;
   const previewPosition = preview?.targetPosition ?? selectedPosition;
 

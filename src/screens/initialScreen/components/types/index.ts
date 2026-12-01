@@ -1,3 +1,7 @@
+import type { CategoryDef } from "../../../../components/Sidebar/types";
+import type { LayoutCategory } from "../../../../utils/categoryLayout";
+import type { CustomWishlistPriority } from "../../hooks/useCustomWishlistPriority";
+import type { WishlistPriority } from "../../hooks/useWishlistPriority";
 import type { MediaItem, MediaType } from "../../../../types";
 import type { CustomEntry, CustomLibraryCategory } from "../../../../types/customLibrary";
 import type { GamePlatformFilter, LibraryFilterState, MediaFormatFilter, SortMode, StatusFilter } from "../../types";
@@ -80,10 +84,15 @@ export interface MediaFormatFiltersProps {
 
 export type OverviewSectionProps = {
   customCategories: CustomLibraryCategory[];
+  customPriorityEntries: Map<string, CustomEntry[]>;
   customSearchResults: CustomEntry[];
   isSearching: boolean;
+  mainCategories: LayoutCategory[];
+  searchCategories: CategoryDef[];
   onAddClick: () => void;
+  onManageCustomWishlist: (category: CustomLibraryCategory) => void;
   onManageWishlist: (mediaType: MediaType) => void;
+  onPrioritizeCustomEntry: (category: CustomLibraryCategory, entry: CustomEntry) => void;
   onPrioritizeMedia: (item: MediaItem) => void;
   onQuickActions: (item: MediaItem) => void;
   priorityItemsByCategory: Map<string, MediaItem[]>;
@@ -93,3 +102,7 @@ export type OverviewSectionProps = {
   onSelectMedia: (item: MediaItem) => void;
 };
 
+export type WishlistOverlaysProps = {
+  customWishlist: CustomWishlistPriority;
+  mediaWishlist: WishlistPriority;
+};

@@ -1,4 +1,6 @@
 import type { MediaItem } from "../../../../types";
+import type { CustomLibraryCategory } from "../../../../types/customLibrary";
+import type { CategoryNavigation } from "../useCategoryNavigation";
 import type { LibraryFilterState } from "../../types";
 
 export type UseFilteredCollectionParams = {
@@ -14,4 +16,20 @@ export type UseFilteredCollectionParams = {
 
 export type UseWishlistPriorityParams = {
   refreshMedia: () => Promise<MediaItem[]>;
+};
+
+export type UseCustomWishlistPriorityParams = {
+  onChanged: () => void | Promise<void>;
+};
+
+export type UseCustomPriorityEntriesParams = {
+  categories: CustomLibraryCategory[];
+  isEnabled: boolean;
+};
+
+export type UseOverviewDataParams = {
+  activeTab: string;
+  items: MediaItem[];
+  navigation: CategoryNavigation;
+  searchQuery: string;
 };

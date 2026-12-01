@@ -11,6 +11,8 @@ import type {
 } from "../../types/customLibrary";
 import { getUniqueCustomCategorySlug } from "./helpers";
 import { getCompletionDateValue } from "../../utils/customLibrary/completionDate";
+import { WISHLIST_LIMIT } from "../wishlistService";
+import type { WishlistPositionUpdate } from "../wishlistService/types";
 
 const PHOTO_BUCKET = "custom-library-photos";
 const PHOTO_URL_TTL_SECONDS = 60 * 60;
@@ -278,6 +280,31 @@ export async function fetchCustomEntries(category: CustomLibraryCategory) {
     if (repairError) console.warn("Não foi possível alinhar a data de conclusão do item.", repairError);
     return { ...entry, completed_at: completedAt };
   }));
+}
+
+export async function fetchCustomWishlist(categoryId: string) {
+  const userId = await getCurrentUserId();
+  const { data, error } = await supabase
+    .from("custom_entries")
+    .select("*, custom_entry_photos(*)")
+    .eq("category_id", categoryId)
+    .eq("user_id", userId)
+    .not("wishlist_position", "is", null)
+    .order("wishlist_position", { ascending: true })
+    .limit(WISHLIST_LIMIT);
+
+  if (error) throw error;
+
+  return Promise.all((data ?? []).map((row) => normalizeEntry(row as EntryRow)));
+}
+
+export async function saveCustomWishlistPositions(updates: WishlistPositionUpdate[]) {
+  await getCurrentUserId();
+  const { error } = await supabase.rpc("set_custom_wishlist_positions", {
+    p_updates: updates,
+  });
+
+  if (error) throw error;
 }
 
 export async function searchCustomEntries(searchQuery: string, categoryId?: string, limit = 30) {

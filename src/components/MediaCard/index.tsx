@@ -1,8 +1,9 @@
 import { memo, useEffect } from "react";
-import { ListPlus, MoreHorizontal } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import { useLongPress } from "../../hooks/useLongPress";
 import { getGamePlatformOption } from "../../consts/gamePlatforms";
 import { GamePlatformLogo } from "../GamePlatformLogo";
+import { PriorityButton } from "../PriorityButton";
 import type { MediaCardProps } from "./types";
 import { preloadDossierBackdrop } from "../../utils/mediaImages";
 
@@ -81,20 +82,7 @@ export const MediaCard = memo(function MediaCard({ item, onClick, onPrioritize, 
         )}
       </div>
 
-      {onPrioritize && (
-        <button
-          type="button"
-          data-card-action
-          aria-label="Editar lista de prioridade"
-          onClick={(event) => {
-            event.stopPropagation();
-            onPrioritize(item);
-          }}
-          className="absolute right-3 top-3 z-30 flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#131315]/90 text-[#ebdcb9] opacity-0 shadow-lg transition-all hover:border-[#d4af37]/50 hover:text-[#d4af37] md:bg-[#131315]/80 md:backdrop-blur-md group-hover:opacity-100"
-        >
-          <ListPlus size={15} />
-        </button>
-      )}
+      {onPrioritize && <PriorityButton onClick={() => onPrioritize(item)} />}
 
       {onQuickActions && <button type="button" data-card-action aria-label={`Ações rápidas: ${item.title}`} onClick={(event) => { event.stopPropagation(); openActions(); }} className="absolute bottom-2 right-2 z-30 hidden rounded-lg border border-white/20 bg-black/80 p-2 text-white transition md:block md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"><MoreHorizontal size={16} /></button>}
 

@@ -1,4 +1,4 @@
-import { Bell, CreditCard, Menu, Plug, Shield, UserRound } from 'lucide-react'
+import { Bell, CreditCard, LayoutGrid, Menu, Plug, Shield, UserRound } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import type { HeaderProps } from './types'
@@ -8,6 +8,7 @@ const IconPlus = ({ className = 'w-4 h-4' }) => <svg className={className} fill=
 
 const accountLinks = [
   { label: 'Conta', to: '/settings', icon: <UserRound size={15} /> },
+  { label: 'Biblioteca', to: '/settings/library', icon: <LayoutGrid size={15} /> },
   { label: 'Segurança', to: '/settings/security', icon: <Shield size={15} /> },
   { label: 'Integrações', to: '/settings/integrations', icon: <Plug size={15} /> },
   { label: 'Notificações', to: '/settings/notifications', icon: <Bell size={15} /> },

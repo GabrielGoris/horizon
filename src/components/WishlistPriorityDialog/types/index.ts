@@ -1,12 +1,11 @@
-import type { MediaItem, MediaType } from "../../../types";
+import type { PriorityItem } from "../../../services/wishlistService/types";
 
-export type WishlistPriorityDialogProps = {
-  collection: MediaItem[];
-  item?: MediaItem;
+export type WishlistPriorityDialogProps<T extends PriorityItem> = {
+  collection: T[];
+  item?: T;
   isSaving?: boolean;
   onCancel: () => void;
   onConfirm?: (position: number) => void | Promise<void>;
-  onMoveItem?: (item: MediaItem, position: number) => void | Promise<void>;
-  onRemoveItem?: (item: MediaItem) => void | Promise<void>;
-  mediaType?: MediaType;
+  onMoveItem?: (item: T, position: number) => void | Promise<void>;
+  onRemoveItem?: (item: T) => void | Promise<void>;
 };

@@ -1,6 +1,7 @@
 import { Image, Pencil, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { CardActions } from "../../../../components/QuickActions/CardActions";
+import { PriorityButton } from "../../../../components/PriorityButton";
 import { QuickActions } from "../../../../components/QuickActions";
 import { ActiveFilterChips } from "../../../../components/ActiveFilterChips";
 import { compareCustomEntries, isFieldFilterActive, matchesCustomFilters, type CustomFieldFilters } from "../../../../utils/customLibrary/filters";
@@ -21,6 +22,7 @@ interface CustomCategorySectionProps {
   searchQuery: string;
   onEditCategory: () => void;
   onAddEntry: () => void;
+  onPrioritizeEntry?: (entry: CustomEntry) => void;
   onSelectEntry: (entry: CustomEntry) => void;
   onRetry: () => void;
 }
@@ -34,6 +36,7 @@ export function CustomCategorySection({
   searchQuery,
   onEditCategory,
   onAddEntry,
+  onPrioritizeEntry,
   onSelectEntry,
   onRetry,
 }: CustomCategorySectionProps) {
@@ -160,6 +163,7 @@ export function CustomCategorySection({
                   {entry.photos.length > 1 && <span className="mt-2 flex items-center gap-1 font-mono text-[9px] text-neutral-500"><Image size={11} /> {entry.photos.length} fotos</span>}
                 </span>
               </button>
+              {onPrioritizeEntry && entry.status === "planned" && <PriorityButton className="right-2 top-2 md:right-12" onClick={() => onPrioritizeEntry(entry)} />}
               </CardActions>
             );
             }}

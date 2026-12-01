@@ -1,22 +1,23 @@
-import { lazy, Suspense, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type TouchEvent } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { lazy, Suspense, useDeferredValue, useEffect, useLayoutEffect, useRef, useState, type TouchEvent } from "react";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { getCustomCategoryKey } from "../../utils/categoryLayout";
 import { Header } from "../../components/Header";
 import { Sidebar } from "../../components/Sidebar";
-import { getWishlistItems, WISHLIST_LIMIT } from "../../services/wishlistService";
 import { warmGameCatalog } from "../../services/gameCatalogService";
-import { searchCustomEntries } from "../../services/customLibraryService";
-import type { CustomEntry } from "../../types/customLibrary";
 import { CategorySection } from "./components/CategorySection";
 import { CustomCategorySection } from "./components/CustomCategorySection";
 import { OverviewSection } from "./components/OverviewSection";
 import { CATEGORIES } from "./consts";
+import { useCategoryNavigation } from "./hooks/useCategoryNavigation";
+import { useOverviewData } from "./hooks/useOverviewData";
 import { useCustomCategories } from "./hooks/useCustomCategories";
 import { useCustomLibraryWorkspace } from "./hooks/useCustomLibraryWorkspace";
 import { useLibraryPage } from "./hooks/useLibraryPage";
 import { useLibraryFilters } from "./hooks/useLibraryFilters";
 import { useMediaCollection } from "./hooks/useMediaCollection";
 import { useWishlistPriority } from "./hooks/useWishlistPriority";
+import { useCustomWishlistPriority } from "./hooks/useCustomWishlistPriority";
 import type { InitialScreenProps } from "./types";
 import type { MediaItem } from "../../types";
 import { getMediaStatusLabel, getMediaStatusOptions } from "../../consts/mediaStatus";
@@ -26,7 +27,7 @@ const AddMediaDialog = lazy(() => import("../../components/AddMediaDialog").then
 const DeleteMediaDialog = lazy(() => import("../../components/DeleteMediaDialog").then((module) => ({ default: module.DeleteMediaDialog })));
 const loadMediaDossier = () => import("../../components/MediaDossier").then((module) => ({ default: module.MediaDossier }));
 const MediaDossier = lazy(loadMediaDossier);
-const WishlistPriorityDialog = lazy(() => import("../../components/WishlistPriorityDialog").then((module) => ({ default: module.WishlistPriorityDialog })));
+const WishlistOverlays = lazy(() => import("./components/WishlistOverlays").then((module) => ({ default: module.WishlistOverlays })));
 const CustomLibraryOverlays = lazy(() => import("./components/CustomLibraryOverlays").then((module) => ({ default: module.CustomLibraryOverlays })));
 const SWIPE_MIN_DISTANCE = 84;
 
@@ -39,7 +40,6 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
     ? quickMedia.media_format === "series" || Number(quickMedia.season_count) > 0 || Number(quickMedia.episode_count) > 0 ? "series" : "movie"
     : quickMedia?.media_format;
   const [searchQuery, setSearchQuery] = useState("");
-  const [customGlobalSearch, setCustomGlobalSearch] = useState<{ entries: CustomEntry[]; query: string }>({ entries: [], query: "" });
   const [isAddMediaModalOpen, setIsAddMediaModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [slideAnimation, setSlideAnimation] = useState<"backward" | "forward" | null>(null);
@@ -62,29 +62,16 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
   const { openMediaById } = mediaCollection;
   const { isLoadingMedia, setSelectedMedia } = mediaCollection;
   const customCategories = useCustomCategories();
+  const categoryNavigation = useCategoryNavigation(customCategories.categories);
+  const overview = useOverviewData({
+    activeTab,
+    items: libraryPage.items,
+    navigation: categoryNavigation,
+    searchQuery: debouncedSearchQuery,
+  });
   const wishlistPriority = useWishlistPriority({
     refreshMedia: libraryPage.refresh,
   });
-
-  useEffect(() => {
-    const query = debouncedSearchQuery.trim();
-
-    if (activeTab !== "overview" || !query) return;
-
-    let isCurrent = true;
-
-    void Promise.all(
-      customCategories.categories.map((category) => searchCustomEntries(query, category.id)),
-    )
-      .then((categoryEntries) => {
-        if (isCurrent) setCustomGlobalSearch({ entries: categoryEntries.flat(), query });
-      })
-      .catch((error) => console.warn("Não foi possível pesquisar nas bibliotecas personalizadas.", error));
-
-    return () => {
-      isCurrent = false;
-    };
-  }, [activeTab, customCategories.categories, debouncedSearchQuery]);
 
   useEffect(() => {
     const clearSearchTimer = window.setTimeout(() => {
@@ -114,12 +101,23 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
 
   const activeCategory = CATEGORIES.find((category) => category.id === activeTab);
   const customCategory = customCategories.categories.find((category) => category.slug === customCategorySlug);
+  const isActiveCategoryHidden = Boolean(
+    (activeCategory && categoryNavigation.isHidden(activeCategory.id))
+    || (activeTab === "custom" && customCategory && categoryNavigation.isHidden(getCustomCategoryKey(customCategory.id))),
+  );
   const isCustomCategoryRoute = activeTab === "custom";
   const customLibrary = useCustomLibraryWorkspace({
     category: customCategory,
     isActive: isCustomCategoryRoute,
     navigate,
     refreshCategories: customCategories.refresh,
+  });
+  const { refreshEntries: refreshCustomEntries } = customLibrary;
+  const customWishlistPriority = useCustomWishlistPriority({
+    onChanged: async () => {
+      overview.refreshCustomPriorityEntries();
+      if (isCustomCategoryRoute) await refreshCustomEntries();
+    },
   });
 
   useEffect(() => {
@@ -152,6 +150,12 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
       if (wishlistPriority.mediaToPrioritize || wishlistPriority.managedWishlistType) {
         event.preventDefault();
         wishlistPriority.cancelWishlistPriority();
+        return;
+      }
+
+      if (customWishlistPriority.entryToPrioritize || customWishlistPriority.managedCategory) {
+        event.preventDefault();
+        customWishlistPriority.cancel();
         return;
       }
 
@@ -193,18 +197,11 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
 
     window.addEventListener("horizon:back", handleNativeBack);
     return () => window.removeEventListener("horizon:back", handleNativeBack);
-  }, [customLibrary, dossierMediaId, dossierReturnPath, isAddMediaModalOpen, mediaCollection, navigate, wishlistPriority]);
+  }, [customLibrary, customWishlistPriority, dossierMediaId, dossierReturnPath, isAddMediaModalOpen, mediaCollection, navigate, wishlistPriority]);
   const activeLabel = activeTab === "overview" ? "Visão Geral" : activeCategory?.plural ?? "Nova Categoria";
   const addMediaInitialType = activeTab === "overview" ? null : activeCategory?.id;
-  const overviewPriorityItems = useMemo(() => {
-    return new Map(
-      CATEGORIES.map((category) => [
-        category.id,
-        getWishlistItems(libraryPage.items, category.id).slice(0, WISHLIST_LIMIT),
-      ])
-    );
-  }, [libraryPage.items]);
-
+  const { visibleMediaCategories } = categoryNavigation;
+  const addMediaDialogInitialType = addMediaInitialType ?? (visibleMediaCategories.length === 1 ? visibleMediaCategories[0].id : null);
   useLayoutEffect(() => {
     mainRef.current?.scrollTo({ behavior: "auto", top: 0 });
   }, [activeTab, customCategorySlug]);
@@ -235,7 +232,7 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
     swipeStartRef.current = null;
     const touch = event.changedTouches[0];
 
-    if (!start || !touch || customCategorySlug || activeTab === "custom") return;
+    if (!start || !touch) return;
     if (start.target instanceof Element && start.target.closest("[data-horizontal-scroll]")) return;
 
     const horizontalDistance = touch.clientX - start.x;
@@ -243,8 +240,12 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
 
     if (Math.abs(horizontalDistance) < SWIPE_MIN_DISTANCE || Math.abs(horizontalDistance) < Math.abs(verticalDistance) * 1.4) return;
 
-    const tabs = ["overview", ...CATEGORIES.map((category) => category.id)];
-    const currentIndex = tabs.indexOf(activeTab);
+    const tabs = ["/", ...categoryNavigation.mainSidebarCategories.map((category) => category.to)];
+    const currentPath = activeTab === "custom" ? `/c/${customCategorySlug ?? ""}` : activeTab === "overview" ? "/" : `/${activeTab}`;
+    const currentIndex = tabs.indexOf(currentPath);
+
+    if (currentIndex < 0) return;
+
     const nextIndex = currentIndex + (horizontalDistance < 0 ? 1 : -1);
     const nextTab = tabs[nextIndex];
 
@@ -258,12 +259,14 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
       slideAnimationFrameRef.current = null;
     });
 
-    navigate(nextTab === "overview" ? "/" : `/${nextTab}`);
+    navigate(nextTab);
   };
+
+  if (isActiveCategoryHidden) return <Navigate to="/" replace />;
 
   return (
     <div className="flex h-[100dvh] w-full overflow-hidden bg-noir-base font-sans text-white">
-      <Sidebar categories={CATEGORIES} customCategories={customCategories.categories} onAddCategory={customLibrary.openNewCategory} isMobileMenuOpen={isMobileMenuOpen} onMobileMenuOpenChange={setIsMobileMenuOpen} />
+      <Sidebar mainCategories={categoryNavigation.mainSidebarCategories} secondaryCategories={categoryNavigation.secondarySidebarCategories} onAddCategory={customLibrary.openNewCategory} isMobileMenuOpen={isMobileMenuOpen} onMobileMenuOpenChange={setIsMobileMenuOpen} />
 
       <div className="relative flex h-full min-w-0 flex-1 flex-col">
         <Header
@@ -326,6 +329,7 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
                   isLoading={customLibrary.isLoadingEntries}
                   searchQuery={searchQuery}
                   onAddEntry={customLibrary.openNewEntry}
+                  onPrioritizeEntry={(entry) => void customWishlistPriority.openPrioritizeEntry(customCategory, entry)}
                   onEditCategory={() => customLibrary.openCategoryEditor(customCategory)}
                   onSelectEntry={customLibrary.selectEntry}
                   onStatusChange={async (entry, status) => {
@@ -346,16 +350,21 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
               )
             ) : activeTab === "overview" ? (
               <OverviewSection
-                customCategories={customCategories.categories}
-                customSearchResults={customGlobalSearch.query === debouncedSearchQuery.trim() ? customGlobalSearch.entries : []}
+                customCategories={categoryNavigation.visibleCustomCategories}
+                customPriorityEntries={overview.customPriorityEntries}
+                mainCategories={categoryNavigation.mainCategories}
+                searchCategories={visibleMediaCategories}
+                customSearchResults={overview.customSearchResults}
                 isSearching={libraryPage.isLoading}
                 onAddClick={() => setIsAddMediaModalOpen(true)}
+                onManageCustomWishlist={(category) => void customWishlistPriority.openManagedWishlist(category)}
                 onManageWishlist={wishlistPriority.setManagedWishlistType}
+                onPrioritizeCustomEntry={(category, entry) => void customWishlistPriority.openPrioritizeEntry(category, entry)}
                 onPrioritizeMedia={wishlistPriority.setMediaToPrioritize}
                 onQuickActions={setQuickMedia}
-                priorityItemsByCategory={overviewPriorityItems}
+                priorityItemsByCategory={overview.priorityItemsByCategory}
                 searchQuery={debouncedSearchQuery}
-                searchResults={libraryPage.items}
+                searchResults={overview.searchResults}
                 onSelectCustomEntry={(category, entry) => {
                   customLibrary.selectEntry(entry);
                   navigate(`/c/${category.slug}`);
@@ -395,7 +404,8 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
                 await libraryPage.refresh();
               }}
               onPriorityCreate={wishlistPriority.setMediaToPrioritize}
-              initialType={addMediaInitialType}
+              initialType={addMediaDialogInitialType}
+              availableTypes={visibleMediaCategories.map((category) => category.id)}
             />
           </Suspense>
         )
@@ -466,27 +476,9 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
         </Suspense>
       )}
 
-      {wishlistPriority.mediaToPrioritize && (
+      {(wishlistPriority.mediaToPrioritize || wishlistPriority.managedWishlistType || customWishlistPriority.entryToPrioritize || customWishlistPriority.managedCategory) && (
         <Suspense fallback={null}>
-          <WishlistPriorityDialog
-            collection={wishlistPriority.wishlistDialogCollection}
-            item={wishlistPriority.mediaToPrioritize}
-            isSaving={wishlistPriority.isSavingWishlist}
-            onCancel={wishlistPriority.cancelWishlistPriority}
-            onConfirm={wishlistPriority.confirmWishlistPosition}
-          />
-        </Suspense>
-      )}
-      {wishlistPriority.managedWishlistType && !wishlistPriority.mediaToPrioritize && (
-        <Suspense fallback={null}>
-          <WishlistPriorityDialog
-            collection={wishlistPriority.wishlistDialogCollection}
-            mediaType={wishlistPriority.managedWishlistType}
-            isSaving={wishlistPriority.isSavingWishlist}
-            onCancel={wishlistPriority.cancelWishlistPriority}
-            onMoveItem={wishlistPriority.moveWishlistItem}
-            onRemoveItem={wishlistPriority.removeWishlistItem}
-          />
+          <WishlistOverlays customWishlist={customWishlistPriority} mediaWishlist={wishlistPriority} />
         </Suspense>
       )}
     </div>
