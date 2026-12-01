@@ -1,6 +1,7 @@
 import { Capacitor, CapacitorHttp, type PermissionState } from "@capacitor/core";
 import { PushNotifications } from "@capacitor/push-notifications";
 import type { Session } from "@supabase/supabase-js";
+import { supabase } from "../../lib/supabase";
 import { getApiUrl } from "../apiUrl";
 
 const PUSH_TOKEN_STORAGE_KEY = "horizon-push-token";
@@ -190,12 +191,19 @@ export async function sendSteamSyncNotification(
   if (!response.ok) throw new Error(response.data?.message ?? "Não foi possível registrar a notificação da Steam.");
 }
 
-export async function sendFriendshipNotification(accessToken: string, friendshipId: string, event: "request" | "accepted") {
+export type SocialNotificationEvent = "friend_request" | "friend_accepted" | "recommendation" | "recommendation_accepted";
+
+export async function sendSocialNotification(event: SocialNotificationEvent, ids: string[]) {
+  const { data } = await supabase.auth.getSession();
+  const accessToken = data.session?.access_token;
+
+  if (!accessToken || ids.length === 0) return;
+
   currentAccessToken = accessToken;
-  const response = await requestPushApi("/api/push-friendship", {
-    body: { event, friendshipId },
+  const response = await requestPushApi("/api/push-social", {
+    body: { event, ids },
     method: "POST",
   });
 
-  if (!response.ok) throw new Error(response.data?.message ?? "Não foi possível enviar a notificação de amizade.");
+  if (!response.ok) throw new Error(response.data?.message ?? "Não foi possível enviar a notificação.");
 }

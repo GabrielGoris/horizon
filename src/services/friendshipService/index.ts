@@ -1,6 +1,6 @@
 import { supabase } from "../../lib/supabase";
 import { fetchProfilesByIds } from "../profileService";
-import { sendFriendshipNotification } from "../pushNotificationService";
+import { sendSocialNotification } from "../pushNotificationService";
 import type { Friendship, FriendshipRelation, FriendshipWithProfile } from "./types";
 
 const UNIQUE_VIOLATION_CODE = "23505";
@@ -87,12 +87,7 @@ export async function fetchPendingRequestCount() {
 }
 
 export async function notifyFriendshipEvent(friendshipId: string, event: "request" | "accepted") {
-  const { data } = await supabase.auth.getSession();
-  const accessToken = data.session?.access_token;
-
-  if (!accessToken) return;
-
-  await sendFriendshipNotification(accessToken, friendshipId, event);
+  await sendSocialNotification(event === "request" ? "friend_request" : "friend_accepted", [friendshipId]);
 }
 
 export async function acceptFriendRequest(friendshipId: string) {
