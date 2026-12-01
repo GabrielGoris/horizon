@@ -22,6 +22,12 @@ export type ProfileHeaderProps = {
   stats: ProfileStats | null;
 };
 
+export type AvatarLightboxProps = {
+  avatarUrl: string;
+  name: string;
+  onClose: () => void;
+};
+
 export type ProfileLibraryProps = {
   customLists: PublicCustomList[];
   isLoading: boolean;

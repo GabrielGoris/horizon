@@ -1,13 +1,16 @@
-import { Lock, Pencil, UserPlus } from "lucide-react";
+import { Users, Pencil, UserPlus } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FriendshipActions } from "../../../../components/FriendshipActions";
 import { ProfileAvatar } from "../../../../components/ProfileAvatar";
+import { AvatarLightbox } from "../AvatarLightbox";
 import type { ProfileHeaderProps } from "../types";
 
 const BUTTON_CLASS = "flex h-9 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-300 transition hover:border-white/20 hover:text-white";
 
 export function ProfileHeader({ friendCount, isBusy, onAccept, onEdit, onRemove, onSend, profile, relation, stats }: ProfileHeaderProps) {
   const name = profile.display_name || profile.username;
+  const [isAvatarOpen, setIsAvatarOpen] = useState(false);
   const isSelf = relation === "self";
   const statItems = [
     stats && { label: "obras", value: stats.total },
@@ -18,11 +21,17 @@ export function ProfileHeader({ friendCount, isBusy, onAccept, onEdit, onRemove,
   return (
     <header className="flex flex-col gap-5 border-b border-white/5 pb-8">
       <div className="flex items-center gap-5 sm:gap-8">
-        <ProfileAvatar avatarUrl={profile.avatar_url} name={name} size="lg" />
+        {profile.avatar_url ? (
+          <button type="button" onClick={() => setIsAvatarOpen(true)} aria-label="Ver foto ampliada" className="shrink-0 rounded-full transition hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-noir-gold/50">
+            <ProfileAvatar avatarUrl={profile.avatar_url} name={name} size="lg" />
+          </button>
+        ) : (
+          <ProfileAvatar name={name} size="lg" />
+        )}
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="truncate font-serif text-2xl font-extrabold text-white sm:text-3xl">@{profile.username}</h1>
-            {!profile.is_public && <span className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest text-neutral-600"><Lock size={11} /> Privado</span>}
+            {!profile.is_public && <span title="A biblioteca deste perfil só aparece para amigos." className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest text-neutral-600"><Users size={11} /> Só para amigos</span>}
           </div>
           <dl className="flex flex-wrap gap-x-6 gap-y-1">
             {statItems.map((item) => {
@@ -51,6 +60,7 @@ export function ProfileHeader({ friendCount, isBusy, onAccept, onEdit, onRemove,
           <FriendshipActions isBusy={isBusy} name={name} relation={relation} onAccept={onAccept} onRemove={onRemove} onSend={onSend} />
         )}
       </div>
+      {isAvatarOpen && profile.avatar_url && <AvatarLightbox avatarUrl={profile.avatar_url} name={name} onClose={() => setIsAvatarOpen(false)} />}
     </header>
   );
 }
