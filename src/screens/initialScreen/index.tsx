@@ -18,6 +18,8 @@ import { useLibraryFilters } from "./hooks/useLibraryFilters";
 import { useMediaCollection } from "./hooks/useMediaCollection";
 import { useWishlistPriority } from "./hooks/useWishlistPriority";
 import { useCustomWishlistPriority } from "./hooks/useCustomWishlistPriority";
+import { useRecommendationInbox } from "./hooks/useRecommendationInbox";
+import { useRecommendationsModal } from "./hooks/useRecommendationsModal";
 import type { InitialScreenProps } from "./types";
 import type { MediaItem } from "../../types";
 import { getMediaStatusLabel, getMediaStatusOptions } from "../../consts/mediaStatus";
@@ -27,6 +29,7 @@ const AddMediaDialog = lazy(() => import("../../components/AddMediaDialog").then
 const DeleteMediaDialog = lazy(() => import("../../components/DeleteMediaDialog").then((module) => ({ default: module.DeleteMediaDialog })));
 const loadMediaDossier = () => import("../../components/MediaDossier").then((module) => ({ default: module.MediaDossier }));
 const MediaDossier = lazy(loadMediaDossier);
+const RecommendationOverlays = lazy(() => import("./components/RecommendationOverlays").then((module) => ({ default: module.RecommendationOverlays })));
 const WishlistOverlays = lazy(() => import("./components/WishlistOverlays").then((module) => ({ default: module.WishlistOverlays })));
 const CustomLibraryOverlays = lazy(() => import("./components/CustomLibraryOverlays").then((module) => ({ default: module.CustomLibraryOverlays })));
 const SWIPE_MIN_DISTANCE = 84;
@@ -119,6 +122,14 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
       if (isCustomCategoryRoute) await refreshCustomEntries();
     },
   });
+  const recommendationInbox = useRecommendationInbox({
+    scope: debouncedSearchQuery.trim() ? undefined : activeTab === "overview" ? "all" : activeCategory?.id,
+    onAccepted: () => libraryPage.refresh(),
+  });
+  const recommendationsModal = useRecommendationsModal(
+    recommendationInbox.recommendations,
+    activeTab === "overview" && !dossierMediaId && !debouncedSearchQuery.trim(),
+  );
 
   useEffect(() => {
     if (!dossierMediaId || isLoadingMedia) return;
@@ -384,9 +395,11 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
                 mediaType={addMediaInitialType ?? undefined}
                 onAddClick={() => setIsAddMediaModalOpen(true)}
                 onLoadMore={() => void libraryPage.loadMore()}
+                onOpenRecommendation={recommendationInbox.open}
                 onPrioritizeMedia={wishlistPriority.setMediaToPrioritize}
                 onQuickActions={setQuickMedia}
                 onSelectMedia={mediaCollection.setSelectedMedia}
+                recommendations={recommendationInbox.recommendations}
               />
             )}
           </div>
@@ -479,6 +492,11 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
       {(wishlistPriority.mediaToPrioritize || wishlistPriority.managedWishlistType || customWishlistPriority.entryToPrioritize || customWishlistPriority.managedCategory) && (
         <Suspense fallback={null}>
           <WishlistOverlays customWishlist={customWishlistPriority} mediaWishlist={wishlistPriority} />
+        </Suspense>
+      )}
+      {(recommendationsModal.isOpen || recommendationInbox.selected) && (
+        <Suspense fallback={null}>
+          <RecommendationOverlays inbox={recommendationInbox} isModalOpen={recommendationsModal.isOpen} onDismissModal={recommendationsModal.dismiss} />
         </Suspense>
       )}
     </div>

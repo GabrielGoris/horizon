@@ -1,36 +1,11 @@
-import { useSyncExternalStore } from "react";
 import { fetchPendingRequestCount } from "../../services/friendshipService";
+import { createCountStore } from "../../utils/countStore";
 
-let pendingCount = 0;
-const listeners = new Set<() => void>();
+const pendingFriendRequests = createCountStore(fetchPendingRequestCount, "Não foi possível atualizar os pedidos de amizade.");
 
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-function getSnapshot() {
-  return pendingCount;
-}
-
-export async function refreshPendingFriendRequests() {
-  try {
-    pendingCount = await fetchPendingRequestCount();
-  } catch (error) {
-    console.warn("Não foi possível atualizar os pedidos de amizade.", error);
-    return;
-  }
-
-  listeners.forEach((listener) => listener());
-}
-
-export function resetPendingFriendRequests() {
-  pendingCount = 0;
-  listeners.forEach((listener) => listener());
-}
+export const refreshPendingFriendRequests = pendingFriendRequests.refresh;
+export const resetPendingFriendRequests = pendingFriendRequests.reset;
 
 export function usePendingFriendRequests() {
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  return pendingFriendRequests.useCount();
 }

@@ -2,8 +2,10 @@ import type { CategoryDef } from "../../../../components/Sidebar/types";
 import type { LayoutCategory } from "../../../../utils/categoryLayout";
 import type { CustomWishlistPriority } from "../../hooks/useCustomWishlistPriority";
 import type { WishlistPriority } from "../../hooks/useWishlistPriority";
+import type { RecommendationInbox } from "../../hooks/useRecommendationInbox";
 import type { MediaItem, MediaType } from "../../../../types";
 import type { CustomEntry, CustomLibraryCategory } from "../../../../types/customLibrary";
+import type { RecommendationWithProfile } from "../../../../services/recommendationService/types";
 import type { GamePlatformFilter, LibraryFilterState, MediaFormatFilter, SortMode, StatusFilter } from "../../types";
 
 export type CategorySectionProps = {
@@ -38,7 +40,13 @@ export type CategorySectionProps = {
   onLoadMore: () => void;
   onSelectMedia: (item: MediaItem) => void;
   onAddClick: () => void;
+  onOpenRecommendation: (recommendation: RecommendationWithProfile) => void;
+  recommendations: RecommendationWithProfile[];
 };
+
+export type LibraryGridEntry =
+  | { item: MediaItem; kind: "media" }
+  | { kind: "recommendation"; recommendation: RecommendationWithProfile };
 
 export type ActiveMediaSectionProps = {
   items: MediaItem[];
@@ -105,4 +113,16 @@ export type OverviewSectionProps = {
 export type WishlistOverlaysProps = {
   customWishlist: CustomWishlistPriority;
   mediaWishlist: WishlistPriority;
+};
+
+export type PendingRecommendationsModalProps = {
+  onClose: () => void;
+  onOpenRecommendation: (recommendation: RecommendationWithProfile) => void;
+  recommendations: RecommendationWithProfile[];
+};
+
+export type RecommendationOverlaysProps = {
+  inbox: RecommendationInbox;
+  isModalOpen: boolean;
+  onDismissModal: () => void;
 };

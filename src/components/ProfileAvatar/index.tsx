@@ -1,6 +1,7 @@
 import type { ProfileAvatarProps } from "./types";
 
 const SIZE_CLASSES = {
+  xs: "h-6 w-6 text-[10px]",
   sm: "h-10 w-10 text-sm",
   md: "h-16 w-16 text-2xl",
   lg: "h-24 w-24 text-4xl",

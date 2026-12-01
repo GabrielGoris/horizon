@@ -1,4 +1,6 @@
+import { useMemo } from "react";
 import { MediaCard } from "../../../../components/MediaCard";
+import { RecommendationMediaCard } from "../../../../components/RecommendationMediaCard";
 import { VirtualMediaGrid } from "../../../../components/VirtualMediaGrid";
 import { Plus } from "lucide-react";
 import { useInfiniteList } from "../../../../hooks/useInfiniteList";
@@ -6,10 +8,14 @@ import { ActiveMediaSection } from "../ActiveMediaSection";
 import { LibraryFilters } from "../LibraryFilters/index";
 import { ActiveFilterChips } from "../../../../components/ActiveFilterChips";
 import { getLibraryFilterChips } from "../LibraryFilters/chips";
-import type { CategorySectionProps } from "../types";
+import type { CategorySectionProps, LibraryGridEntry } from "../types";
 
-export function CategorySection({ activeItems, activeLabel, activeTab, filters, hasMore, isLoadingMore, itemCount, items, mediaType, onAddClick, onLoadMore, onPrioritizeMedia, onQuickActions, onSelectMedia }: CategorySectionProps) {
+export function CategorySection({ activeItems, activeLabel, activeTab, filters, hasMore, isLoadingMore, itemCount, items, mediaType, onAddClick, onLoadMore, onOpenRecommendation, onPrioritizeMedia, onQuickActions, onSelectMedia, recommendations }: CategorySectionProps) {
   const { sentinelRef, visibleItems } = useInfiniteList(items, 30, { hasMore, onLoadMore });
+  const gridEntries = useMemo<LibraryGridEntry[]>(() => [
+    ...(filters.hasActiveFilters ? [] : recommendations.map((recommendation) => ({ kind: "recommendation" as const, recommendation }))),
+    ...visibleItems.map((item) => ({ item, kind: "media" as const })),
+  ], [filters.hasActiveFilters, recommendations, visibleItems]);
 
   return (
     <>
@@ -67,11 +73,17 @@ export function CategorySection({ activeItems, activeLabel, activeTab, filters, 
           else filters.setSortMode("title_asc");
         } }))} />
         <VirtualMediaGrid
-          items={visibleItems}
-          renderItem={(item) => (
+          items={gridEntries}
+          renderItem={(entry) => entry.kind === "recommendation" ? (
+            <RecommendationMediaCard
+              key={`recommendation-${entry.recommendation.id}`}
+              recommendation={entry.recommendation}
+              onOpen={onOpenRecommendation}
+            />
+          ) : (
             <MediaCard
-              key={item.id}
-              item={item}
+              key={entry.item.id}
+              item={entry.item}
               onClick={onSelectMedia}
               onPrioritize={onPrioritizeMedia}
               onQuickActions={onQuickActions}

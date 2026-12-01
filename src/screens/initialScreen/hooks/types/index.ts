@@ -1,4 +1,4 @@
-import type { MediaItem } from "../../../../types";
+import type { MediaItem, MediaType } from "../../../../types";
 import type { CustomLibraryCategory } from "../../../../types/customLibrary";
 import type { CategoryNavigation } from "../useCategoryNavigation";
 import type { LibraryFilterState } from "../../types";
@@ -32,4 +32,11 @@ export type UseOverviewDataParams = {
   items: MediaItem[];
   navigation: CategoryNavigation;
   searchQuery: string;
+};
+
+export type RecommendationInboxScope = MediaType | "all";
+
+export type UseRecommendationInboxParams = {
+  scope?: RecommendationInboxScope;
+  onAccepted: () => unknown;
 };

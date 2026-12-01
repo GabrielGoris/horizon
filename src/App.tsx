@@ -17,6 +17,7 @@ const ResetPasswordScreen = lazy(() => import('./screens/resetPasswordScreen').t
 const MfaChallengeScreen = lazy(() => import('./screens/mfaChallengeScreen').then((module) => ({ default: module.MfaChallengeScreen })))
 const ProfileScreen = lazy(() => import('./screens/profileScreen').then((module) => ({ default: module.ProfileScreen })))
 const FriendsScreen = lazy(() => import('./screens/friendsScreen').then((module) => ({ default: module.FriendsScreen })))
+const RecommendationNotifier = lazy(() => import('./components/RecommendationNotifier').then((module) => ({ default: module.RecommendationNotifier })))
 const FriendRequestNotifier = lazy(() => import('./components/FriendRequestNotifier').then((module) => ({ default: module.FriendRequestNotifier })))
 const SteamAutoSync = lazy(() => import('./components/SteamAutoSync').then((module) => ({ default: module.SteamAutoSync })))
 
@@ -129,6 +130,7 @@ function App() {
     <UnsavedChangesProvider>
       {session && <Suspense fallback={null}><SteamAutoSync key={session.user.id} session={session} /></Suspense>}
       {session && <Suspense fallback={null}><FriendRequestNotifier key={session.user.id} session={session} /></Suspense>}
+      {session && <Suspense fallback={null}><RecommendationNotifier key={session.user.id} session={session} /></Suspense>}
       <ConnectionStatus />
       <AppUpdateDialog />
       <Suspense fallback={<AppSplash />}>

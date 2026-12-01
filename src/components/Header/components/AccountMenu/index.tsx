@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useMyProfile } from '../../../../hooks/useMyProfile'
-import { usePendingFriendRequests } from '../../../../hooks/usePendingFriendRequests'
+import { useSocialBadges } from '../../../../hooks/useSocialBadges'
 import { supabase } from '../../../../lib/supabase'
 import { CountBadge } from '../../../CountBadge'
 import { ProfileAvatar } from '../../../ProfileAvatar'
@@ -13,7 +13,7 @@ export function AccountMenu({ userEmail }: AccountMenuProps) {
   const [sessionEmail, setSessionEmail] = useState<string | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const { profile } = useMyProfile()
-  const pendingRequests = usePendingFriendRequests()
+  const pendingRequests = useSocialBadges().total
   const email = userEmail ?? sessionEmail ?? ''
   const name = profile?.display_name || profile?.username || email || 'Conta Horizon'
 
