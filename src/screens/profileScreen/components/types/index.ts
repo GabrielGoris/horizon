@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { FriendshipRelation } from "../../../../services/friendshipService/types";
 import type { Profile } from "../../../../services/profileService/types";
 import type { MediaItem } from "../../../../types";
+import type { CustomLibraryCategory, PublicCustomList } from "../../../../types/customLibrary";
 import type { UsernameAvailability } from "../../hooks/types";
 
 export type ProfileStats = {
@@ -22,6 +23,7 @@ export type ProfileHeaderProps = {
 };
 
 export type ProfileLibraryProps = {
+  customLists: PublicCustomList[];
   isLoading: boolean;
   items: MediaItem[];
 };
@@ -38,6 +40,13 @@ export type AvatarPickerProps = {
   name: string;
   onRemove: () => void;
   onSelect: (file: File) => void;
+};
+
+export type PublicListsPickerProps = {
+  categories: CustomLibraryCategory[];
+  isLoading: boolean;
+  isSelected: (category: CustomLibraryCategory) => boolean;
+  onToggle: (category: CustomLibraryCategory) => void;
 };
 
 export type UsernameStatusProps = {

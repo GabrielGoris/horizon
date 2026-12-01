@@ -2,6 +2,7 @@ import { Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { useDraftSnapshot, useUnsavedChanges } from "../../hooks/useUnsavedChanges";
 import { CustomCategoryIconSelect } from "../CustomCategoryIconSelect";
+import { HorizonCheckbox } from "../HorizonCheckbox";
 import type {
   CustomCategoryField,
   CustomCategoryInput,
@@ -61,9 +62,10 @@ export function CustomCategoryDialog({
   const [accentColor, setAccentColor] = useState(category?.accent_color ?? "#d4af37");
   const [plannedLabel, setPlannedLabel] = useState(category?.planned_label ?? "Planejado");
   const [completedLabel, setCompletedLabel] = useState(category?.completed_label ?? "Concluído");
+  const [isPublic, setIsPublic] = useState(category?.is_public ?? false);
   const [fields, setFields] = useState<DraftField[]>(() => getInitialFields(category));
   const [error, setError] = useState("");
-  const dirty = useDraftSnapshot({ nameSingular, namePlural, description, icon, accentColor, plannedLabel, completedLabel, fields });
+  const dirty = useDraftSnapshot({ nameSingular, namePlural, description, icon, accentColor, plannedLabel, completedLabel, isPublic, fields });
   const onClose = useUnsavedChanges(dirty, isSaving, discard);
 
   if (!isOpen) return null;
@@ -132,6 +134,7 @@ export function CustomCategoryDialog({
         accent_color: accentColor,
         planned_label: plannedLabel,
         completed_label: completedLabel,
+        is_public: isPublic,
         fields: validFields.map((field) => ({ ...field, options: field.options.map((option) => option.trim()).filter(Boolean) })),
       });
     } catch (saveError) {
@@ -203,6 +206,14 @@ export function CustomCategoryDialog({
           <label className={`${labelClass} mt-5`}>
             Descrição
             <textarea className="min-h-24 rounded-lg border border-white/10 bg-[#111114] p-3 text-sm normal-case tracking-normal text-white outline-none focus:border-noir-gold/70" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="O que você quer guardar nesta categoria?" />
+          </label>
+
+          <label className="mt-5 flex items-start gap-3 rounded-lg border border-white/10 bg-[#111114] p-4">
+            <HorizonCheckbox checked={isPublic} onChange={(event) => setIsPublic(event.target.checked)} className="mt-0.5" />
+            <span>
+              <span className="block text-sm font-semibold text-white">Mostrar no meu perfil</span>
+              <span className="mt-1 block text-xs text-neutral-500">A lista e os itens dela aparecem no seu perfil para quem pode ver sua biblioteca. As fotos enviadas continuam privadas; só a capa por link aparece.</span>
+            </span>
           </label>
 
           <div className="mt-8 flex items-center justify-between border-b border-white/10 pb-4">

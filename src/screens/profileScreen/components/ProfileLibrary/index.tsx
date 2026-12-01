@@ -1,21 +1,30 @@
 import { useMemo, useState } from "react";
-import { MediaCard } from "../../../../components/MediaCard";
-import { useInfiniteList } from "../../../../hooks/useInfiniteList";
-import type { MediaType } from "../../../../types";
+import { CustomCategoryIcon } from "../../../../components/CustomCategoryIcon";
+import { getCustomCategoryKey } from "../../../../utils/categoryLayout";
 import { CATEGORIES } from "../../../initialScreen/consts";
 import type { ProfileLibraryProps } from "../types";
+import { CustomEntriesGrid } from "./components/CustomEntriesGrid";
+import { LibraryTab } from "./components/LibraryTab";
+import { MediaItemsGrid } from "./components/MediaItemsGrid";
+import type { LibraryTabModel } from "./types";
 
-export function ProfileLibrary({ isLoading, items }: ProfileLibraryProps) {
-  const availableCategories = useMemo(
-    () => CATEGORIES.filter((category) => items.some((item) => item.type === category.id)),
-    [items],
-  );
-  const [selectedType, setSelectedType] = useState<MediaType | null>(null);
-  const activeType = selectedType && availableCategories.some((category) => category.id === selectedType)
-    ? selectedType
-    : availableCategories[0]?.id ?? null;
-  const filteredItems = useMemo(() => items.filter((item) => item.type === activeType), [activeType, items]);
-  const { hasMore, sentinelRef, visibleItems } = useInfiniteList(filteredItems);
+export function ProfileLibrary({ customLists, isLoading, items }: ProfileLibraryProps) {
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const tabs = useMemo<LibraryTabModel[]>(() => [
+    ...CATEGORIES
+      .map((category) => ({ count: items.filter((item) => item.type === category.id).length, icon: category.icon, key: category.id as string, label: category.plural }))
+      .filter((tab) => tab.count > 0),
+    ...customLists.map((list) => ({
+      accentColor: list.accent_color,
+      count: list.entries.length,
+      icon: <CustomCategoryIcon name={list.icon} size={15} />,
+      key: getCustomCategoryKey(list.id),
+      label: list.name_plural,
+    })),
+  ], [customLists, items]);
+  const activeKey = tabs.some((tab) => tab.key === selectedKey) ? selectedKey : tabs[0]?.key ?? null;
+  const activeList = customLists.find((list) => getCustomCategoryKey(list.id) === activeKey);
+  const activeItems = useMemo(() => items.filter((item) => item.type === activeKey), [activeKey, items]);
 
   if (isLoading) {
     return (
@@ -25,38 +34,19 @@ export function ProfileLibrary({ isLoading, items }: ProfileLibraryProps) {
     );
   }
 
-  if (availableCategories.length === 0) {
+  if (tabs.length === 0) {
     return <p className="py-16 text-center text-sm text-neutral-500">Nenhuma obra na biblioteca ainda.</p>;
   }
 
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Categorias da biblioteca">
-        {availableCategories.map((category) => {
-          const count = items.filter((item) => item.type === category.id).length;
-          const isActive = category.id === activeType;
-
-          return (
-            <button
-              key={category.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => setSelectedType(category.id)}
-              className={`flex h-9 items-center gap-2 rounded-lg border px-3 font-mono text-[10px] font-bold uppercase tracking-[0.12em] transition ${isActive ? "border-noir-gold/40 bg-noir-gold/10 text-noir-champagne" : "border-white/10 text-neutral-500 hover:text-white"}`}
-            >
-              {category.icon}
-              {category.plural}
-              <span className="text-neutral-600">{count}</span>
-            </button>
-          );
-        })}
+      <div data-horizontal-scroll className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Biblioteca do perfil">
+        {tabs.map((tab) => <LibraryTab key={tab.key} isActive={tab.key === activeKey} onSelect={setSelectedKey} tab={tab} />)}
       </div>
 
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-6 md:grid-cols-4 lg:grid-cols-5">
-        {visibleItems.map((item) => <MediaCard key={item.id} item={item} />)}
-      </div>
-      {hasMore && <div ref={sentinelRef} className="h-10" aria-label="Carregando mais itens" />}
+      {activeList
+        ? <CustomEntriesGrid key={activeList.id} list={activeList} />
+        : <MediaItemsGrid key={activeKey} items={activeItems} />}
     </section>
   );
 }

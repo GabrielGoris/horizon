@@ -9,6 +9,7 @@ import { ProfileHeader } from "./components/ProfileHeader";
 import { ProfileLibrary } from "./components/ProfileLibrary";
 import { ProfileSetup } from "./components/ProfileSetup";
 import { useFriendCount } from "./hooks/useFriendCount";
+import { useProfileCustomLists } from "./hooks/useProfileCustomLists";
 import { useProfileLibrary } from "./hooks/useProfileLibrary";
 import { useProfilePage } from "./hooks/useProfilePage";
 import type { ProfileScreenProps } from "./types";
@@ -16,11 +17,13 @@ import type { ProfileScreenProps } from "./types";
 export function ProfileScreen({ username }: ProfileScreenProps) {
   const { profile, replaceProfile, status } = useProfilePage(username);
   const [isEditing, setIsEditing] = useState(false);
+  const [listsRefreshKey, setListsRefreshKey] = useState(0);
   const friendships = useFriendships();
   const relation = profile ? friendships.getRelation(profile.user_id) : "none";
   const canView = Boolean(profile && (relation === "self" || relation === "friends" || profile.is_public));
   const isResolvingAccess = Boolean(profile && !canView && friendships.isLoading);
   const library = useProfileLibrary({ canView, ownerId: profile?.user_id ?? null });
+  const customLists = useProfileCustomLists({ canView, ownerId: profile?.user_id ?? null, refreshKey: listsRefreshKey });
   const friendCount = useFriendCount(profile?.user_id ?? null);
   const stats = canView && !library.isLoading
     ? { completed: library.items.filter((item) => item.status === "complete").length, total: library.items.length }
@@ -55,7 +58,7 @@ export function ProfileScreen({ username }: ProfileScreenProps) {
           />
           {relation === "self" && <FriendSuggestions friendships={friendships} />}
           {canView || isResolvingAccess ? (
-            <ProfileLibrary isLoading={library.isLoading || isResolvingAccess} items={library.items} />
+            <ProfileLibrary customLists={customLists} isLoading={library.isLoading || isResolvingAccess} items={library.items} />
           ) : (
             <div className="flex min-h-60 flex-col items-center justify-center gap-3 text-center text-neutral-500">
               <Lock size={22} />
@@ -68,6 +71,7 @@ export function ProfileScreen({ username }: ProfileScreenProps) {
               onClose={() => setIsEditing(false)}
               onSaved={(savedProfile) => {
                 replaceProfile(savedProfile);
+                setListsRefreshKey((current) => current + 1);
                 setIsEditing(false);
               }}
             />

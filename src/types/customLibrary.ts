@@ -39,6 +39,7 @@ export interface CustomLibraryCategory {
   planned_label: string;
   completed_label: string;
   position: number;
+  is_public?: boolean;
   fields: CustomCategoryField[];
 }
 
@@ -69,6 +70,7 @@ export interface CustomEntry {
 }
 
 export interface CustomCategoryInput {
+  is_public: boolean;
   name_singular: string;
   name_plural: string;
   description: string;
@@ -91,4 +93,13 @@ export interface CustomEntryInput {
 export type CustomPriorityItem = PriorityItem & {
   category: CustomLibraryCategory;
   entry: CustomEntry;
+};
+
+export type PublicCustomEntry = Pick<CustomEntry, "completed_at" | "cover_url" | "id" | "status" | "title">;
+
+export type PublicCustomList = Pick<
+  CustomLibraryCategory,
+  "accent_color" | "completed_label" | "description" | "icon" | "id" | "name_plural" | "name_singular" | "planned_label" | "slug"
+> & {
+  entries: PublicCustomEntry[];
 };

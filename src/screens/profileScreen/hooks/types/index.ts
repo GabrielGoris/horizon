@@ -12,4 +12,8 @@ export type UseProfileLibraryParams = {
   ownerId: string | null;
 };
 
+export type UseProfileCustomListsParams = UseProfileLibraryParams & {
+  refreshKey: number;
+};
+
 export type UsernameAvailability = "invalid" | "current" | "checking" | "available" | "taken";

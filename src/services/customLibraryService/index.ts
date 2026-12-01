@@ -8,6 +8,7 @@ import type {
   CustomEntryPhoto,
   CustomFieldValue,
   CustomLibraryCategory,
+  PublicCustomList,
 } from "../../types/customLibrary";
 import { getUniqueCustomCategorySlug } from "./helpers";
 import { getCompletionDateValue } from "../../utils/customLibrary/completionDate";
@@ -182,6 +183,7 @@ export async function createCustomCategory(input: CustomCategoryInput) {
       accent_color: input.accent_color,
       planned_label: input.planned_label.trim(),
       completed_label: input.completed_label.trim(),
+      is_public: input.is_public,
       position: Number(lastCategory?.position ?? -1) + 1,
     })
     .select("*")
@@ -216,6 +218,7 @@ export async function updateCustomCategory(categoryId: string, input: CustomCate
       accent_color: input.accent_color,
       planned_label: input.planned_label.trim(),
       completed_label: input.completed_label.trim(),
+      is_public: input.is_public,
     })
     .eq("id", categoryId)
     .eq("user_id", userId);
@@ -223,6 +226,20 @@ export async function updateCustomCategory(categoryId: string, input: CustomCate
   if (error) throw error;
 
   await replaceCategoryFields(categoryId, userId, input.fields);
+}
+
+export async function updateCustomCategoriesVisibility(updates: Array<{ id: string; isPublic: boolean }>) {
+  if (updates.length === 0) return;
+
+  const userId = await getCurrentUserId();
+  const results = await Promise.all(updates.map(({ id, isPublic }) => supabase
+    .from("library_categories")
+    .update({ is_public: isPublic })
+    .eq("id", id)
+    .eq("user_id", userId)));
+  const failed = results.find((result) => result.error);
+
+  if (failed?.error) throw failed.error;
 }
 
 export async function deleteCustomCategory(categoryId: string) {
@@ -305,6 +322,14 @@ export async function saveCustomWishlistPositions(updates: WishlistPositionUpdat
   });
 
   if (error) throw error;
+}
+
+export async function fetchProfileCustomLists(ownerId: string) {
+  const { data, error } = await supabase.rpc("get_profile_custom_lists", { p_owner_id: ownerId });
+
+  if (error) throw error;
+
+  return (data ?? []) as PublicCustomList[];
 }
 
 export async function searchCustomEntries(searchQuery: string, categoryId?: string, limit = 30) {

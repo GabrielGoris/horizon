@@ -2,12 +2,17 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { updateProfileSchema, type UpdateProfileDTO, type UpdateProfileInput } from '../../../../schemas/profile';
+import { updateCustomCategoriesVisibility } from '../../../../services/customLibraryService';
 import { removeAvatarsExcept, saveMyProfile, uploadAvatar } from '../../../../services/profileService';
+import type { CustomLibraryCategory } from '../../../../types/customLibrary';
 import { resizeImageToSquare } from '../../../../utils/image';
+import { useCustomCategories } from '../../../initialScreen/hooks/useCustomCategories';
+import { HorizonCheckbox } from '../../../../components/HorizonCheckbox';
 import { useUsernameAvailability } from '../../hooks/useUsernameAvailability';
 import type { ProfileFormProps } from '../types';
 import { AvatarPicker } from './components/AvatarPicker';
 import { ProfileField } from './components/ProfileField';
+import { PublicListsPicker } from './components/PublicListsPicker';
 import { UsernameStatus } from './components/UsernameStatus';
 
 const INPUT_CLASS = 'h-11 rounded-lg border border-white/10 bg-[#101012] px-4 text-sm outline-none focus:border-noir-gold';
@@ -17,6 +22,8 @@ export function ProfileForm({ onCancel, onSaved, profile, submitLabel }: Profile
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [isAvatarRemoved, setIsAvatarRemoved] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [listVisibility, setListVisibility] = useState<Record<string, boolean>>({});
+  const customCategories = useCustomCategories();
   const { control, formState: { errors, isSubmitting }, handleSubmit, register } = useForm<UpdateProfileInput, unknown, UpdateProfileDTO>({
     resolver: zodResolver(updateProfileSchema),
     defaultValues: {
@@ -29,6 +36,7 @@ export function ProfileForm({ onCancel, onSaved, profile, submitLabel }: Profile
   const [username = '', displayName = '', bio = ''] = useWatch({ control, name: ['username', 'displayName', 'bio'] });
   const availability = useUsernameAvailability(username, profile?.username);
   const currentAvatar = avatarPreview ?? (isAvatarRemoved ? null : profile?.avatar_url ?? null);
+  const isListPublic = (category: CustomLibraryCategory) => listVisibility[category.id] ?? Boolean(category.is_public);
 
   useEffect(() => () => {
     if (avatarPreview) URL.revokeObjectURL(avatarPreview);
@@ -46,6 +54,11 @@ export function ProfileForm({ onCancel, onSaved, profile, submitLabel }: Profile
       const uploaded = avatarFile ? await uploadAvatar(await resizeImageToSquare(avatarFile)) : null;
       const avatarUrl = uploaded ? uploaded.url : isAvatarRemoved ? null : undefined;
       const savedProfile = await saveMyProfile({ ...values, avatarUrl });
+      await updateCustomCategoriesVisibility(
+        customCategories.categories
+          .filter((category) => isListPublic(category) !== Boolean(category.is_public))
+          .map((category) => ({ id: category.id, isPublic: isListPublic(category) })),
+      );
 
       if (uploaded || isAvatarRemoved) {
         void removeAvatarsExcept(uploaded?.path ?? null).catch((error) => console.warn('Não foi possível limpar fotos antigas.', error));
@@ -90,8 +103,16 @@ export function ProfileForm({ onCancel, onSaved, profile, submitLabel }: Profile
             <textarea {...register('bio')} rows={3} className="resize-none rounded-lg border border-white/10 bg-[#101012] px-4 py-3 text-sm outline-none focus:border-noir-gold" />
           </ProfileField>
         </div>
+        <div className="md:col-span-2">
+          <PublicListsPicker
+            categories={customCategories.categories}
+            isLoading={customCategories.isLoading}
+            isSelected={isListPublic}
+            onToggle={(category) => setListVisibility((current) => ({ ...current, [category.id]: !isListPublic(category) }))}
+          />
+        </div>
         <label className="flex items-start gap-3 md:col-span-2">
-          <input type="checkbox" {...register('isPublic')} className="mt-1 h-4 w-4 accent-[#d4af37]" />
+          <HorizonCheckbox {...register('isPublic')} className="mt-0.5" />
           <span>
             <span className="block text-sm font-semibold text-white">Biblioteca pública</span>
             <span className="block text-xs text-neutral-500">Qualquer pessoa do Horizon pode ver sua biblioteca. Desativado, só seus amigos veem.</span>
