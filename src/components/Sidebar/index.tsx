@@ -1,11 +1,15 @@
 import { LayoutGrid, Plus, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
+import { usePendingFriendRequests } from '../../hooks/usePendingFriendRequests'
+import { CountBadge } from '../CountBadge'
 import { SOCIAL_LINKS } from './consts'
 import { SidebarItem } from './SideBarItem'
 import type { SidebarProps } from './types'
 
 export function Sidebar({ mainCategories, secondaryCategories = [], isMobileMenuOpen, onAddCategory, onMobileMenuOpenChange }: SidebarProps) {
+  const pendingRequests = usePendingFriendRequests()
+
   return (
     <>
       <aside className="hidden h-screen w-[324px] shrink-0 flex-col border-r border-white/5 bg-noir-base px-[34px] pb-2 pt-9 md:flex">
@@ -15,13 +19,13 @@ export function Sidebar({ mainCategories, secondaryCategories = [], isMobileMenu
             <span className="mt-1 rounded border border-noir-gold/25 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.24em] text-noir-gold/70">Noir</span>
           </div>
 
-          <nav className="flex min-h-0 flex-1 flex-col gap-[14px] overflow-y-auto pr-1 [scrollbar-width:thin]" aria-label="Biblioteca">
-            <span className="mb-1 ml-4 shrink-0 text-[10px] font-bold uppercase tracking-[0.28em] text-neutral-600">Biblioteca</span>
+          <nav className="flex min-h-0 flex-1 flex-col gap-[14px] overflow-y-auto pr-2" aria-label="Biblioteca">
+            <span className="mb-1 ml-4 shrink-0 text-[10px] font-bold uppercase tracking-[0.28em] text-neutral-600">Social</span>
+            {SOCIAL_LINKS.map((link) => <SidebarItem key={link.key} label={link.label} icon={link.icon} to={link.to} badge={link.key === 'friends' ? pendingRequests : 0} />)}
+
+            <span className="mb-1 ml-4 mt-5 shrink-0 text-[10px] font-bold uppercase tracking-[0.28em] text-neutral-600">Biblioteca</span>
             <SidebarItem label="Visão Geral" icon={<LayoutGrid size={15} strokeWidth={2.3} />} to="/" end activeVariant="primary" />
             {mainCategories.map((category) => <SidebarItem key={category.key} label={category.label} icon={category.icon} to={category.to} />)}
-
-            <span className="mb-1 ml-4 mt-5 shrink-0 text-[10px] font-bold uppercase tracking-[0.28em] text-neutral-600">Social</span>
-            {SOCIAL_LINKS.map((link) => <SidebarItem key={link.key} label={link.label} icon={link.icon} to={link.to} />)}
 
             <span className="mb-1 ml-4 mt-5 flex shrink-0 items-center justify-between text-[10px] font-bold uppercase tracking-[0.28em] text-neutral-600">
               Minhas categorias
@@ -40,6 +44,7 @@ export function Sidebar({ mainCategories, secondaryCategories = [], isMobileMenu
 
 export function MobileNavigation({ mainCategories, secondaryCategories = [], isMobileMenuOpen = false, onAddCategory, onMobileMenuOpenChange }: SidebarProps) {
   const closeMenu = () => onMobileMenuOpenChange?.(false)
+  const pendingRequests = usePendingFriendRequests()
 
   return (
     <>
@@ -56,7 +61,7 @@ export function MobileNavigation({ mainCategories, secondaryCategories = [], isM
               <button type="button" onClick={closeMenu} aria-label="Fechar menu" className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 text-neutral-400 transition hover:bg-white/[0.04] hover:text-white"><X size={18} /></button>
             </div>
             <p className="font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-neutral-500">Social</p>
-            <div className="mt-3 grid grid-cols-2 gap-2">{SOCIAL_LINKS.map((link) => <MenuLink key={link.key} label={link.label} to={link.to} icon={link.icon} onSelect={closeMenu} />)}</div>
+            <div className="mt-3 grid grid-cols-2 gap-2">{SOCIAL_LINKS.map((link) => <MenuLink key={link.key} label={link.label} to={link.to} icon={link.icon} onSelect={closeMenu} badge={link.key === 'friends' ? pendingRequests : 0} />)}</div>
             {secondaryCategories.length > 0 && <p className="mt-6 font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-neutral-500">Minhas categorias</p>}
             {secondaryCategories.length > 0 && <div className="mt-3 grid grid-cols-2 gap-2">{secondaryCategories.map((category) => <MenuLink key={category.key} label={category.label} to={category.to} icon={category.icon} onSelect={closeMenu} />)}</div>}
             {onAddCategory && <button type="button" onClick={() => { closeMenu(); onAddCategory() }} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-noir-gold/25 bg-noir-gold/10 px-4 py-3 font-mono text-[10px] font-bold uppercase tracking-wider text-noir-champagne"><Plus size={15} /> Nova categoria</button>}
@@ -71,6 +76,6 @@ function MobileLink({ end, icon, label, to }: { end?: boolean; icon: ReactNode; 
   return <NavLink to={to} end={end} className={({ isActive }) => `flex min-w-0 flex-1 flex-col items-center gap-1 px-1 py-1 text-[9px] font-semibold ${isActive ? 'text-noir-gold' : 'text-neutral-500'}`}>{icon}<span className="max-w-full truncate">{label}</span></NavLink>
 }
 
-function MenuLink({ icon, label, onSelect, to }: { icon: ReactNode; label: string; onSelect: () => void; to: string }) {
-  return <NavLink to={to} onClick={onSelect} className="flex min-h-16 items-center gap-3 rounded-xl border border-white/10 bg-black/10 px-3 text-sm font-semibold text-neutral-200"><span className="text-noir-gold">{icon}</span><span className="line-clamp-2">{label}</span></NavLink>
+function MenuLink({ badge = 0, icon, label, onSelect, to }: { badge?: number; icon: ReactNode; label: string; onSelect: () => void; to: string }) {
+  return <NavLink to={to} onClick={onSelect} className="flex min-h-16 items-center gap-3 rounded-xl border border-white/10 bg-black/10 px-3 text-sm font-semibold text-neutral-200"><span className="text-noir-gold">{icon}</span><span className="line-clamp-2">{label}</span><CountBadge count={badge} className="ml-auto" /></NavLink>
 }

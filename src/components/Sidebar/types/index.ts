@@ -31,4 +31,5 @@ export interface SidebarItemProps {
   to: string;
   end?: boolean;
   activeVariant?: 'primary' | 'secondary';
+  badge?: number;
 }

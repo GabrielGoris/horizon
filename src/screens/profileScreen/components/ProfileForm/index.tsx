@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import { setMyProfile } from '../../../../hooks/useMyProfile';
 import { updateProfileSchema, type UpdateProfileDTO, type UpdateProfileInput } from '../../../../schemas/profile';
 import { updateCustomCategoriesVisibility } from '../../../../services/customLibraryService';
 import { removeAvatarsExcept, saveMyProfile, uploadAvatar } from '../../../../services/profileService';
@@ -64,6 +65,7 @@ export function ProfileForm({ onCancel, onSaved, profile, submitLabel }: Profile
         void removeAvatarsExcept(uploaded?.path ?? null).catch((error) => console.warn('Não foi possível limpar fotos antigas.', error));
       }
 
+      setMyProfile(savedProfile);
       onSaved(savedProfile);
     } catch (saveError) {
       setErrorMessage(saveError instanceof Error ? saveError.message : 'Não foi possível salvar o perfil.');

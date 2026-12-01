@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import { CountBadge } from "../../CountBadge";
 import type { SidebarItemProps } from "../types";
 
 export function SidebarItem({
@@ -7,6 +8,7 @@ export function SidebarItem({
   to,
   end,
   activeVariant = 'secondary',
+  badge = 0,
 }: SidebarItemProps) {
   const baseClass = "relative flex h-[44px] w-full shrink-0 items-center gap-3 rounded-lg px-[18px] text-[12px] font-semibold uppercase tracking-[0.07em] transition-colors duration-150";
   
@@ -28,6 +30,7 @@ export function SidebarItem({
               {icon}
             </span>
             <span className="truncate">{label}</span>
+            <CountBadge count={badge} className="ml-auto" />
           </>
         );
       }}

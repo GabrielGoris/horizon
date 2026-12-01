@@ -1,9 +1,11 @@
-import { AlertTriangle, ArrowLeft, Bell, CreditCard, LayoutGrid, LogOut, Plug, Shield, Trash2, User, UserRound, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { AlertTriangle, ArrowLeft, Bell, CreditCard, LayoutGrid, LogOut, Plug, Shield, Trash2, User, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { getApiUrl } from '../../services/apiUrl';
 import { ConfirmationDialog } from '../../components/ConfirmationDialog';
+import { AccountMenu } from '../../components/Header/components/AccountMenu';
 import { LibrarySettings } from './components/LibrarySettings';
+import { SocialShortcuts } from './components/SocialShortcuts';
 import { SecuritySettings } from './components/SecuritySettings';
 import { SteamIntegrationSettings } from './components/SteamIntegrationSettings';
 import { getPushPermissionState, sendPushNotificationTest } from '../../services/pushNotificationService';
@@ -137,35 +139,10 @@ export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
 }
 
 function SettingsMobileTopBar({ userEmail }: { userEmail: string }) {
-  const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
-  const accountMenuRef = useRef<HTMLDivElement>(null);
-  const accountInitial = userEmail.trim().charAt(0).toUpperCase();
-
-  useEffect(() => {
-    if (!isAccountMenuOpen) return undefined;
-
-    const handlePointerDown = (event: PointerEvent) => {
-      if (!accountMenuRef.current?.contains(event.target as Node)) setIsAccountMenuOpen(false);
-    };
-
-    document.addEventListener('pointerdown', handlePointerDown);
-    return () => document.removeEventListener('pointerdown', handlePointerDown);
-  }, [isAccountMenuOpen]);
-
   return (
     <div className="flex items-center justify-between md:hidden">
       <NavLink to="/" aria-label="Voltar para a biblioteca" className="flex h-10 w-10 items-center justify-center rounded-lg border border-transparent text-neutral-400 transition hover:border-white/10 hover:bg-white/[0.04] hover:text-noir-champagne"><ArrowLeft size={20} /></NavLink>
-      <div ref={accountMenuRef} className="relative">
-        <button type="button" onClick={() => setIsAccountMenuOpen((current) => !current)} aria-label="Abrir opções da conta" aria-expanded={isAccountMenuOpen} title={userEmail} className="flex h-10 w-10 items-center justify-center rounded-full border border-noir-gold/30 bg-noir-gold/10 text-sm font-bold text-noir-champagne transition hover:border-noir-gold hover:bg-noir-gold/20">{accountInitial || <UserRound size={18} />}</button>
-        {isAccountMenuOpen && (
-          <div className="absolute right-0 top-[calc(100%+0.75rem)] z-50 w-64 overflow-hidden rounded-xl border border-white/10 bg-[#1a1a1e] p-2 shadow-2xl shadow-black/60">
-            <div className="border-b border-white/5 px-3 pb-3 pt-2"><p className="truncate text-sm font-bold text-white">{userEmail}</p><p className="mt-1 font-mono text-[9px] uppercase tracking-widest text-neutral-500">Configurações</p></div>
-            <nav className="mt-2 flex flex-col gap-1" aria-label="Opções da conta">
-              {settingsLinks.map((link) => <NavLink key={link.to} to={link.to} end={link.end} onClick={() => setIsAccountMenuOpen(false)} className={({ isActive }) => `flex h-10 items-center gap-3 rounded-lg px-3 text-[11px] font-bold uppercase tracking-wide transition ${isActive ? 'bg-noir-gold/10 text-noir-champagne' : 'text-neutral-500 hover:bg-white/[0.04] hover:text-white'}`}>{link.icon}<span>{link.label}</span></NavLink>)}
-            </nav>
-          </div>
-        )}
-      </div>
+      <AccountMenu userEmail={userEmail} />
     </div>
   );
 }
@@ -259,6 +236,8 @@ function PlanSettings() {
 function AccountSettings({ onOpenDelete, onRequestSignOut, userEmail }: AccountSettingsProps) {
   return (
     <>
+      <SocialShortcuts />
+
       <section className="overflow-hidden rounded-xl border border-white/10 bg-[#1a1a1e]">
         <SettingsRow label="E-mail" description="Endereço usado para acessar sua conta." value={userEmail} />
         <SettingsRow
