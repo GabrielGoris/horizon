@@ -1,5 +1,6 @@
 import { supabase } from "../../lib/supabase";
 import { fetchProfilesByIds } from "../profileService";
+import { sendFriendshipNotification } from "../pushNotificationService";
 import type { Friendship, FriendshipRelation, FriendshipWithProfile } from "./types";
 
 const UNIQUE_VIOLATION_CODE = "23505";
@@ -60,12 +61,38 @@ export async function fetchFriendshipWith(otherUserId: string) {
 
 export async function sendFriendRequest(addresseeId: string) {
   const userId = await getCurrentUserId();
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("friendships")
-    .insert({ requester_id: userId, addressee_id: addresseeId });
+    .insert({ requester_id: userId, addressee_id: addresseeId })
+    .select("id")
+    .single();
 
   if (error?.code === UNIQUE_VIOLATION_CODE) throw new Error("Já existe um pedido de amizade entre vocês.");
   if (error) throw error;
+
+  return String(data.id);
+}
+
+export async function fetchPendingRequestCount() {
+  const userId = await getCurrentUserId();
+  const { count, error } = await supabase
+    .from("friendships")
+    .select("id", { count: "exact", head: true })
+    .eq("addressee_id", userId)
+    .eq("status", "pending");
+
+  if (error) throw error;
+
+  return count ?? 0;
+}
+
+export async function notifyFriendshipEvent(friendshipId: string, event: "request" | "accepted") {
+  const { data } = await supabase.auth.getSession();
+  const accessToken = data.session?.access_token;
+
+  if (!accessToken) return;
+
+  await sendFriendshipNotification(accessToken, friendshipId, event);
 }
 
 export async function acceptFriendRequest(friendshipId: string) {

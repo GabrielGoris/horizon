@@ -34,6 +34,23 @@ async function reserveDelivery(client: SupabaseClient, delivery: DeliveryIdentit
   return Boolean(data);
 }
 
+export async function sendUserPush(client: SupabaseClient, userId: string, message: PushMessage) {
+  const { data: devices, error: devicesError } = await client
+    .from("push_devices")
+    .select("token")
+    .eq("user_id", userId);
+
+  if (devicesError) throw devicesError;
+
+  const tokens = (devices ?? []).map((device) => (device as Pick<PushDevice, "token">).token);
+  if (!tokens.length) return { sentCount: 0 };
+
+  const result = await sendPushMessage(tokens, message);
+  await removeInvalidTokens(client, result.invalidTokens);
+
+  return { sentCount: result.sentCount };
+}
+
 export async function sendUserPushOnce(
   client: SupabaseClient,
   delivery: DeliveryIdentity,

@@ -106,6 +106,13 @@ async function createNotificationChannels() {
     importance: 3,
     vibration: true,
   });
+  await PushNotifications.createChannel({
+    id: "horizon_social",
+    name: "Amigos",
+    description: "Pedidos de amizade e novidades dos seus amigos.",
+    importance: 4,
+    vibration: true,
+  });
 }
 
 export async function getPushPermissionState(): Promise<PermissionState | "unsupported"> {
@@ -181,4 +188,14 @@ export async function sendSteamSyncNotification(
   });
 
   if (!response.ok) throw new Error(response.data?.message ?? "Não foi possível registrar a notificação da Steam.");
+}
+
+export async function sendFriendshipNotification(accessToken: string, friendshipId: string, event: "request" | "accepted") {
+  currentAccessToken = accessToken;
+  const response = await requestPushApi("/api/push-friendship", {
+    body: { event, friendshipId },
+    method: "POST",
+  });
+
+  if (!response.ok) throw new Error(response.data?.message ?? "Não foi possível enviar a notificação de amizade.");
 }

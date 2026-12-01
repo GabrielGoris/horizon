@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useToast } from "../../components/ToastProvider/hooks/useToast";
 import { supabase } from "../../lib/supabase";
-import { acceptFriendRequest, fetchFriendships, removeFriendship, sendFriendRequest } from "../../services/friendshipService";
+import { acceptFriendRequest, fetchFriendships, notifyFriendshipEvent, removeFriendship, sendFriendRequest } from "../../services/friendshipService";
+import { refreshPendingFriendRequests, usePendingFriendRequests } from "../usePendingFriendRequests";
 import type { FriendshipRelation, FriendshipWithProfile } from "../../services/friendshipService/types";
 
 export function useFriendships() {
@@ -10,6 +11,7 @@ export function useFriendships() {
   const [friendships, setFriendships] = useState<FriendshipWithProfile[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
+  const pendingCount = usePendingFriendRequests();
 
   const refresh = useCallback(async () => {
     setFriendships(await fetchFriendships());
@@ -37,7 +39,7 @@ export function useFriendships() {
     return () => {
       isMounted = false;
     };
-  }, [notify]);
+  }, [notify, pendingCount]);
 
   const byUserId = useMemo(
     () => new Map(friendships.map((friendship) => [friendship.profile.user_id, friendship])),
@@ -53,7 +55,7 @@ export function useFriendships() {
     setBusyUserId(userId);
     try {
       await action();
-      await refresh();
+      await Promise.all([refresh(), refreshPendingFriendRequests()]);
       notify({ tone: "success", title: "Amizades", message: successMessage });
     } catch (error) {
       console.error(error);
@@ -63,12 +65,18 @@ export function useFriendships() {
     }
   }, [notify, refresh]);
 
-  const sendRequest = useCallback((userId: string) => runAction(userId, () => sendFriendRequest(userId), "Pedido de amizade enviado."), [runAction]);
+  const sendRequest = useCallback((userId: string) => runAction(userId, async () => {
+    const friendshipId = await sendFriendRequest(userId);
+    void notifyFriendshipEvent(friendshipId, "request").catch((error) => console.warn("Não foi possível notificar o pedido de amizade.", error));
+  }, "Pedido de amizade enviado."), [runAction]);
 
   const acceptRequest = useCallback((userId: string) => {
     const friendship = byUserId.get(userId);
     if (!friendship) return Promise.resolve();
-    return runAction(userId, () => acceptFriendRequest(friendship.id), "Agora vocês são amigos.");
+    return runAction(userId, async () => {
+      await acceptFriendRequest(friendship.id);
+      void notifyFriendshipEvent(friendship.id, "accepted").catch((error) => console.warn("Não foi possível notificar a amizade aceita.", error));
+    }, "Agora vocês são amigos.");
   }, [byUserId, runAction]);
 
   const removeRelation = useCallback((userId: string) => {

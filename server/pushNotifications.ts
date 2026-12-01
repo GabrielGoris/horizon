@@ -9,7 +9,7 @@ type FirebaseServiceAccountJson = {
 
 export type PushMessage = {
   body: string;
-  channelId: "horizon_library";
+  channelId: "horizon_library" | "horizon_social";
   route?: string;
   tag: string;
   title: string;
