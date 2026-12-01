@@ -10,6 +10,7 @@ import type { MediaType } from "../../types";
 import { DuplicateMediaDialog } from "../DuplicateMediaDialog";
 import { useToast } from "../ToastProvider/hooks/useToast";
 import { BasicInfoFields } from "./components/BasicInfoFields";
+import { WatchProviders } from "../WatchProviders";
 import { CoverDetailsFields } from "./components/CoverDetailsFields";
 import { FormActions } from "./components/FormActions";
 import { MediaTypePicker } from "./components/MediaTypePicker";
@@ -242,6 +243,10 @@ export function AddMediaDialog({ availableTypes, isOpen, onClose, onOpenDossier,
                   onUpload={handleAssetUpload}
                   isUploading={isUploadingAsset}
                 />
+
+                {catalogSearch.selectedWatchSource && selectedType === catalogSearch.selectedWatchSource.type && (
+                  <WatchProviders source={catalogSearch.selectedWatchSource} />
+                )}
 
                 <label className={labelClass}>
                   {copy.descriptionLabel}

@@ -1,5 +1,5 @@
 import { Check, ChevronDown, Pencil, Send, Trash2, X } from "lucide-react";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { useConfirmUnsavedChanges } from "../../hooks/useUnsavedChanges";
 import { getGamePlatformOption } from "../../consts/gamePlatforms";
 import { RatingStars } from "../RatingStars";
@@ -10,6 +10,7 @@ import { DossierEditForm } from "./DossierEditForm";
 import { DossierFacts } from "./DossierFacts";
 import { MediaObjectPreview } from "./MediaObjectPreview";
 import { RecommendedBy } from "./RecommendedBy";
+import { WatchProviders } from "../WatchProviders";
 import { SeasonCompletionTimeline } from "./SeasonCompletionTimeline";
 import { typeLabels } from "./consts";
 import type { MediaDossierProps } from "./types";
@@ -50,6 +51,10 @@ export function MediaDossier({
         : item.type === "games"
           ? "Jogo"
           : "Livro";
+  const { media_format: watchFormat, releaseYear: watchYear, title: watchTitle, type: watchType } = item;
+  const watchSource = useMemo(() => (watchType === "movies" || watchType === "animes"
+    ? { mediaFormat: watchFormat ?? undefined, releaseYear: String(watchYear ?? ""), title: watchTitle, type: watchType }
+    : null), [watchFormat, watchTitle, watchType, watchYear]);
   const category = item.category || (item.type === "games" ? typeLabels[item.type] : item.meta || typeLabels[item.type]);
   const isComplete = item.status === "complete";
   const canRate = item.status === "dropped" || item.status === "incomplete";
@@ -191,6 +196,13 @@ export function MediaDossier({
               <DossierFacts item={item} mediaDisplayType={mediaDisplayType} />
 
               <RecommendedBy mediaItemId={item.id} />
+
+              {watchSource && (
+                <WatchProviders
+                  className="mt-6"
+                  source={watchSource}
+                />
+              )}
 
               {isSeries && <SeasonCompletionTimeline item={item} />}
 

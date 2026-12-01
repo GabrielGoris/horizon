@@ -1,0 +1,72 @@
+import { ExternalLink } from "lucide-react";
+import { useEffect, useState } from "react";
+import { fetchWatchAvailability, getWatchSourceKey } from "../../services/watchProvidersService";
+import type { WatchAvailability } from "../../services/watchProvidersService/types";
+import type { WatchProvidersProps } from "./types";
+import { ProviderGroup } from "./components/ProviderGroup";
+
+type LoadState = { availability: WatchAvailability | null; key: string; status: "ready" | "error" };
+
+export function WatchProviders({ className = "", source }: WatchProvidersProps) {
+  const key = getWatchSourceKey(source);
+  const [state, setState] = useState<LoadState | null>(null);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    fetchWatchAvailability(source)
+      .then((availability) => {
+        if (isMounted) setState({ availability, key, status: "ready" });
+      })
+      .catch((error) => {
+        console.warn("Não foi possível carregar onde assistir.", error);
+        if (isMounted) setState({ availability: null, key, status: "error" });
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [key, source]);
+
+  const current = state?.key === key ? state : null;
+  const availability = current?.availability;
+  const hasProviders = Boolean(availability && (availability.subscription.length || availability.free.length || availability.rent.length || availability.buy.length));
+  const hasOfficialLinks = Boolean(availability?.officialLinks.length);
+
+  return (
+    <section className={`rounded-xl border border-white/10 bg-white/[0.025] p-5 ${className}`}>
+      <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-neutral-500">Onde assistir no Brasil</p>
+
+      {!current ? (
+        <div className="flex gap-2">{Array.from({ length: 4 }, (_, index) => <span key={index} className="h-10 w-10 animate-pulse rounded-lg bg-white/[0.06]" />)}</div>
+      ) : current.status === "error" ? (
+        <p className="text-sm text-neutral-500">Não foi possível consultar agora.</p>
+      ) : !hasProviders && !hasOfficialLinks ? (
+        <p className="text-sm text-neutral-500">Nenhuma plataforma encontrada no momento.</p>
+      ) : (
+        <div className="flex flex-wrap gap-x-7 gap-y-4">
+          <ProviderGroup label="Assinatura" offers={availability?.subscription ?? []} />
+          <ProviderGroup label="Grátis" offers={availability?.free ?? []} />
+          <ProviderGroup label="Alugar" offers={availability?.rent ?? []} />
+          <ProviderGroup label="Comprar" offers={availability?.buy ?? []} />
+          {hasOfficialLinks && (
+            <div className="flex basis-full flex-col gap-2">
+              <span className="font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-neutral-500">Links oficiais</span>
+              <div className="flex flex-wrap gap-2">
+                {availability?.officialLinks.map((link) => (
+                  <a key={link.url} href={link.url} target="_blank" rel="noreferrer" className="flex h-9 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs font-semibold text-neutral-200 transition hover:border-white/25 hover:text-white">
+                    {link.icon && <img src={link.icon} alt="" className="h-4 w-4 rounded-sm" style={link.color ? { backgroundColor: link.color } : undefined} />}
+                    {link.site}
+                    <ExternalLink size={12} className="text-neutral-500" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {hasProviders && <p className="mt-4 text-[10px] text-neutral-600">Disponibilidade por JustWatch, via TMDB.</p>}
+    </section>
+  );
+}

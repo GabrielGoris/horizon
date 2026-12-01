@@ -41,6 +41,7 @@ O `vite dev` já serve as rotas de `api/` (proxy de catálogo e Steam). As demai
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | servidor | Cliente administrativo das funções |
 | `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET` | servidor | Catálogo de jogos |
 | `TMDB_ACCESS_TOKEN` (ou `TMDB_API_KEY`) | servidor | Catálogo de filmes e séries |
+| `STREAMING_AVAILABILITY_API_KEY` | servidor | Links diretos para a obra nos serviços de streaming (RapidAPI) |
 | `GOOGLE_BOOKS_API_KEY` | servidor | Catálogo de livros |
 | `STEAM_API_KEY` | servidor | Integração com a Steam |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | servidor | Envio de push |

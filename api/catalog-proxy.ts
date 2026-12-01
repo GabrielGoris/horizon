@@ -2,19 +2,22 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { HowLongToBeatService, SearchModifier } from "howlongtobeat-ts";
 import { authenticateRequest, getSupabaseServerClients } from "../server/supabaseAdmin.js";
 
-if (!process.env.VERCEL) {
+function loadLocalEnvironment() {
   try {
     process.loadEnvFile(".env.local");
+    return true;
   } catch {
-    // The Vercel CLI may already have loaded the local environment.
+    return false;
   }
 }
+
+if (!process.env.VERCEL) loadLocalEnvironment();
 
 type ApiRequest = IncomingMessage & {
   body?: unknown;
 };
 type ApiResponse = ServerResponse;
-type CatalogProxyService = "books" | "brasil-api" | "google-books" | "hltb" | "igdb" | "steam" | "tmdb" | "youtube";
+type CatalogProxyService = "books" | "brasil-api" | "google-books" | "hltb" | "igdb" | "itunes" | "steam" | "streaming-availability" | "tmdb" | "youtube";
 
 type TwitchTokenResponse = {
   access_token: string;
@@ -103,7 +106,7 @@ async function pipeFetchResponse(res: ApiResponse, response: Response, cacheable
 }
 
 function isCatalogProxyService(value: string | null): value is CatalogProxyService {
-  return value === "books" || value === "brasil-api" || value === "google-books" || value === "hltb" || value === "igdb" || value === "steam" || value === "tmdb" || value === "youtube";
+  return value === "books" || value === "brasil-api" || value === "google-books" || value === "hltb" || value === "igdb" || value === "itunes" || value === "steam" || value === "streaming-availability" || value === "tmdb" || value === "youtube";
 }
 
 function getRequestParams(req: ApiRequest) {
@@ -133,9 +136,17 @@ function isAllowedEndpoint(service: CatalogProxyService, endpoint: string) {
     return path === "search";
   }
 
+  if (service === "itunes") {
+    return path === "search";
+  }
+
+  if (service === "streaming-availability") {
+    return /^shows\/(movie|tv)\/\d+$/.test(path);
+  }
+
   if (service === "tmdb") {
     return ["genre/movie/list", "genre/tv/list", "search/multi"].includes(path)
-      || /^(movie|tv)\/\d+$/.test(path);
+      || /^(movie|tv)\/\d+(?:\/watch\/providers)?$/.test(path);
   }
 
   if (service === "google-books") {
@@ -394,6 +405,46 @@ async function fetchTmdb(req: ApiRequest, endpoint: string): Promise<ProxyFetchR
   return { response, error: "", statusCode: response.status };
 }
 
+async function fetchItunes(req: ApiRequest, endpoint: string): Promise<ProxyFetchResult> {
+  if (req.method !== "GET") {
+    return { response: null, error: `Metodo ${req.method} não permitido para iTunes. Use GET.`, statusCode: 405 };
+  }
+
+  const response = await fetchWithRetry(new URL(endpoint, "https://itunes.apple.com/"), {
+    headers: { Accept: "application/json" },
+  });
+
+  return { response, error: "", statusCode: response.status };
+}
+
+async function fetchStreamingAvailability(req: ApiRequest, endpoint: string): Promise<ProxyFetchResult> {
+  if (req.method !== "GET") {
+    return { response: null, error: `Metodo ${req.method} não permitido para Streaming Availability. Use GET.`, statusCode: 405 };
+  }
+
+  const apiKey = getEnvValue("STREAMING_AVAILABILITY_API_KEY", "RAPIDAPI_KEY");
+
+  if (!apiKey) {
+    return { response: null, error: "Configure STREAMING_AVAILABILITY_API_KEY.", statusCode: 503 };
+  }
+
+  const showId = getEndpointPath(endpoint).replace(/^shows\//, "");
+  const url = new URL(`shows/${encodeURIComponent(showId)}`, "https://streaming-availability.p.rapidapi.com/");
+  url.searchParams.set("country", "br");
+  url.searchParams.set("series_granularity", "show");
+  url.searchParams.set("output_language", "en");
+
+  const response = await fetchWithRetry(url, {
+    headers: {
+      Accept: "application/json",
+      "X-RapidAPI-Host": "streaming-availability.p.rapidapi.com",
+      "X-RapidAPI-Key": apiKey,
+    },
+  });
+
+  return { response, error: "", statusCode: response.status };
+}
+
 async function fetchGoogleBooks(req: ApiRequest, endpoint: string): Promise<ProxyFetchResult> {
   if (req.method !== "GET") {
     return { response: null, error: `Metodo ${req.method} não permitido para Google Books. Use GET.`, statusCode: 405 };
@@ -492,6 +543,8 @@ async function fetchCatalogService(service: CatalogProxyService, req: ApiRequest
   if (service === "steam") return fetchSteam(req, endpoint);
   if (service === "hltb") return fetchHltb(req, endpoint);
   if (service === "tmdb") return fetchTmdb(req, endpoint);
+  if (service === "streaming-availability") return fetchStreamingAvailability(req, endpoint);
+  if (service === "itunes") return fetchItunes(req, endpoint);
   if (service === "google-books") return fetchGoogleBooks(req, endpoint);
   if (service === "youtube") return fetchYoutube(req, endpoint);
   if (service === "brasil-api") return fetchBrasilApi(req, endpoint);

@@ -20,6 +20,7 @@ import {
   searchMovies,
 } from "../../../../services/movieCatalogService";
 import type { BookCatalogResult, GameCatalogResult, MovieCatalogResult } from "../../../../services/types";
+import type { WatchSource } from "../../../../services/watchProvidersService/types";
 import type { UseMediaCatalogSearchParams } from "../../types";
 
 function isAbortError(error: unknown) {
@@ -36,6 +37,7 @@ export function useMediaCatalogSearch({ getValues, isOpen, selectedType, setValu
   const [bookIsbnSearchError, setBookIsbnSearchError] = useState("");
   const [coverBackdrop, setCoverBackdrop] = useState("");
   const [coverFallback, setCoverFallback] = useState("");
+  const [selectedWatchSource, setSelectedWatchSource] = useState<WatchSource | null>(null);
   const [isGameSearchLoading, setIsGameSearchLoading] = useState(false);
   const [isMovieSearchLoading, setIsMovieSearchLoading] = useState(false);
   const [isBookSearchLoading, setIsBookSearchLoading] = useState(false);
@@ -122,6 +124,7 @@ export function useMediaCatalogSearch({ getValues, isOpen, selectedType, setValu
     setBookIsbnSearchError("");
     setCoverBackdrop("");
     setCoverFallback("");
+    setSelectedWatchSource(null);
     setIsGameSearchLoading(false);
     setIsMovieSearchLoading(false);
     setIsBookSearchLoading(false);
@@ -418,6 +421,9 @@ export function useMediaCatalogSearch({ getValues, isOpen, selectedType, setValu
     setMovieSearchResults([]);
     setIsCampaignHoursLoading(false);
     setIsCatalogSelectionLoading(true);
+    setSelectedWatchSource(selectedType === "movies" || selectedType === "animes"
+      ? { releaseYear: movie.releaseYear, title: movie.title, tmdbTarget: { id: movie.id, mediaType: movie.mediaType }, type: selectedType }
+      : null);
 
     try {
       const details = await getMovieDetails(movie, controller.signal);
@@ -592,6 +598,7 @@ export function useMediaCatalogSearch({ getValues, isOpen, selectedType, setValu
     searchCurrentTitle,
     searchBookIsbn,
     searchTitle,
+    selectedWatchSource,
   };
 }
 
