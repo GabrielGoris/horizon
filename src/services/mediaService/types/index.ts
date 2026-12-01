@@ -26,6 +26,7 @@ export type MediaPageQuery = {
   gamePlatform?: string;
   mediaFormat?: "movie" | "series" | "all";
   pageSize?: number;
+  recommendedOnly?: boolean;
   searchQuery?: string;
   sortMode?: MediaListSortMode;
   status?: MediaStatus | "all";

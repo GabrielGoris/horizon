@@ -34,6 +34,7 @@ export interface MediaItem {
   campaign_hours?: number | string;
   wishlist_position?: number | string;
   wishlist_added_at?: string;
+  recommended_by?: string;
   pages?: number | string;
   hours_played?: number | string;
   completion_type?: string;
@@ -63,7 +64,8 @@ export type GameCompletionRow = CompletionRow & {
   completion_type?: string | null;
 };
 
-export type MediaItemRow = Omit<MediaItem, "releaseYear" | "rating" | "status"> & {
+export type MediaItemRow = Omit<MediaItem, "releaseYear" | "rating" | "status" | "recommended_by"> & {
+  recommended_by?: string | null;
   user_id?: string | null;
   external_id?: string | null;
   source?: string | null;

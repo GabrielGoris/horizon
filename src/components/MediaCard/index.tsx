@@ -1,5 +1,5 @@
 import { memo, useEffect } from "react";
-import { MoreHorizontal } from "lucide-react";
+import { Gift, MoreHorizontal } from "lucide-react";
 import { useLongPress } from "../../hooks/useLongPress";
 import { getGamePlatformOption } from "../../consts/gamePlatforms";
 import { GamePlatformLogo } from "../GamePlatformLogo";
@@ -62,7 +62,7 @@ export const MediaCard = memo(function MediaCard({ item, onClick, onPrioritize, 
         </div>
       )}
 
-      <div className="absolute top-3 left-3 z-30 flex flex-col gap-1.5">
+      <div className="absolute top-3 left-3 z-30 flex flex-col items-start gap-1.5">
         {rank ? (
           <span className="w-8 h-8 rounded-lg bg-[#d4af37] text-black flex items-center justify-center font-serif font-extrabold text-sm shadow-lg">
             #{rank}
@@ -72,6 +72,12 @@ export const MediaCard = memo(function MediaCard({ item, onClick, onPrioritize, 
             <span className="text-[8px] font-bold uppercase tracking-widest px-2 py-1 rounded border bg-[#131315]/90 text-[#ebdcb9] border-[#d4af37]/30 md:bg-[#131315]/80 md:backdrop-blur-md">
               {typeLabel}
             </span>
+            {item.recommended_by && (
+              <span className="inline-flex items-center gap-1 rounded border border-[#d4af37]/40 bg-[#d4af37]/90 px-2 py-1 font-mono text-[8px] font-bold uppercase tracking-widest text-black">
+                <Gift size={10} strokeWidth={2.6} />
+                Recomendado
+              </span>
+            )}
             {platform && (
               <span className="inline-flex items-center gap-1 rounded border border-white/10 bg-black/80 px-2 py-1 font-mono text-[8px] font-bold uppercase tracking-widest text-white/80 md:bg-black/65 md:backdrop-blur-md">
                 <GamePlatformLogo platform={platform} compact className="h-3 w-3" />

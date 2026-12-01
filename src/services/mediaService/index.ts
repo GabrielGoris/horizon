@@ -236,6 +236,7 @@ function normalizeMediaItem(item: MediaItemRow): MediaItem {
     campaign_hours: item.campaign_hours ?? undefined,
     wishlist_position: item.wishlist_position ?? undefined,
     wishlist_added_at: item.wishlist_added_at ?? undefined,
+    recommended_by: item.recommended_by ?? undefined,
     pages: bookCompletion?.pages ?? undefined,
     hours_played: gameCompletion?.hours_played ?? undefined,
     completion_type: gameCompletion?.completion_type ?? undefined,
@@ -349,6 +350,7 @@ export async function fetchMediaPage(request: MediaPageQuery): Promise<MediaPage
     query = query.eq("status", request.status).is("status_detail", null);
   }
   if (request.mediaFormat && request.mediaFormat !== "all") query = query.eq("media_format", request.mediaFormat);
+  if (request.recommendedOnly) query = query.not("recommended_by", "is", null);
   if (hasValidYearFilter && completedYear) {
     const startOfYear = `${completedYear}-01-01`;
     const startOfNextYear = `${Number(completedYear) + 1}-01-01`;
