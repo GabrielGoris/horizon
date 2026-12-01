@@ -1,5 +1,5 @@
-import { Check, ChevronDown, Pencil, Trash2, X } from "lucide-react";
-import { useState } from "react";
+import { Check, ChevronDown, Pencil, Send, Trash2, X } from "lucide-react";
+import { lazy, Suspense, useState } from "react";
 import { useConfirmUnsavedChanges } from "../../hooks/useUnsavedChanges";
 import { getGamePlatformOption } from "../../consts/gamePlatforms";
 import { RatingStars } from "../RatingStars";
@@ -9,10 +9,13 @@ import { CompletionArtifacts } from "./CompletionArtifacts";
 import { DossierEditForm } from "./DossierEditForm";
 import { DossierFacts } from "./DossierFacts";
 import { MediaObjectPreview } from "./MediaObjectPreview";
+import { RecommendedBy } from "./RecommendedBy";
 import { SeasonCompletionTimeline } from "./SeasonCompletionTimeline";
 import { typeLabels } from "./consts";
 import type { MediaDossierProps } from "./types";
 import { formatAuthorLine, formatDateInput, getInitialWatchedDate, getNumericRating } from "./utils";
+
+const RecommendDialog = lazy(() => import("../RecommendDialog").then((module) => ({ default: module.RecommendDialog })));
 
 export function MediaDossier({
   item,
@@ -32,6 +35,7 @@ export function MediaDossier({
   const onClose = () => requestDiscard(discard);
   const [isEditing, setIsEditing] = useState(false);
   const [isStatusMenuOpen, setIsStatusMenuOpen] = useState(false);
+  const [isRecommending, setIsRecommending] = useState(false);
   const [droppedGameDate, setDroppedGameDate] = useState(() => getInitialWatchedDate(item));
   const hasSeriesStructure = item.media_format === "series"
     || Number(item.season_count) > 0
@@ -92,6 +96,17 @@ export function MediaDossier({
           </div>
 
           <div className="flex items-center gap-2">
+            {!isEditing && (
+              <button
+                type="button"
+                onClick={() => setIsRecommending(true)}
+                aria-label="Recomendar para amigos"
+                title="Recomendar para amigos"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-neutral-400 transition-colors hover:border-noir-gold/30 hover:text-noir-champagne"
+              >
+                <Send size={15} />
+              </button>
+            )}
             {!isEditing && (
               <button
                 type="button"
@@ -174,6 +189,8 @@ export function MediaDossier({
               </div>
 
               <DossierFacts item={item} mediaDisplayType={mediaDisplayType} />
+
+              <RecommendedBy mediaItemId={item.id} />
 
               {isSeries && <SeasonCompletionTimeline item={item} />}
 
@@ -277,6 +294,11 @@ export function MediaDossier({
           </>
         )}
       </aside>
+      {isRecommending && (
+        <Suspense fallback={null}>
+          <RecommendDialog item={item} onClose={() => setIsRecommending(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }

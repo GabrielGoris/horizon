@@ -15,3 +15,7 @@ export interface MediaDossierProps {
   onSaveGameCompletion: (item: MediaItem, completion: GameCompletionDTO) => void | Promise<void>;
   showDeleteAction?: boolean;
 }
+
+export type RecommendedByProps = {
+  mediaItemId: string;
+};

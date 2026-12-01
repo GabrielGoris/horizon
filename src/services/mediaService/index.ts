@@ -126,6 +126,27 @@ export async function hasDuplicateMedia(data: CreateMediaDTO) {
   return (existingItems ?? []).some((item) => isSameMedia(item as ExistingMediaIdentity, data));
 }
 
+export async function findExistingMediaId(data: CreateMediaDTO) {
+  const userId = await getCurrentUserId();
+
+  if (!isNetworkAvailable()) {
+    const cachedMedia = await readCachedMedia(userId);
+    return cachedMedia.find((item) => item.type === data.type && isSameMedia(item as unknown as ExistingMediaIdentity, data))?.id ?? null;
+  }
+
+  const { data: existingItems, error } = await supabase
+    .from("media_items")
+    .select("id, title, release_year, meta, media_format, creator")
+    .eq("user_id", userId)
+    .eq("type", data.type)
+    .is("hidden_at", null);
+
+  if (error) throw error;
+
+  const match = (existingItems ?? []).find((item) => isSameMedia(item as ExistingMediaIdentity, data));
+  return match ? String((match as { id: string }).id) : null;
+}
+
 async function getCurrentUserId() {
   const { data, error } = await supabase.auth.getSession();
 
