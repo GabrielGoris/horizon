@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { MediaItem } from "../../../../../types";
+import type { MediaItem, MediaType } from "../../../../../types";
 import type { PublicCustomList } from "../../../../../types/customLibrary";
 
 export type LibraryTabModel = {
@@ -18,6 +18,7 @@ export type LibraryTabProps = {
 
 export type MediaItemsGridProps = {
   items: MediaItem[];
+  mediaType: MediaType;
 };
 
 export type CustomEntriesGridProps = {

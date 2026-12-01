@@ -22,7 +22,7 @@ export function LibraryFilters({
   itemCount,
   isOpen,
   hasActiveFilters,
-  isLocked,
+  isLocked = false,
   statusFilter,
   completedYearFilter,
   gamePlatformFilter,
@@ -99,7 +99,7 @@ export function LibraryFilters({
                 Filtrar biblioteca
               </span>
               <div className="flex items-center gap-3">
-                <button
+                {onToggleLock && <button
                   type="button"
                   onClick={onToggleLock}
                   title={isLocked ? "Destravar predefinição" : "Fixar filtros como predefinição"}
@@ -109,7 +109,7 @@ export function LibraryFilters({
                 >
                   {isLocked ? <Lock size={12} /> : <LockKeyholeOpen size={12} />}
                   {isLocked ? "Fixado" : "Fixar"}
-                </button>
+                </button>}
                 <button
                   type="button"
                   onClick={onClearFilters}

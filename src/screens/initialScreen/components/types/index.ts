@@ -59,7 +59,7 @@ export interface LibraryFiltersProps {
   itemCount: number;
   isOpen: boolean;
   hasActiveFilters: boolean;
-  isLocked: boolean;
+  isLocked?: boolean;
   statusFilter: StatusFilter;
   completedYearFilter: string;
   gamePlatformFilter: GamePlatformFilter;
@@ -73,7 +73,7 @@ export interface LibraryFiltersProps {
   onMediaFormatFilterChange: (mediaFormat: MediaFormatFilter) => void;
   onSortModeChange: (sortMode: SortMode) => void;
   onClearFilters: () => void;
-  onToggleLock: () => void;
+  onToggleLock?: () => void;
 };
 
 

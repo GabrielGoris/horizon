@@ -24,6 +24,7 @@ export function ProfileLibrary({ customLists, isLoading, items }: ProfileLibrary
   ], [customLists, items]);
   const activeKey = tabs.some((tab) => tab.key === selectedKey) ? selectedKey : tabs[0]?.key ?? null;
   const activeList = customLists.find((list) => getCustomCategoryKey(list.id) === activeKey);
+  const activeCategory = CATEGORIES.find((category) => category.id === activeKey);
   const activeItems = useMemo(() => items.filter((item) => item.type === activeKey), [activeKey, items]);
 
   if (isLoading) {
@@ -44,9 +45,8 @@ export function ProfileLibrary({ customLists, isLoading, items }: ProfileLibrary
         {tabs.map((tab) => <LibraryTab key={tab.key} isActive={tab.key === activeKey} onSelect={setSelectedKey} tab={tab} />)}
       </div>
 
-      {activeList
-        ? <CustomEntriesGrid key={activeList.id} list={activeList} />
-        : <MediaItemsGrid key={activeKey} items={activeItems} />}
+      {activeList && <CustomEntriesGrid key={activeList.id} list={activeList} />}
+      {activeCategory && <MediaItemsGrid key={activeCategory.id} items={activeItems} mediaType={activeCategory.id} />}
     </section>
   );
 }
