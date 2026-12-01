@@ -1,4 +1,4 @@
-import { Bell, CreditCard, LayoutGrid, Menu, Plug, Shield, UserRound } from 'lucide-react'
+import { Bell, CircleUserRound, CreditCard, LayoutGrid, Menu, Plug, Shield, UserRound, Users } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import type { HeaderProps } from './types'
@@ -7,6 +7,8 @@ const IconSearch = ({ className = 'w-4 h-4' }) => <svg className={className} fil
 const IconPlus = ({ className = 'w-4 h-4' }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
 
 const accountLinks = [
+  { label: 'Meu perfil', to: '/profile', icon: <CircleUserRound size={15} /> },
+  { label: 'Amigos', to: '/friends', icon: <Users size={15} /> },
   { label: 'Conta', to: '/settings', icon: <UserRound size={15} /> },
   { label: 'Biblioteca', to: '/settings/library', icon: <LayoutGrid size={15} /> },
   { label: 'Segurança', to: '/settings/security', icon: <Shield size={15} /> },

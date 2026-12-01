@@ -1,0 +1,62 @@
+import type { ReactNode } from "react";
+import type { FriendshipRelation } from "../../../../services/friendshipService/types";
+import type { Profile } from "../../../../services/profileService/types";
+import type { MediaItem } from "../../../../types";
+import type { UsernameAvailability } from "../../hooks/types";
+
+export type ProfileStats = {
+  completed: number;
+  total: number;
+};
+
+export type ProfileHeaderProps = {
+  friendCount: number | null;
+  isBusy: boolean;
+  onAccept: () => void;
+  onEdit: () => void;
+  onRemove: () => void;
+  onSend: () => void;
+  profile: Profile;
+  relation: FriendshipRelation;
+  stats: ProfileStats | null;
+};
+
+export type ProfileLibraryProps = {
+  isLoading: boolean;
+  items: MediaItem[];
+};
+
+export type ProfileFieldProps = {
+  children: ReactNode;
+  error?: string;
+  hint?: ReactNode;
+  label: string;
+};
+
+export type AvatarPickerProps = {
+  avatarUrl: string | null;
+  name: string;
+  onRemove: () => void;
+  onSelect: (file: File) => void;
+};
+
+export type UsernameStatusProps = {
+  availability: UsernameAvailability;
+};
+
+export type ProfileFormProps = {
+  onCancel?: () => void;
+  onSaved: (profile: Profile) => void;
+  profile: Profile | null;
+  submitLabel: string;
+};
+
+export type EditProfileDialogProps = {
+  onClose: () => void;
+  onSaved: (profile: Profile) => void;
+  profile: Profile;
+};
+
+export type ProfileSetupProps = {
+  onSaved: (profile: Profile) => void;
+};

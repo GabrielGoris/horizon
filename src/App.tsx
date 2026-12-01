@@ -15,12 +15,20 @@ const InitialScreen = lazy(() => import('./screens/initialScreen/index.tsx').the
 const SettingsScreen = lazy(() => import('./screens/settingsScreen').then((module) => ({ default: module.SettingsScreen })))
 const ResetPasswordScreen = lazy(() => import('./screens/resetPasswordScreen').then((module) => ({ default: module.ResetPasswordScreen })))
 const MfaChallengeScreen = lazy(() => import('./screens/mfaChallengeScreen').then((module) => ({ default: module.MfaChallengeScreen })))
+const ProfileScreen = lazy(() => import('./screens/profileScreen').then((module) => ({ default: module.ProfileScreen })))
+const FriendsScreen = lazy(() => import('./screens/friendsScreen').then((module) => ({ default: module.FriendsScreen })))
 const SteamAutoSync = lazy(() => import('./components/SteamAutoSync').then((module) => ({ default: module.SteamAutoSync })))
 
 function CustomLibraryRoute({ userEmail }: { userEmail?: string }) {
   const { categorySlug = "" } = useParams();
 
   return <InitialScreen activeTab="custom" customCategorySlug={categorySlug} userEmail={userEmail} />;
+}
+
+function ProfileRoute() {
+  const { username = "" } = useParams();
+
+  return <ProfileScreen key={username} username={username} />;
 }
 
 function DossierRoute({ userEmail }: { userEmail?: string }) {
@@ -141,6 +149,10 @@ function App() {
           <Route path="/games" element={renderLibraryRoute("games")} />
           <Route path="/books" element={renderLibraryRoute("books")} />
           <Route path="/dossier/:mediaId" element={isAuthenticated ? <DossierRoute userEmail={session?.user.email} /> : <Navigate to="/auth" replace />} />
+          <Route path="/settings/profile" element={<Navigate to="/profile" replace />} />
+          <Route path="/profile" element={isAuthenticated ? <ProfileScreen key="me" /> : <Navigate to="/auth" replace />} />
+          <Route path="/u/:username" element={isAuthenticated ? <ProfileRoute /> : <Navigate to="/auth" replace />} />
+          <Route path="/friends" element={isAuthenticated ? <FriendsScreen /> : <Navigate to="/auth" replace />} />
           <Route path="/c/:categorySlug" element={isAuthenticated ? <CustomLibraryRoute userEmail={session?.user.email} /> : <Navigate to="/auth" replace />} />
           <Route
             path="/settings"

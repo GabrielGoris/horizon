@@ -1,0 +1,79 @@
+import { Lock } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { AppLayout } from "../../components/AppLayout";
+import { FriendSuggestions } from "../../components/FriendSuggestions";
+import { useFriendships } from "../../hooks/useFriendships";
+import { EditProfileDialog } from "./components/EditProfileDialog";
+import { ProfileHeader } from "./components/ProfileHeader";
+import { ProfileLibrary } from "./components/ProfileLibrary";
+import { ProfileSetup } from "./components/ProfileSetup";
+import { useFriendCount } from "./hooks/useFriendCount";
+import { useProfileLibrary } from "./hooks/useProfileLibrary";
+import { useProfilePage } from "./hooks/useProfilePage";
+import type { ProfileScreenProps } from "./types";
+
+export function ProfileScreen({ username }: ProfileScreenProps) {
+  const { profile, replaceProfile, status } = useProfilePage(username);
+  const [isEditing, setIsEditing] = useState(false);
+  const friendships = useFriendships();
+  const relation = profile ? friendships.getRelation(profile.user_id) : "none";
+  const canView = Boolean(profile && (relation === "self" || relation === "friends" || profile.is_public));
+  const isResolvingAccess = Boolean(profile && !canView && friendships.isLoading);
+  const library = useProfileLibrary({ canView, ownerId: profile?.user_id ?? null });
+  const friendCount = useFriendCount(profile?.user_id ?? null);
+  const stats = canView && !library.isLoading
+    ? { completed: library.items.filter((item) => item.status === "complete").length, total: library.items.length }
+    : null;
+
+  return (
+    <AppLayout title={profile ? `@${profile.username}` : "Meu perfil"}>
+      {status === "loading" && <div className="flex min-h-80 items-center justify-center font-mono text-[10px] uppercase tracking-widest text-neutral-600">Carregando perfil</div>}
+
+      {status === "needs_setup" && <ProfileSetup onSaved={replaceProfile} />}
+
+      {(status === "not_found" || status === "error") && (
+        <div className="flex min-h-80 flex-col items-center justify-center text-center">
+          <h1 className="font-serif text-2xl font-bold text-white">{status === "not_found" ? "Perfil não encontrado" : "Não foi possível carregar o perfil"}</h1>
+          <p className="mt-2 max-w-lg text-sm text-neutral-500">Confira o nome de usuário ou procure a pessoa em Amigos.</p>
+          <Link to="/friends" className="mt-5 rounded-lg border border-white/10 px-4 py-2 text-xs text-neutral-300">Ir para Amigos</Link>
+        </div>
+      )}
+
+      {profile && (
+        <>
+          <ProfileHeader
+            friendCount={friendCount}
+            isBusy={friendships.busyUserId === profile.user_id}
+            onAccept={() => void friendships.acceptRequest(profile.user_id)}
+            onEdit={() => setIsEditing(true)}
+            onRemove={() => void friendships.removeRelation(profile.user_id)}
+            onSend={() => void friendships.sendRequest(profile.user_id)}
+            profile={profile}
+            relation={relation}
+            stats={stats}
+          />
+          {relation === "self" && <FriendSuggestions friendships={friendships} />}
+          {canView || isResolvingAccess ? (
+            <ProfileLibrary isLoading={library.isLoading || isResolvingAccess} items={library.items} />
+          ) : (
+            <div className="flex min-h-60 flex-col items-center justify-center gap-3 text-center text-neutral-500">
+              <Lock size={22} />
+              <p className="max-w-md text-sm">A biblioteca deste perfil é privada. Ela aparece quando vocês forem amigos.</p>
+            </div>
+          )}
+          {isEditing && (
+            <EditProfileDialog
+              profile={profile}
+              onClose={() => setIsEditing(false)}
+              onSaved={(savedProfile) => {
+                replaceProfile(savedProfile);
+                setIsEditing(false);
+              }}
+            />
+          )}
+        </>
+      )}
+    </AppLayout>
+  );
+}

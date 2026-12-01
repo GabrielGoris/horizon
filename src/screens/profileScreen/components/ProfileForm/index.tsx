@@ -1,0 +1,117 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import { updateProfileSchema, type UpdateProfileDTO, type UpdateProfileInput } from '../../../../schemas/profile';
+import { removeAvatarsExcept, saveMyProfile, uploadAvatar } from '../../../../services/profileService';
+import { resizeImageToSquare } from '../../../../utils/image';
+import { useUsernameAvailability } from '../../hooks/useUsernameAvailability';
+import type { ProfileFormProps } from '../types';
+import { AvatarPicker } from './components/AvatarPicker';
+import { ProfileField } from './components/ProfileField';
+import { UsernameStatus } from './components/UsernameStatus';
+
+const INPUT_CLASS = 'h-11 rounded-lg border border-white/10 bg-[#101012] px-4 text-sm outline-none focus:border-noir-gold';
+
+export function ProfileForm({ onCancel, onSaved, profile, submitLabel }: ProfileFormProps) {
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [isAvatarRemoved, setIsAvatarRemoved] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const { control, formState: { errors, isSubmitting }, handleSubmit, register } = useForm<UpdateProfileInput, unknown, UpdateProfileDTO>({
+    resolver: zodResolver(updateProfileSchema),
+    defaultValues: {
+      bio: profile?.bio ?? '',
+      displayName: profile?.display_name ?? '',
+      isPublic: profile?.is_public ?? true,
+      username: profile?.username ?? '',
+    },
+  });
+  const [username = '', displayName = '', bio = ''] = useWatch({ control, name: ['username', 'displayName', 'bio'] });
+  const availability = useUsernameAvailability(username, profile?.username);
+  const currentAvatar = avatarPreview ?? (isAvatarRemoved ? null : profile?.avatar_url ?? null);
+
+  useEffect(() => () => {
+    if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+  }, [avatarPreview]);
+
+  const onSubmit = handleSubmit(async (values) => {
+    if (availability === 'taken' || availability === 'checking') {
+      setErrorMessage(availability === 'taken' ? 'Esse @ já está em uso.' : 'Aguarde a verificação do @.');
+      return;
+    }
+
+    setErrorMessage(null);
+
+    try {
+      const uploaded = avatarFile ? await uploadAvatar(await resizeImageToSquare(avatarFile)) : null;
+      const avatarUrl = uploaded ? uploaded.url : isAvatarRemoved ? null : undefined;
+      const savedProfile = await saveMyProfile({ ...values, avatarUrl });
+
+      if (uploaded || isAvatarRemoved) {
+        void removeAvatarsExcept(uploaded?.path ?? null).catch((error) => console.warn('Não foi possível limpar fotos antigas.', error));
+      }
+
+      onSaved(savedProfile);
+    } catch (saveError) {
+      setErrorMessage(saveError instanceof Error ? saveError.message : 'Não foi possível salvar o perfil.');
+    }
+  });
+
+  return (
+    <form onSubmit={(event) => void onSubmit(event)} className="flex flex-col">
+      <div className="grid gap-5 px-6 py-6 md:grid-cols-2">
+        <div className="md:col-span-2">
+          <AvatarPicker
+            avatarUrl={currentAvatar}
+            name={displayName || username || '?'}
+            onRemove={() => {
+              setAvatarFile(null);
+              setAvatarPreview(null);
+              setIsAvatarRemoved(true);
+            }}
+            onSelect={(file) => {
+              setAvatarFile(file);
+              setAvatarPreview(URL.createObjectURL(file));
+              setIsAvatarRemoved(false);
+            }}
+          />
+        </div>
+        <ProfileField label="Nome de usuário" error={errors.username?.message} hint={<UsernameStatus availability={availability} />}>
+          <div className="relative">
+            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-neutral-600">@</span>
+            <input {...register('username')} autoComplete="off" autoCapitalize="none" className={`${INPUT_CLASS} w-full pl-8`} />
+          </div>
+        </ProfileField>
+        <ProfileField label="Nome de exibição" error={errors.displayName?.message}>
+          <input {...register('displayName')} autoComplete="name" className={INPUT_CLASS} />
+        </ProfileField>
+        <div className="md:col-span-2">
+          <ProfileField label="Bio" error={errors.bio?.message} hint={`${bio.length}/160`}>
+            <textarea {...register('bio')} rows={3} className="resize-none rounded-lg border border-white/10 bg-[#101012] px-4 py-3 text-sm outline-none focus:border-noir-gold" />
+          </ProfileField>
+        </div>
+        <label className="flex items-start gap-3 md:col-span-2">
+          <input type="checkbox" {...register('isPublic')} className="mt-1 h-4 w-4 accent-[#d4af37]" />
+          <span>
+            <span className="block text-sm font-semibold text-white">Biblioteca pública</span>
+            <span className="block text-xs text-neutral-500">Qualquer pessoa do Horizon pode ver sua biblioteca. Desativado, só seus amigos veem.</span>
+          </span>
+        </label>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/5 px-6 py-4">
+        <p className="text-xs text-red-200" aria-live="polite">{errorMessage ?? ''}</p>
+        <div className="flex items-center gap-3">
+          {onCancel && <button type="button" onClick={onCancel} disabled={isSubmitting} className="px-3 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-400 hover:text-white disabled:opacity-50">Cancelar</button>}
+          <button
+            type="submit"
+            disabled={isSubmitting || availability === 'taken'}
+            className="flex h-10 items-center justify-center rounded-lg bg-[#d4af37] px-5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-black transition hover:bg-[#ebdcb9] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isSubmitting ? 'Salvando...' : submitLabel}
+          </button>
+        </div>
+      </div>
+    </form>
+  );
+}
