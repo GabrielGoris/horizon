@@ -422,7 +422,7 @@ async function fetchStreamingAvailability(req: ApiRequest, endpoint: string): Pr
     return { response: null, error: `Metodo ${req.method} não permitido para Streaming Availability. Use GET.`, statusCode: 405 };
   }
 
-  const apiKey = getEnvValue("STREAMING_AVAILABILITY_API_KEY", "RAPIDAPI_KEY");
+  const apiKey = getEnvValue("STREAMING_AVAILABILITY_API_KEY", "RAPIDAPI_KEY").trim().replace(/^["']|["']$/g, "");
 
   if (!apiKey) {
     return { response: null, error: "Configure STREAMING_AVAILABILITY_API_KEY.", statusCode: 503 };

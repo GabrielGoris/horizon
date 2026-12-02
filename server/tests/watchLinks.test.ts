@@ -10,6 +10,8 @@ test("normaliza nomes de serviços do TMDB e da Streaming Availability", () => {
   assert.equal(getServiceKey("Max"), "hbomax");
   assert.equal(getServiceKey("HBO Max"), "hbomax");
   assert.equal(getServiceKey("Apple TV+"), "appletv");
+  assert.equal(getServiceKey("Apple TV Plus Amazon Channel"), "primevideo");
+  assert.equal(getServiceKey("Paramount Plus Apple TV Channel"), "appletv");
 });
 
 test("usa o link direto do mesmo serviço e tipo de oferta", () => {

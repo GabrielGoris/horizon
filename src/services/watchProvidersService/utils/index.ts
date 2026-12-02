@@ -43,6 +43,9 @@ export function getServiceKey(name: string) {
     .replace(/[^a-z0-9]/g, "")
     .replace(/(standard|basic)?withads$/, "");
 
+  if (key.endsWith("amazonchannel")) return "primevideo";
+  if (key.endsWith("appletvchannel")) return "appletv";
+
   return SERVICE_ALIASES[key] ?? key;
 }
 

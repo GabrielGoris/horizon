@@ -7,7 +7,6 @@ const WATCH_REGION = "BR";
 const TARGET_CACHE_PREFIX = "horizon:tmdb-target:";
 const DIRECT_LINKS_CACHE_PREFIX = "horizon:watch-links:";
 const DIRECT_LINKS_TTL_MS = 3 * 24 * 60 * 60 * 1000;
-const DIRECT_LINKS_RETRY_MS = 6 * 60 * 60 * 1000;
 const ANILIST_URL = "https://graphql.anilist.co";
 const availabilityCache = new Map<string, Promise<WatchAvailability>>();
 
@@ -93,8 +92,8 @@ async function fetchDirectLinks(target: TmdbTarget): Promise<DirectWatchLink[]> 
     const links = toDirectWatchLinks(show.streamingOptions?.br);
     writeCachedDirectLinks(key, links, DIRECT_LINKS_TTL_MS);
     return links;
-  } catch {
-    writeCachedDirectLinks(key, [], DIRECT_LINKS_RETRY_MS);
+  } catch (error) {
+    console.warn("Não foi possível buscar os links diretos.", error);
     return [];
   }
 }
@@ -120,7 +119,6 @@ async function fetchAppleTvLink(target: TmdbTarget, item: WatchSource): Promise<
     writeCachedDirectLinks(key, links, DIRECT_LINKS_TTL_MS);
     return links;
   } catch {
-    writeCachedDirectLinks(key, [], DIRECT_LINKS_RETRY_MS);
     return [];
   }
 }
