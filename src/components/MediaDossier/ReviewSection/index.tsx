@@ -121,7 +121,7 @@ export function ReviewSection({ mediaItemId }: ReviewSectionProps) {
               type="button"
               disabled={isSaving || !draft.body.trim() || Boolean(videoError)}
               onClick={() => void save()}
-              className="flex h-10 flex-1 items-center justify-center rounded-lg bg-[#d4af37] px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-black transition hover:bg-[#ebdcb9] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-10 flex-1 items-center justify-center rounded-lg bg-noir-gold px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-black transition hover:bg-noir-champagne disabled:cursor-not-allowed disabled:opacity-50"
             >
               {review ? "Salvar review" : "Publicar review"}
             </button>

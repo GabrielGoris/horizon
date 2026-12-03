@@ -19,7 +19,7 @@ export function MediaItemsGrid({ items, mediaType, onSelectItem }: MediaItemsGri
             value={filters.searchQuery}
             onChange={(event) => filters.setSearchQuery(event.target.value)}
             placeholder="Buscar nesta biblioteca..."
-            className="h-10 w-full rounded-full border border-white/5 bg-[#18181c] pl-10 pr-4 text-xs text-white outline-none transition-all placeholder:text-neutral-600 focus:border-[#d4af37]"
+            className="h-10 w-full rounded-full border border-white/5 bg-[#18181c] pl-10 pr-4 text-xs text-white outline-none transition-all placeholder:text-neutral-600 focus:border-noir-gold"
           />
         </div>
         <LibraryFilters

@@ -4,6 +4,7 @@ import { getMediaStatusLabel } from "../../consts/mediaStatus";
 import { formatRelativeTime, parseReviewVideo } from "../../services/reviewService/utils";
 import { resizeTmdbImage, retryWithTmdbFallback } from "../../utils/mediaImages";
 import { ProfileAvatar } from "../ProfileAvatar";
+import { SupporterBadge } from "../SupporterBadge";
 import { ReviewVideoEmbed } from "./components/ReviewVideoEmbed";
 import { SpoilerText } from "./components/SpoilerText";
 import type { ReviewCardProps } from "./types";
@@ -24,7 +25,7 @@ export function ReviewCard({ entry, showAuthor = true }: ReviewCardProps) {
           <Link to={`/u/${author.username}`} className="flex min-w-0 items-center gap-3 hover:opacity-85">
             <ProfileAvatar avatarUrl={author.avatar_url} name={name} />
             <span className="min-w-0">
-              <strong className="block truncate text-sm text-white">{name}</strong>
+              <strong className="flex items-center gap-1.5 truncate text-sm text-white">{name}{author.is_supporter && <SupporterBadge compact />}</strong>
               <span className="block truncate text-xs text-neutral-500">@{author.username}</span>
             </span>
           </Link>
@@ -44,7 +45,7 @@ export function ReviewCard({ entry, showAuthor = true }: ReviewCardProps) {
           <p className="text-xs text-neutral-500">{[media.creator, media.release_year].filter(Boolean).join(" · ")}</p>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-neutral-400">
             {Number.isFinite(rating) && rating > 0 && (
-              <span className="flex items-center gap-1"><Star size={12} className="fill-[#d4af37] text-[#d4af37]" />{rating.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</span>
+              <span className="flex items-center gap-1"><Star size={12} className="fill-noir-gold text-noir-gold" />{rating.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</span>
             )}
             <span className="text-neutral-600">{getMediaStatusLabel(media.status, media.type)}</span>
             {!showAuthor && <time dateTime={review.created_at} className="text-neutral-600">· {formatRelativeTime(review.created_at)}</time>}

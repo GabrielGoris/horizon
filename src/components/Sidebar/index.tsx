@@ -79,7 +79,7 @@ export function MobileNavigation({ mainCategories, secondaryCategories = [], isM
 }
 
 function MobileLink({ end, hasBadge = false, icon, label, to }: { end?: boolean; hasBadge?: boolean; icon: ReactNode; label: string; to: string }) {
-  return <NavLink to={to} end={end} className={({ isActive }) => `relative flex min-w-0 flex-1 flex-col items-center gap-1 px-1 py-1 text-[9px] font-semibold ${isActive ? 'text-noir-gold' : 'text-neutral-500'}`}>{icon}{hasBadge && <span aria-hidden className="absolute left-1/2 top-0.5 ml-2 h-2 w-2 rounded-full bg-[#d4af37]" />}<span className="max-w-full truncate">{label}</span></NavLink>
+  return <NavLink to={to} end={end} className={({ isActive }) => `relative flex min-w-0 flex-1 flex-col items-center gap-1 px-1 py-1 text-[9px] font-semibold ${isActive ? 'text-noir-gold' : 'text-neutral-500'}`}>{icon}{hasBadge && <span aria-hidden className="absolute left-1/2 top-0.5 ml-2 h-2 w-2 rounded-full bg-noir-gold" />}<span className="max-w-full truncate">{label}</span></NavLink>
 }
 
 function MenuLink({ badge = 0, icon, label, onSelect, to }: { badge?: number; icon: ReactNode; label: string; onSelect: () => void; to: string }) {

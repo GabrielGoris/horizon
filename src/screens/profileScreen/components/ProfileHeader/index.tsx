@@ -1,8 +1,9 @@
-import { Check, Pencil, Plus, UserPlus, Users } from "lucide-react";
+import { BarChart3, CalendarHeart, Check, Pencil, Plus, UserPlus, Users } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FriendshipActions } from "../../../../components/FriendshipActions";
 import { ProfileAvatar } from "../../../../components/ProfileAvatar";
+import { SupporterBadge } from "../../../../components/SupporterBadge";
 import { AvatarLightbox } from "../AvatarLightbox";
 import type { ProfileHeaderProps } from "../types";
 
@@ -32,6 +33,7 @@ export function ProfileHeader({ follow, friendCount, isBusy, onAccept, onEdit, o
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="truncate font-serif text-2xl font-extrabold text-white sm:text-3xl">@{profile.username}</h1>
+            {profile.is_supporter && <SupporterBadge />}
             {!profile.is_public && <span title="A biblioteca deste perfil só aparece para amigos." className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest text-neutral-600"><Users size={11} /> Só para amigos</span>}
           </div>
           <dl className="flex flex-wrap gap-x-6 gap-y-1">
@@ -56,6 +58,8 @@ export function ProfileHeader({ follow, friendCount, isBusy, onAccept, onEdit, o
           <>
             <button type="button" onClick={onEdit} className={BUTTON_CLASS}><Pencil size={14} /> Editar perfil</button>
             <Link to="/friends" className={BUTTON_CLASS}><UserPlus size={14} /> Adicionar amigos</Link>
+            <Link to="/stats" className={BUTTON_CLASS}><BarChart3 size={14} /> Estatísticas</Link>
+            <Link to="/retrospective" className={BUTTON_CLASS}><CalendarHeart size={14} /> Retrospectiva</Link>
           </>
         ) : (
           <>

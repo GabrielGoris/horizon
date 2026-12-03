@@ -268,7 +268,7 @@ export function CustomCategoryDialog({
                   </fieldset>
                 )}
                 <label className="flex items-center gap-2 self-end pb-3 text-xs text-neutral-400">
-                  <input type="checkbox" checked={field.required} onChange={(event) => updateField(field.id, { required: event.target.checked })} className="accent-[#d4af37]" />
+                  <input type="checkbox" checked={field.required} onChange={(event) => updateField(field.id, { required: event.target.checked })} className="accent-noir-gold" />
                   Obrigatório
                 </label>
               </div>

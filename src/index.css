@@ -13,6 +13,31 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --noir-gold: 212 175 55;
+    --noir-champagne: 235 220 185;
+  }
+
+  :root[data-theme="carmesim"] {
+    --noir-gold: 214 92 84;
+    --noir-champagne: 240 205 196;
+  }
+
+  :root[data-theme="esmeralda"] {
+    --noir-gold: 80 186 140;
+    --noir-champagne: 200 234 214;
+  }
+
+  :root[data-theme="safira"] {
+    --noir-gold: 98 156 232;
+    --noir-champagne: 205 222 245;
+  }
+
+  :root[data-theme="ametista"] {
+    --noir-gold: 177 120 214;
+    --noir-champagne: 228 208 242;
+  }
+
   html,
   body {
     font-family: 'Inter', sans-serif;

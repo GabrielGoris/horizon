@@ -49,7 +49,7 @@ export function AddMediaDialog({ availableTypes, isOpen, onClose, onOpenDossier,
   const statusValue = useWatch({ control, name: "status" });
 
   const copy = selectedType ? fieldCopy[selectedType] : null;
-  const inputClass = "w-full rounded-lg border border-white/10 bg-[#131315] px-4 py-3 text-sm text-white placeholder-neutral-600 outline-none transition-all focus:border-[#d4af37] focus:ring-1 focus:ring-[#d4af37]";
+  const inputClass = "w-full rounded-lg border border-white/10 bg-[#131315] px-4 py-3 text-sm text-white placeholder-neutral-600 outline-none transition-all focus:border-noir-gold focus:ring-1 focus:ring-noir-gold";
   const labelClass = "flex flex-col gap-1.5 text-xs font-bold uppercase tracking-wider text-neutral-400";
   const errorClass = "text-[10px] text-red-400 normal-case tracking-normal";
 
@@ -173,7 +173,7 @@ export function AddMediaDialog({ availableTypes, isOpen, onClose, onOpenDossier,
         <div className="shrink-0 border-b border-white/5 px-5 pb-4 pt-5 sm:px-8 sm:pt-8">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-serif text-3xl font-bold text-[#ebdcb9]">
+              <h2 className="font-serif text-3xl font-bold text-noir-champagne">
                 {copy?.title ?? "Adicionar ao Catalogo"}
               </h2>
               {!initialType && selectedType && (

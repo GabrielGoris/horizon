@@ -129,7 +129,7 @@ export function ProfileForm({ onCancel, onSaved, profile, submitLabel }: Profile
           <button
             type="submit"
             disabled={isSubmitting || availability === 'taken'}
-            className="flex h-10 items-center justify-center rounded-lg bg-[#d4af37] px-5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-black transition hover:bg-[#ebdcb9] disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-10 items-center justify-center rounded-lg bg-noir-gold px-5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-black transition hover:bg-noir-champagne disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? 'Salvando...' : submitLabel}
           </button>

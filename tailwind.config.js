@@ -14,8 +14,8 @@ export default {
           base: '#131315',       // Grafite quente profundo (Fundo da tela principal)
           panel: '#1a1a1e',      // Grafite um pouco mais claro (Sidebars e Cards)
           shadow: '#0d0d0f',     // Escuridão total (Para simular sombras da lombada 3D)
-          gold: '#d4af37',       // Ouro envelhecido (Destaques, ícones ativos, bordas metálicas)
-          champagne: '#ebdcb9',  // Tom de papel antigo/champagne (Títulos e textos de destaque)
+          gold: 'rgb(var(--noir-gold) / <alpha-value>)',
+          champagne: 'rgb(var(--noir-champagne) / <alpha-value>)',
         }
       },
       

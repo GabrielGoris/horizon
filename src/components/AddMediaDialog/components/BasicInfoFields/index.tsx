@@ -120,7 +120,7 @@ export function BasicInfoFields({
                 disabled={isScanningIsbn}
                 aria-label="Ler o código de barras do livro"
                 title="Ler o código de barras do livro"
-                className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md border border-white/10 text-neutral-400 transition hover:border-[#d4af37]/60 hover:text-[#d4af37] disabled:opacity-50"
+                className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md border border-white/10 text-neutral-400 transition hover:border-noir-gold/60 hover:text-noir-gold disabled:opacity-50"
               >
                 <ScanBarcode size={17} />
               </button>

@@ -50,7 +50,7 @@ export function CatalogSearchSheet({ initialQuery, initialType, onClose }: Catal
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Buscar filmes, animes, jogos e livros"
-              className="h-11 w-full rounded-lg border border-white/10 bg-[#131315] pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-neutral-600 focus:border-[#d4af37]"
+              className="h-11 w-full rounded-lg border border-white/10 bg-[#131315] pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-neutral-600 focus:border-noir-gold"
             />
           </div>
           <div data-horizontal-scroll className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

@@ -5,6 +5,7 @@ import { getApiUrl } from '../../services/apiUrl';
 import { ConfirmationDialog } from '../../components/ConfirmationDialog';
 import { AccountMenu } from '../../components/Header/components/AccountMenu';
 import { LibrarySettings } from './components/LibrarySettings';
+import { PlanSettings } from './components/PlanSettings';
 import { SocialShortcuts } from './components/SocialShortcuts';
 import { SecuritySettings } from './components/SecuritySettings';
 import { SteamIntegrationSettings } from './components/SteamIntegrationSettings';
@@ -22,7 +23,7 @@ const settingsLinks = [
   { label: 'Segurança', icon: <Shield size={15} strokeWidth={2.3} />, to: '/settings/security' },
   { label: 'Integrações', icon: <Plug size={15} strokeWidth={2.3} />, to: '/settings/integrations' },
   { label: 'Notificações', icon: <Bell size={15} strokeWidth={2.3} />, to: '/settings/notifications' },
-  { label: 'Plano', icon: <CreditCard size={15} strokeWidth={2.3} />, to: '/settings/billing' },
+  { label: 'Apoiador', icon: <CreditCard size={15} strokeWidth={2.3} />, to: '/settings/billing' },
 ];
 
 export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
@@ -37,7 +38,7 @@ export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
   const isIntegrationsSection = location.pathname === '/settings/integrations';
   const isNotificationsSection = location.pathname === '/settings/notifications';
   const isBillingSection = location.pathname === '/settings/billing';
-  const sectionTitle = isLibrarySection ? 'Biblioteca' : isSecuritySection ? 'Segurança' : isIntegrationsSection ? 'Integrações' : isNotificationsSection ? 'Notificações' : isBillingSection ? 'Plano' : 'Conta';
+  const sectionTitle = isLibrarySection ? 'Biblioteca' : isSecuritySection ? 'Segurança' : isIntegrationsSection ? 'Integrações' : isNotificationsSection ? 'Notificações' : isBillingSection ? 'Apoiador' : 'Conta';
 
   const handleDeleteAccount = async (email: string, password: string) => {
     setIsDeletingAccount(true);
@@ -87,7 +88,7 @@ export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
                   : isNotificationsSection
                     ? 'Defina como o Horizon deve avisar você sobre sua biblioteca.'
                     : isBillingSection
-                      ? 'Acompanhe o plano associado à sua conta Horizon.'
+                      ? 'Apoie o Horizon e libere selo, estatísticas, retrospectiva e temas.'
                   : 'Gerencie seu acesso, sessão e informações principais do Horizon.'}
             </p>
           </header>
@@ -101,7 +102,7 @@ export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
           ) : isNotificationsSection ? (
             <NotificationSettings session={session} />
           ) : isBillingSection ? (
-            <PlanSettings />
+            <PlanSettings userId={session.user.id} />
           ) : (
             <AccountSettings
               onOpenDelete={() => {
@@ -216,19 +217,6 @@ function NotificationSettings({ session }: { session: SettingsScreenProps['sessi
           {isSendingTest ? 'Enviando...' : 'Enviar teste'}
         </button>
       </div>
-    </section>
-  );
-}
-
-function PlanSettings() {
-  return (
-    <section className="overflow-hidden rounded-xl border border-white/10 bg-[#1a1a1e]">
-      <div className="border-b border-white/5 px-6 py-6">
-        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-noir-gold">Plano atual</p>
-        <h2 className="mt-3 font-serif text-3xl font-extrabold text-noir-champagne">Horizon pessoal</h2>
-        <p className="mt-3 max-w-xl text-sm leading-6 text-neutral-400">Sua biblioteca está ativa e vinculada a esta conta. Quando houver planos pagos, as opções e o histórico aparecerão aqui.</p>
-      </div>
-      <div className="px-6 py-5 text-sm text-neutral-500">Nenhuma cobrança ou assinatura ativa.</div>
     </section>
   );
 }

@@ -6,7 +6,7 @@ const ACTION_CLASS = "font-mono text-[10px] uppercase tracking-widest text-neutr
 export function PrioritySectionHeader({ libraryPath, onManage, title, titleColor }: PrioritySectionHeaderProps) {
   return (
     <div className="mb-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <h3 className={`flex items-center gap-2 font-serif text-xl font-bold ${titleColor ? "" : "text-[#ebdcb9]"}`} style={titleColor ? { color: titleColor } : undefined}>
+      <h3 className={`flex items-center gap-2 font-serif text-xl font-bold ${titleColor ? "" : "text-noir-champagne"}`} style={titleColor ? { color: titleColor } : undefined}>
         {title}
       </h3>
       <div className="flex items-center gap-4">

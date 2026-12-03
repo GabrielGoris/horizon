@@ -269,7 +269,7 @@ export function MediaDossier({
                   </div>
                   <div className="h-1.5 overflow-hidden rounded-full bg-black/70">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#d4af37] to-[#ebdcb9]"
+                      className="h-full rounded-full bg-gradient-to-r from-noir-gold to-noir-champagne"
                       style={{ width: `${progressPercentage}%` }}
                     />
                   </div>
@@ -289,7 +289,7 @@ export function MediaDossier({
                 type="button"
                 onClick={() => onComplete(item)}
                 disabled={isComplete}
-                className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-[#d4af37] px-4 font-mono text-xs font-bold uppercase tracking-wide text-black transition-colors hover:bg-[#ebdcb9] disabled:cursor-not-allowed disabled:bg-white/[0.06] disabled:text-neutral-500"
+                className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-noir-gold px-4 font-mono text-xs font-bold uppercase tracking-wide text-black transition-colors hover:bg-noir-champagne disabled:cursor-not-allowed disabled:bg-white/[0.06] disabled:text-neutral-500"
               >
                 <Check size={16} />
                 {isComplete ? "Obra Finalizada" : "Concluir Obra"}

@@ -11,7 +11,7 @@ export function FriendSuggestions({ friendships, title = "Sugestões para você"
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="font-serif text-xl font-bold text-[#ebdcb9]">{title}</h2>
+      <h2 className="font-serif text-xl font-bold text-noir-champagne">{title}</h2>
       <div data-horizontal-scroll className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
         {suggestions.map((suggestion) => {
           const name = suggestion.display_name || suggestion.username;
