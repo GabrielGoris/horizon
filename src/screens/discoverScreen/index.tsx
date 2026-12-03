@@ -1,12 +1,16 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AppLayout } from "../../components/AppLayout";
+import { useCopyToLibrary } from "../../hooks/useCopyToLibrary";
+import { useDismissals } from "../../hooks/useDismissals";
 import { useQuickAdd } from "../../hooks/useQuickAdd";
 import { getQuickAddKey } from "../../hooks/useQuickAdd/utils";
+import { applyDismissals } from "../../services/dismissalService/utils";
 import type { MediaType } from "../../types";
 import { CATEGORIES } from "../initialScreen/consts";
 import { DiscoverRow } from "./components/DiscoverRow";
 import { DiscoverPreview } from "./components/DiscoverPreview";
+import { DiscoverQuickActions } from "./components/DiscoverQuickActions";
 import { FriendsPopularCard } from "./components/FriendsPopularCard";
 import { TrendingCard } from "./components/TrendingCard";
 import { TRENDING_COPY } from "./consts";
@@ -19,9 +23,14 @@ export function DiscoverScreen() {
   const type = parseDiscoverType(searchParams.get("tipo"));
   const setType = (nextType: MediaType) => setSearchParams({ tipo: nextType }, { replace: true });
   const [selected, setSelected] = useState<DiscoverSelection | null>(null);
+  const [held, setHeld] = useState<DiscoverSelection | null>(null);
+  const copyToLibrary = useCopyToLibrary();
   const data = useDiscoverData(type);
   const quickAdd = useQuickAdd({ selectedType: type });
   const trendingCopy = TRENDING_COPY[type];
+  const { dismiss, dismissals } = useDismissals(type);
+  const friendsItems = useMemo(() => applyDismissals(data.friends.items, dismissals, ({ item }) => ({ category: item.category, releaseYear: item.releaseYear, title: item.title, type })), [data.friends.items, dismissals, type]);
+  const trendingItems = useMemo(() => applyDismissals(data.trending.items, dismissals, ({ result }) => ({ category: result.category, releaseYear: result.releaseYear, title: result.title, type })), [data.trending.items, dismissals, type]);
 
   return (
     <AppLayout title="Descobrir">
@@ -50,12 +59,12 @@ export function DiscoverScreen() {
         title="Popular entre amigos"
         subtitle="Obras que seus amigos têm e você ainda não."
         status={data.friends.status}
-        isEmpty={data.friends.items.length === 0}
-        itemCount={data.friends.items.length}
+        isEmpty={friendsItems.length === 0}
+        itemCount={friendsItems.length}
         seeAllTo={`/discover/${type}/friends`}
         emptyMessage="Quando seus amigos adicionarem obras que você ainda não tem, elas aparecem aqui."
       >
-        {data.friends.items.map((entry) => <FriendsPopularCard key={entry.item.id} entry={entry} onSelect={(selectedEntry) => setSelected({ entry: selectedEntry, kind: "friends" })} />)}
+        {friendsItems.map((entry) => <FriendsPopularCard key={entry.item.id} entry={entry} onHold={(heldEntry) => setHeld({ entry: heldEntry, kind: "friends" })} onSelect={(selectedEntry) => setSelected({ entry: selectedEntry, kind: "friends" })} />)}
       </DiscoverRow>
 
       {trendingCopy && (
@@ -63,26 +72,42 @@ export function DiscoverScreen() {
           title={trendingCopy.title}
           subtitle={trendingCopy.subtitle}
           status={data.trending.status}
-          isEmpty={data.trending.items.length === 0}
-          itemCount={data.trending.items.length}
+          isEmpty={trendingItems.length === 0}
+          itemCount={trendingItems.length}
           seeAllTo={`/discover/${type}/trending`}
           emptyMessage="Nada para mostrar agora."
         >
-          {data.trending.items.map((target) => (
+          {trendingItems.map((target) => (
             <TrendingCard
               key={getQuickAddKey(target)}
               target={target}
               state={quickAdd.getState(target)}
               onOpen={(item) => setSelected({ kind: "trending", target: item })}
+              onHold={(item) => setHeld({ kind: "trending", target: item })}
               onQuickAdd={(item) => void quickAdd.quickAdd(item)}
             />
           ))}
         </DiscoverRow>
       )}
 
+      {held && (
+        <DiscoverQuickActions
+          onAddFriendItem={copyToLibrary}
+          onClose={() => setHeld(null)}
+          onDismiss={dismiss}
+          onOpen={() => {
+            setSelected(held);
+            setHeld(null);
+          }}
+          onQuickAdd={quickAdd.quickAdd}
+          selection={held}
+          type={type}
+        />
+      )}
       <DiscoverPreview
         getQuickAddState={quickAdd.getState}
         onClose={() => setSelected(null)}
+        onDismiss={(media) => void dismiss(media)}
         onQuickAdd={(item) => void quickAdd.quickAdd(item)}
         selection={selected}
         type={type}

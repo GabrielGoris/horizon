@@ -255,6 +255,14 @@ export function fetchPopularAnimes(page = 1) {
   );
 }
 
+export async function fetchSimilarTitles(id: number, mediaType: TmdbMediaType) {
+  const data = await requestTmdb<TmdbSearchResponse>(`${mediaType}/${id}/recommendations`, new URLSearchParams({ language: "pt-BR", page: "1" }));
+
+  return (data.results ?? [])
+    .map((item) => ({ releaseYear: getReleaseYear(item), title: item.title || item.name || "" }))
+    .filter((item) => item.title);
+}
+
 export async function getMovieDetails(movie: MovieCatalogResult, signal?: AbortSignal): Promise<MovieCatalogDetails> {
   const details = await requestTmdb<TmdbDetails>(
     `${movie.mediaType}/${movie.id}`,

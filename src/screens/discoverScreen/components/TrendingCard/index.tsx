@@ -1,5 +1,6 @@
 import { Check, Image, Loader2, Plus } from "lucide-react";
 import { resizeTmdbImage, retryWithTmdbFallback } from "../../../../utils/mediaImages";
+import { useLongPress } from "../../../../hooks/useLongPress";
 import type { TrendingCardProps } from "../../types";
 
 const LABELS = {
@@ -9,12 +10,13 @@ const LABELS = {
   idle: "Adicionar na fila",
 };
 
-export function TrendingCard({ className = "w-32 shrink-0 snap-start sm:w-40", onOpen, onQuickAdd, state, target }: TrendingCardProps) {
+export function TrendingCard({ className = "w-32 shrink-0 snap-start sm:w-40", onHold, onOpen, onQuickAdd, state, target }: TrendingCardProps) {
+  const hold = useLongPress(() => onHold(target));
   const { cover, releaseYear, title } = target.result;
   const isDone = state === "added" || state === "exists";
 
   return (
-    <div className={`group flex flex-col gap-2 ${className}`}>
+    <div {...hold} className={`group flex select-none [touch-action:pan-x_pan-y] flex-col gap-2 [-webkit-touch-callout:none] ${className}`}>
       <div className="relative aspect-[2/3] w-full overflow-hidden bg-white/[0.04] shadow-[0_6px_16px_rgba(0,0,0,0.5)]">
         <button type="button" onClick={() => onOpen(target)} aria-label={`Ver ${title}`} className="block h-full w-full">
           {cover
@@ -23,6 +25,7 @@ export function TrendingCard({ className = "w-32 shrink-0 snap-start sm:w-40", o
         </button>
         <button
           type="button"
+          data-card-action
           aria-label={`${LABELS[state]}: ${title}`}
           title={LABELS[state]}
           disabled={state !== "idle"}

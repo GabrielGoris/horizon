@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-export function QuickActions({ title, options, onClose, onOpen }: {
+export function QuickActions({ errorMessage = "Não foi possível alterar o estado. Tente novamente.", openLabel = "Abrir item", subtitle = "Alterar estado", title, options, onClose, onOpen }: {
+  errorMessage?: string;
+  openLabel?: string;
+  subtitle?: string;
   title: string;
   options: { label: string; selected?: boolean; run: () => void | Promise<void> }[];
   onClose: () => void;
@@ -36,13 +39,13 @@ export function QuickActions({ title, options, onClose, onOpen }: {
       }
     }} className="w-full max-w-sm rounded-xl border border-white/10 bg-[#19191c] p-5 text-white shadow-xl">
       <h2 className="mb-4 font-serif text-xl">{title}</h2>
-      <p className="mb-2 text-xs text-neutral-400">Alterar estado</p>
+      <p className="mb-2 text-xs text-neutral-400">{subtitle}</p>
       <div className="flex max-h-[50vh] flex-col gap-2 overflow-auto">{options.map((option) => <button key={option.label} type="button" disabled={busy || option.selected} className="rounded-lg border border-white/10 p-3 text-left text-sm disabled:opacity-50 hover:bg-white/5" onClick={async () => {
         setBusy(true); setError("");
-        try { await option.run(); onClose(); } catch { setError("Não foi possível alterar o estado. Tente novamente."); } finally { setBusy(false); }
+        try { await option.run(); onClose(); } catch { setError(errorMessage); } finally { setBusy(false); }
       }}>{option.label}{option.selected ? " ✓" : ""}</button>)}</div>
       {error && <p role="alert" className="mt-3 text-sm text-red-300">{error}</p>}
-      <div className="mt-4 flex justify-between gap-3"><button type="button" disabled={busy} onClick={onOpen} className="text-sm text-noir-gold">Abrir item</button><button type="button" disabled={busy} onClick={onClose} className="text-sm text-neutral-400">Fechar</button></div>
+      <div className="mt-4 flex justify-between gap-3"><button type="button" disabled={busy} onClick={onOpen} className="text-sm text-noir-gold">{openLabel}</button><button type="button" disabled={busy} onClick={onClose} className="text-sm text-neutral-400">Fechar</button></div>
     </div>
   </div>, document.body);
 }

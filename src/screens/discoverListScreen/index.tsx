@@ -1,12 +1,16 @@
 import { ChevronLeft } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AppLayout } from "../../components/AppLayout";
+import { useCopyToLibrary } from "../../hooks/useCopyToLibrary";
+import { useDismissals } from "../../hooks/useDismissals";
 import { useInfiniteList } from "../../hooks/useInfiniteList";
 import { useQuickAdd } from "../../hooks/useQuickAdd";
 import { getQuickAddKey } from "../../hooks/useQuickAdd/utils";
+import { applyDismissals } from "../../services/dismissalService/utils";
 import { CATEGORIES } from "../initialScreen/consts";
 import { DiscoverPreview } from "../discoverScreen/components/DiscoverPreview";
+import { DiscoverQuickActions } from "../discoverScreen/components/DiscoverQuickActions";
 import { FriendsPopularCard } from "../discoverScreen/components/FriendsPopularCard";
 import { TrendingCard } from "../discoverScreen/components/TrendingCard";
 import { TRENDING_COPY } from "../discoverScreen/consts";
@@ -18,14 +22,19 @@ const GRID_CLASS = "grid grid-cols-3 gap-2.5 sm:gap-6 md:grid-cols-4 lg:grid-col
 
 export function DiscoverListScreen({ section, type }: DiscoverListScreenProps) {
   const [selected, setSelected] = useState<DiscoverSelection | null>(null);
+  const [held, setHeld] = useState<DiscoverSelection | null>(null);
+  const copyToLibrary = useCopyToLibrary();
   const list = useDiscoverList(type, section);
   const quickAdd = useQuickAdd({ selectedType: type });
   const { sentinelRef } = useInfiniteList(list.trending, list.trending.length || 1, { hasMore: list.hasMore, onLoadMore: list.loadMore });
+  const { dismiss, dismissals } = useDismissals(type);
+  const friendsItems = useMemo(() => applyDismissals(list.friends, dismissals, ({ item }) => ({ category: item.category, releaseYear: item.releaseYear, title: item.title, type })), [dismissals, list.friends, type]);
+  const trendingItems = useMemo(() => applyDismissals(list.trending, dismissals, ({ result }) => ({ category: result.category, releaseYear: result.releaseYear, title: result.title, type })), [dismissals, list.trending, type]);
   const category = CATEGORIES.find((item) => item.id === type);
   const copy = section === "friends"
     ? { subtitle: "Obras que seus amigos têm e você ainda não.", title: "Popular entre amigos" }
     : TRENDING_COPY[type] ?? { subtitle: "", title: "Em alta" };
-  const isEmpty = section === "friends" ? list.friends.length === 0 : list.trending.length === 0;
+  const isEmpty = section === "friends" ? friendsItems.length === 0 : trendingItems.length === 0;
 
   return (
     <AppLayout title={copy.title}>
@@ -57,18 +66,19 @@ export function DiscoverListScreen({ section, type }: DiscoverListScreenProps) {
         <p className="py-16 text-center text-sm text-neutral-500">Nada para mostrar por aqui ainda.</p>
       ) : section === "friends" ? (
         <div className={GRID_CLASS}>
-          {list.friends.map((entry) => <FriendsPopularCard key={entry.item.id} className="w-full" entry={entry} onSelect={(item) => setSelected({ entry: item, kind: "friends" })} />)}
+          {friendsItems.map((entry) => <FriendsPopularCard key={entry.item.id} className="w-full" entry={entry} onHold={(item) => setHeld({ entry: item, kind: "friends" })} onSelect={(item) => setSelected({ entry: item, kind: "friends" })} />)}
         </div>
       ) : (
         <>
           <div className={GRID_CLASS}>
-            {list.trending.map((target) => (
+            {trendingItems.map((target) => (
               <TrendingCard
                 key={getQuickAddKey(target)}
                 className="w-full"
                 target={target}
                 state={quickAdd.getState(target)}
                 onOpen={(item) => setSelected({ kind: "trending", target: item })}
+                onHold={(item) => setHeld({ kind: "trending", target: item })}
                 onQuickAdd={(item) => void quickAdd.quickAdd(item)}
               />
             ))}
@@ -78,9 +88,24 @@ export function DiscoverListScreen({ section, type }: DiscoverListScreenProps) {
         </>
       )}
 
+      {held && (
+        <DiscoverQuickActions
+          onAddFriendItem={copyToLibrary}
+          onClose={() => setHeld(null)}
+          onDismiss={dismiss}
+          onOpen={() => {
+            setSelected(held);
+            setHeld(null);
+          }}
+          onQuickAdd={quickAdd.quickAdd}
+          selection={held}
+          type={type}
+        />
+      )}
       <DiscoverPreview
         getQuickAddState={quickAdd.getState}
         onClose={() => setSelected(null)}
+        onDismiss={(media) => void dismiss(media)}
         onQuickAdd={(item) => void quickAdd.quickAdd(item)}
         selection={selected}
         type={type}

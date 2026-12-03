@@ -638,6 +638,18 @@ function findMatchingIgdbGame(games: IgdbGame[], title: string) {
     ?? null;
 }
 
+export async function fetchSimilarGames(reference: { igdbId?: number; title: string }) {
+  const where = reference.igdbId ? `where id = ${reference.igdbId};` : `search "${escapeIgdbSearch(sanitizeIgdbSearch(reference.title))}";`;
+  const games = await requestIgdb<Array<{ similar_games?: Array<{ first_release_date?: number; name?: string }> }>>(
+    "games",
+    `fields similar_games.name, similar_games.first_release_date; ${where} limit 1;`,
+  );
+
+  return (games[0]?.similar_games ?? [])
+    .map((game) => ({ releaseYear: getReleaseYear(game.first_release_date), title: game.name ?? "" }))
+    .filter((game) => game.title);
+}
+
 export async function fetchPopularGames(page = 1) {
   const cacheKey = `recent:${page}`;
   const cached = popularGamesCache.get(cacheKey);

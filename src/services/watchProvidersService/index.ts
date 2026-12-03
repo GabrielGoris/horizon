@@ -37,7 +37,7 @@ function writeCachedTarget(key: string, target: TmdbTarget | null) {
   }
 }
 
-async function resolveTmdbTarget(item: WatchSource): Promise<TmdbTarget | null> {
+export async function resolveTmdbTarget(item: WatchSource): Promise<TmdbTarget | null> {
   if (item.tmdbTarget) return item.tmdbTarget;
 
   const mediaType = item.mediaFormat === "series" ? "tv" : "movie";

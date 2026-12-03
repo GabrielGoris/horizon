@@ -17,6 +17,10 @@ export type WantTooActionsProps = {
   item: MediaItem;
 };
 
+export type DismissButtonProps = {
+  onDismiss: () => void;
+};
+
 export type QuickAddActionsProps = {
   onAdd: () => void;
   state: QuickAddState;
