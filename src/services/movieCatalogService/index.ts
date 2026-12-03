@@ -1,6 +1,7 @@
 import type { CreateMediaDTO } from "../../schemas/media";
 import { CatalogCache } from "../catalogCache";
 import { requestCatalog } from "../catalogProxy";
+import { LOCAL_RESULTS_ENOUGH, searchLocalTmdb } from "../localCatalogService";
 import type {
   MovieCatalogDetails,
   MovieCatalogResult,
@@ -179,12 +180,26 @@ async function searchTmdbTitles(query: string, signal: AbortSignal | undefined, 
 
   if (cachedResults) return cachedResults;
 
-  const [genres, data] = await Promise.all([
-    getGenres().catch((error) => {
-      console.warn("Não foi possivel carregar gêneros da TMDB.", error);
+  const genresRequest = getGenres().catch((error) => {
+    console.warn("Não foi possivel carregar gêneros da TMDB.", error);
 
-      return { movie: [], tv: [] };
-    }),
+    return { movie: [], tv: [] };
+  });
+  const localItems = await searchLocalTmdb(query, animeOnly);
+
+  if (localItems.length >= LOCAL_RESULTS_ENOUGH) {
+    const genres = await genresRequest;
+    const localResults = localItems
+      .map((item) => mapTmdbSearchItem(item, genres))
+      .filter((item): item is MovieCatalogResult => Boolean(item))
+      .slice(0, 20);
+
+    targetCache.set(normalizedQuery, localResults);
+    return localResults;
+  }
+
+  const [genres, data] = await Promise.all([
+    genresRequest,
     requestTmdb<TmdbSearchResponse>(
       "search/multi",
       new URLSearchParams({

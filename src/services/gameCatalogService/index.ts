@@ -1,6 +1,7 @@
 import type { CreateMediaDTO } from "../../schemas/media";
 import { CatalogCache } from "../catalogCache";
 import { requestCatalog } from "../catalogProxy";
+import { LOCAL_RESULTS_ENOUGH, searchLocalIgdb } from "../localCatalogService";
 import { getHltbCampaignHours } from "../hltbCatalogService";
 import type { GameCampaignHoursListener, GameCatalogDetails, GameCatalogEnrichment, GameCatalogResult, GameCatalogSearchListener, IgdbGame, IgdbGameCacheEntry, IgdbGameTimeToBeat, IgdbGenre, IgdbInvolvedCompany, IgdbMultiQueryResult, IgdbPlatform, SteamAppDetails, SteamAppDetailsResponse, SteamSearchItem, SteamSearchResponse } from "../types";
 import { campaignParentGameTypes, excludedIgdbSearchGameTypes, gameCatalogWarmupTtlMs, maxCatalogResults, maxIgdbPrefetchResults, maxIgdbSearchResults } from "./consts";
@@ -682,6 +683,17 @@ export async function searchGames(
   const cachedResults = searchCache.get(normalizedQuery);
 
   if (cachedResults) return cachedResults;
+
+  const localGames = (await searchLocalIgdb(query))
+    .filter((game) => game.version_parent != null || !excludedIgdbSearchGameTypes.some((type) => type === game.game_type));
+
+  if (localGames.length >= LOCAL_RESULTS_ENOUGH) {
+    const localResults = mergeGameSearchResults(query, [], localGames);
+
+    onResults?.(localResults);
+    searchCache.set(normalizedQuery, localResults);
+    return localResults;
+  }
 
   const igdbSearchQuery = sanitizeIgdbSearch(query);
   let steamResults: GameCatalogResult[] = [];
