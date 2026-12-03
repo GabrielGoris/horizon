@@ -16,7 +16,9 @@ export type DiscoverData = {
 
 export type DiscoverRowProps = {
   children: ReactNode;
+  seeAllTo?: string;
   emptyMessage: string;
+  itemCount: number;
   isEmpty: boolean;
   status: DiscoverSection<unknown>["status"];
   subtitle: string;
@@ -24,15 +26,40 @@ export type DiscoverRowProps = {
 };
 
 export type FriendsPopularCardProps = {
+  className?: string;
   entry: FriendsPopularMedia;
   onSelect: (entry: FriendsPopularMedia) => void;
 };
 
 export type TrendingCardProps = {
+  className?: string;
+  onOpen: (target: QuickAddTarget) => void;
   onQuickAdd: (target: QuickAddTarget) => void;
   state: QuickAddState;
   target: QuickAddTarget;
 };
+
+export type TrendingPreviewProps = {
+  onClose: () => void;
+  onQuickAdd: (target: QuickAddTarget) => void;
+  state: QuickAddState;
+  target: QuickAddTarget;
+  type: MediaType;
+};
+
+export type DiscoverPreviewProps = {
+  onClose: () => void;
+  onQuickAdd: (target: QuickAddTarget) => void;
+  getQuickAddState: (target: QuickAddTarget) => QuickAddState;
+  selection: DiscoverSelection | null;
+  type: MediaType;
+};
+
+export type DiscoverListSection = "friends" | "trending";
+
+export type DiscoverSelection =
+  | { entry: FriendsPopularMedia; kind: "friends" }
+  | { kind: "trending"; target: QuickAddTarget };
 
 export type FriendStackProps = {
   friendCount: number;

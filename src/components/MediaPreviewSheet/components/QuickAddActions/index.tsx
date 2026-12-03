@@ -1,0 +1,23 @@
+import { Check, Loader2, Plus } from "lucide-react";
+import type { QuickAddActionsProps } from "../../types";
+
+export function QuickAddActions({ onAdd, state }: QuickAddActionsProps) {
+  if (state === "added" || state === "exists") {
+    return (
+      <span className="flex items-center gap-2 text-sm text-neutral-300">
+        <Check size={16} className="text-[#d4af37]" /> {state === "added" ? "Adicionada à sua fila" : "Já está na sua biblioteca"}
+      </span>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      disabled={state === "adding"}
+      onClick={onAdd}
+      className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#d4af37] px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-black transition hover:bg-[#ebdcb9] disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {state === "adding" ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />} Quero também
+    </button>
+  );
+}

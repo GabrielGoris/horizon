@@ -638,8 +638,9 @@ function findMatchingIgdbGame(games: IgdbGame[], title: string) {
     ?? null;
 }
 
-export async function fetchPopularGames() {
-  const cached = popularGamesCache.get("recent");
+export async function fetchPopularGames(page = 1) {
+  const cacheKey = `recent:${page}`;
+  const cached = popularGamesCache.get(cacheKey);
   if (cached) return cached;
 
   const now = Math.floor(Date.now() / 1000);
@@ -651,11 +652,12 @@ export async function fetchPopularGames() {
       where first_release_date > ${since} & first_release_date < ${now} & cover != null & version_parent = null & game_type != (${excludedIgdbSearchGameTypes.join(",")});
       sort total_rating_count desc;
       limit 20;
+      offset ${(page - 1) * 20};
     `,
   );
   const results = games.map(mapIgdbGame).filter((game) => game.title && game.cover);
 
-  popularGamesCache.set("recent", results);
+  popularGamesCache.set(cacheKey, results);
   return results;
 }
 

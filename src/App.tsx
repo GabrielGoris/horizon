@@ -9,6 +9,7 @@ import { AppUpdateDialog } from './components/AppUpdateDialog'
 import { UnsavedChangesProvider } from './components/UnsavedChangesProvider'
 import { initializePushNotifications, unregisterPushNotifications } from './services/pushNotificationService'
 import { playStartupSound, prepareStartupSound, stopStartupSound } from './utils/startupSound'
+import { parseDiscoverSection, parseDiscoverType } from './screens/discoverScreen/utils'
 
 const AuthScreen = lazy(() => import('./screens/authScreen').then((module) => ({ default: module.AuthScreen })))
 const InitialScreen = lazy(() => import('./screens/initialScreen/index.tsx').then((module) => ({ default: module.InitialScreen })))
@@ -18,6 +19,7 @@ const MfaChallengeScreen = lazy(() => import('./screens/mfaChallengeScreen').the
 const ProfileScreen = lazy(() => import('./screens/profileScreen').then((module) => ({ default: module.ProfileScreen })))
 const FriendsScreen = lazy(() => import('./screens/friendsScreen').then((module) => ({ default: module.FriendsScreen })))
 const DiscoverScreen = lazy(() => import('./screens/discoverScreen').then((module) => ({ default: module.DiscoverScreen })))
+const DiscoverListScreen = lazy(() => import('./screens/discoverListScreen').then((module) => ({ default: module.DiscoverListScreen })))
 const RecommendationNotifier = lazy(() => import('./components/RecommendationNotifier').then((module) => ({ default: module.RecommendationNotifier })))
 const FriendRequestNotifier = lazy(() => import('./components/FriendRequestNotifier').then((module) => ({ default: module.FriendRequestNotifier })))
 const SteamAutoSync = lazy(() => import('./components/SteamAutoSync').then((module) => ({ default: module.SteamAutoSync })))
@@ -32,6 +34,12 @@ function ProfileRoute() {
   const { username = "" } = useParams();
 
   return <ProfileScreen key={username} username={username} />;
+}
+
+function DiscoverListRoute() {
+  const { section, type } = useParams();
+
+  return <DiscoverListScreen key={`${type}:${section}`} section={parseDiscoverSection(section)} type={parseDiscoverType(type)} />;
 }
 
 function DossierRoute({ userEmail }: { userEmail?: string }) {
@@ -159,6 +167,7 @@ function App() {
           <Route path="/u/:username" element={isAuthenticated ? <ProfileRoute /> : <Navigate to="/auth" replace />} />
           <Route path="/friends" element={isAuthenticated ? <FriendsScreen /> : <Navigate to="/auth" replace />} />
           <Route path="/discover" element={isAuthenticated ? <DiscoverScreen /> : <Navigate to="/auth" replace />} />
+          <Route path="/discover/:type/:section" element={isAuthenticated ? <DiscoverListRoute /> : <Navigate to="/auth" replace />} />
           <Route path="/c/:categorySlug" element={isAuthenticated ? <CustomLibraryRoute userEmail={session?.user.email} /> : <Navigate to="/auth" replace />} />
           <Route
             path="/settings"

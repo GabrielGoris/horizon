@@ -1,4 +1,5 @@
 import { Check, Image, Loader2, Plus } from "lucide-react";
+import { resizeTmdbImage, retryWithTmdbFallback } from "../../../../utils/mediaImages";
 import type { TrendingCardProps } from "../../types";
 
 const LABELS = {
@@ -8,16 +9,18 @@ const LABELS = {
   idle: "Adicionar na fila",
 };
 
-export function TrendingCard({ onQuickAdd, state, target }: TrendingCardProps) {
+export function TrendingCard({ className = "w-32 shrink-0 snap-start sm:w-40", onOpen, onQuickAdd, state, target }: TrendingCardProps) {
   const { cover, releaseYear, title } = target.result;
   const isDone = state === "added" || state === "exists";
 
   return (
-    <div className="flex w-32 shrink-0 snap-start flex-col gap-2 sm:w-40">
+    <div className={`group flex flex-col gap-2 ${className}`}>
       <div className="relative aspect-[2/3] w-full overflow-hidden bg-white/[0.04] shadow-[0_6px_16px_rgba(0,0,0,0.5)]">
-        {cover
-          ? <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />
-          : <span className="flex h-full w-full items-center justify-center text-neutral-700"><Image size={22} /></span>}
+        <button type="button" onClick={() => onOpen(target)} aria-label={`Ver ${title}`} className="block h-full w-full">
+          {cover
+            ? <img src={resizeTmdbImage(cover, "w342")} alt="" loading="lazy" onError={retryWithTmdbFallback} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+            : <span className="flex h-full w-full items-center justify-center text-neutral-700"><Image size={22} /></span>}
+        </button>
         <button
           type="button"
           aria-label={`${LABELS[state]}: ${title}`}
@@ -33,7 +36,7 @@ export function TrendingCard({ onQuickAdd, state, target }: TrendingCardProps) {
           {state === "adding" ? <Loader2 size={15} className="animate-spin" /> : isDone ? <Check size={15} /> : <Plus size={15} />}
         </button>
       </div>
-      <span className="line-clamp-2 text-sm font-semibold leading-tight text-white">{title}</span>
+      <button type="button" onClick={() => onOpen(target)} className="line-clamp-2 text-left text-sm font-semibold leading-tight text-white">{title}</button>
       {releaseYear && <span className="-mt-1 font-mono text-[10px] uppercase tracking-wider text-neutral-500">{releaseYear}</span>}
     </div>
   );

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { OverviewCarouselProps } from "../types";
+import type { CarouselProps } from "./types";
 
-export function OverviewCarousel({ children, itemCount }: OverviewCarouselProps) {
+export function Carousel({ children, itemCount }: CarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);

@@ -22,10 +22,10 @@ export async function fetchFriendsPopularMedia(type: MediaType, limit = 20): Pro
   }));
 }
 
-export async function fetchTrending(type: MediaType): Promise<QuickAddTarget[]> {
-  if (type === "movies") return (await fetchTrendingMovies()).map((result) => ({ kind: "movie", result }));
-  if (type === "animes") return (await fetchPopularAnimes()).map((result) => ({ kind: "movie", result }));
-  if (type === "games") return (await fetchPopularGames()).map((result) => ({ kind: "game", result }));
+export async function fetchTrending(type: MediaType, page = 1): Promise<QuickAddTarget[]> {
+  if (type === "movies") return (await fetchTrendingMovies(page)).map((result) => ({ kind: "movie", result }));
+  if (type === "animes") return (await fetchPopularAnimes(page)).map((result) => ({ kind: "movie", result }));
+  if (type === "games") return (await fetchPopularGames(page)).map((result) => ({ kind: "game", result }));
 
   return [];
 }

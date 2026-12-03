@@ -1,21 +1,24 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { AppLayout } from "../../components/AppLayout";
-import { MediaPreviewSheet } from "../../components/MediaPreviewSheet";
 import { useQuickAdd } from "../../hooks/useQuickAdd";
 import { getQuickAddKey } from "../../hooks/useQuickAdd/utils";
-import type { FriendsPopularMedia } from "../../services/discoverService/types";
 import type { MediaType } from "../../types";
 import { CATEGORIES } from "../initialScreen/consts";
 import { DiscoverRow } from "./components/DiscoverRow";
-import { FriendStack } from "./components/FriendStack";
+import { DiscoverPreview } from "./components/DiscoverPreview";
 import { FriendsPopularCard } from "./components/FriendsPopularCard";
 import { TrendingCard } from "./components/TrendingCard";
 import { TRENDING_COPY } from "./consts";
+import { parseDiscoverType } from "./utils";
 import { useDiscoverData } from "./hooks/useDiscoverData";
+import type { DiscoverSelection } from "./types";
 
 export function DiscoverScreen() {
-  const [type, setType] = useState<MediaType>("movies");
-  const [selected, setSelected] = useState<FriendsPopularMedia | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const type = parseDiscoverType(searchParams.get("tipo"));
+  const setType = (nextType: MediaType) => setSearchParams({ tipo: nextType }, { replace: true });
+  const [selected, setSelected] = useState<DiscoverSelection | null>(null);
   const data = useDiscoverData(type);
   const quickAdd = useQuickAdd({ selectedType: type });
   const trendingCopy = TRENDING_COPY[type];
@@ -48,9 +51,11 @@ export function DiscoverScreen() {
         subtitle="Obras que seus amigos têm e você ainda não."
         status={data.friends.status}
         isEmpty={data.friends.items.length === 0}
+        itemCount={data.friends.items.length}
+        seeAllTo={`/discover/${type}/friends`}
         emptyMessage="Quando seus amigos adicionarem obras que você ainda não tem, elas aparecem aqui."
       >
-        {data.friends.items.map((entry) => <FriendsPopularCard key={entry.item.id} entry={entry} onSelect={setSelected} />)}
+        {data.friends.items.map((entry) => <FriendsPopularCard key={entry.item.id} entry={entry} onSelect={(selectedEntry) => setSelected({ entry: selectedEntry, kind: "friends" })} />)}
       </DiscoverRow>
 
       {trendingCopy && (
@@ -59,21 +64,29 @@ export function DiscoverScreen() {
           subtitle={trendingCopy.subtitle}
           status={data.trending.status}
           isEmpty={data.trending.items.length === 0}
+          itemCount={data.trending.items.length}
+          seeAllTo={`/discover/${type}/trending`}
           emptyMessage="Nada para mostrar agora."
         >
           {data.trending.items.map((target) => (
-            <TrendingCard key={getQuickAddKey(target)} target={target} state={quickAdd.getState(target)} onQuickAdd={(item) => void quickAdd.quickAdd(item)} />
+            <TrendingCard
+              key={getQuickAddKey(target)}
+              target={target}
+              state={quickAdd.getState(target)}
+              onOpen={(item) => setSelected({ kind: "trending", target: item })}
+              onQuickAdd={(item) => void quickAdd.quickAdd(item)}
+            />
           ))}
         </DiscoverRow>
       )}
 
-      {selected && (
-        <MediaPreviewSheet
-          context={<FriendStack friendCount={selected.friendCount} friends={selected.friends} />}
-          item={selected.item}
-          onClose={() => setSelected(null)}
-        />
-      )}
+      <DiscoverPreview
+        getQuickAddState={quickAdd.getState}
+        onClose={() => setSelected(null)}
+        onQuickAdd={(item) => void quickAdd.quickAdd(item)}
+        selection={selected}
+        type={type}
+      />
     </AppLayout>
   );
 }

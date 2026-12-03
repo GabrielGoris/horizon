@@ -3,11 +3,6 @@ import type { CategoryDef } from "../../../../../../components/Sidebar/types";
 import type { MediaItem, MediaType } from "../../../../../../types";
 import type { CustomEntry, CustomLibraryCategory } from "../../../../../../types/customLibrary";
 
-export type OverviewCarouselProps = {
-  children: ReactNode;
-  itemCount: number;
-};
-
 export type CustomEntryCardProps = {
   category: CustomLibraryCategory;
   entry: CustomEntry;

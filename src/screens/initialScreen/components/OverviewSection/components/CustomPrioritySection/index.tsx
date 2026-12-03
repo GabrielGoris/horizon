@@ -1,7 +1,7 @@
 import { CustomCategoryIcon } from "../../../../../../components/CustomCategoryIcon";
 import { CAROUSEL_ITEM_CLASS } from "../../consts";
 import { CustomEntryCard } from "../CustomEntryCard";
-import { OverviewCarousel } from "../OverviewCarousel";
+import { Carousel } from "../../../../../../components/Carousel";
 import { PrioritySectionHeader } from "../PrioritySectionHeader";
 import type { CustomPrioritySectionProps } from "../types";
 
@@ -17,13 +17,13 @@ export function CustomPrioritySection({ category, entries, onManageCustomWishlis
         titleColor={category.accent_color}
       />
 
-      <OverviewCarousel itemCount={entries.length}>
+      <Carousel itemCount={entries.length}>
         {entries.map((entry, index) => (
           <div key={entry.id} className={CAROUSEL_ITEM_CLASS}>
             <CustomEntryCard category={category} entry={entry} rank={index + 1} onPrioritize={onPrioritizeCustomEntry} onSelect={onSelectCustomEntry} />
           </div>
         ))}
-      </OverviewCarousel>
+      </Carousel>
     </section>
   );
 }

@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { AppLayout } from "../../components/AppLayout";
 import { FriendSuggestions } from "../../components/FriendSuggestions";
 import { MediaPreviewSheet } from "../../components/MediaPreviewSheet";
+import { WantTooActions } from "../../components/MediaPreviewSheet/components/WantTooActions";
 import { getMediaStatusLabel } from "../../consts/mediaStatus";
 import { useFriendships } from "../../hooks/useFriendships";
 import { EditProfileDialog } from "./components/EditProfileDialog";
@@ -77,6 +78,7 @@ export function ProfileScreen({ username }: ProfileScreenProps) {
           )}
           {selectedItem && relation !== "self" && (
             <MediaPreviewSheet
+              actions={<WantTooActions item={selectedItem} />}
               context={<>{profile.display_name || `@${profile.username}`}: <strong className="text-noir-champagne">{getMediaStatusLabel(selectedItem.status, selectedItem.type)}</strong></>}
               item={selectedItem}
               onClose={() => setSelectedItem(null)}

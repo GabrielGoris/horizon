@@ -1,6 +1,6 @@
 import { MediaCard } from "../../../../../../components/MediaCard";
 import { CAROUSEL_ITEM_CLASS } from "../../consts";
-import { OverviewCarousel } from "../OverviewCarousel";
+import { Carousel } from "../../../../../../components/Carousel";
 import { PrioritySectionHeader } from "../PrioritySectionHeader";
 import type { MediaPrioritySectionProps } from "../types";
 
@@ -15,7 +15,7 @@ export function MediaPrioritySection({ category, items, onManageWishlist, onPrio
         title={`Top 10 ${category.plural}`}
       />
 
-      <OverviewCarousel itemCount={items.length}>
+      <Carousel itemCount={items.length}>
         {items.map((item, index) => (
           <div key={item.id} className={CAROUSEL_ITEM_CLASS}>
             <MediaCard
@@ -27,7 +27,7 @@ export function MediaPrioritySection({ category, items, onManageWishlist, onPrio
             />
           </div>
         ))}
-      </OverviewCarousel>
+      </Carousel>
     </section>
   );
 }

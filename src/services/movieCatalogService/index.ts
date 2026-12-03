@@ -235,21 +235,21 @@ async function loadDiscoverList(cacheKey: string, endpoint: string, searchParams
   return results;
 }
 
-export function fetchTrendingMovies() {
+export function fetchTrendingMovies(page = 1) {
   return loadDiscoverList(
-    "trending-movies",
+    `trending-movies:${page}`,
     "trending/all/week",
-    new URLSearchParams({ language: "pt-BR" }),
+    new URLSearchParams({ language: "pt-BR", page: String(page) }),
     null,
     (item) => !(isAnimeSearchItem(item) && item.original_language === "ja"),
   );
 }
 
-export function fetchPopularAnimes() {
+export function fetchPopularAnimes(page = 1) {
   return loadDiscoverList(
-    "popular-animes",
+    `popular-animes:${page}`,
     "discover/tv",
-    new URLSearchParams({ language: "pt-BR", sort_by: "popularity.desc", with_genres: "16", with_original_language: "ja", include_adult: "false", page: "1" }),
+    new URLSearchParams({ language: "pt-BR", sort_by: "popularity.desc", with_genres: "16", with_original_language: "ja", include_adult: "false", page: String(page) }),
     "tv",
     () => true,
   );

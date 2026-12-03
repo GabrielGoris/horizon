@@ -1,11 +1,21 @@
+import { ChevronRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Carousel } from "../../../../components/Carousel";
 import type { DiscoverRowProps } from "../../types";
 
-export function DiscoverRow({ children, emptyMessage, isEmpty, status, subtitle, title }: DiscoverRowProps) {
+export function DiscoverRow({ children, emptyMessage, isEmpty, itemCount, seeAllTo, status, subtitle, title }: DiscoverRowProps) {
   return (
     <section className="flex flex-col gap-4">
-      <div>
-        <h2 className="font-serif text-xl font-extrabold text-white">{title}</h2>
-        <p className="mt-1 text-sm text-neutral-500">{subtitle}</p>
+      <div className="flex items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="font-serif text-xl font-extrabold text-white">{title}</h2>
+          <p className="mt-1 text-sm text-neutral-500">{subtitle}</p>
+        </div>
+        {seeAllTo && status === "ready" && !isEmpty && (
+          <Link to={seeAllTo} className="flex shrink-0 items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-400 transition hover:text-noir-champagne">
+            Ver tudo <ChevronRight size={14} />
+          </Link>
+        )}
       </div>
 
       {status === "loading" ? (
@@ -17,9 +27,7 @@ export function DiscoverRow({ children, emptyMessage, isEmpty, status, subtitle,
       ) : isEmpty ? (
         <p className="py-6 text-sm text-neutral-500">{emptyMessage}</p>
       ) : (
-        <div data-horizontal-scroll className="-mx-1 flex snap-x scroll-px-1 gap-3 overflow-x-auto px-1 pb-2 [scrollbar-width:none] sm:gap-5 [&::-webkit-scrollbar]:hidden">
-          {children}
-        </div>
+        <Carousel itemCount={itemCount}>{children}</Carousel>
       )}
     </section>
   );
