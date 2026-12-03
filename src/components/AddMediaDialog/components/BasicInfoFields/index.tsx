@@ -1,4 +1,8 @@
+import { ScanBarcode } from "lucide-react";
+import { useState } from "react";
+import { isIsbnScannerAvailable, scanIsbn } from "../../../../services/isbnScannerService";
 import type { MovieCatalogResult } from "../../../../services/types";
+import { useToast } from "../../../ToastProvider/hooks/useToast";
 import { fieldCopy } from "../../consts";
 import { CatalogTitleField } from "../CatalogTitleField";
 import type { BasicInfoFieldsProps } from "../types";
@@ -19,6 +23,25 @@ export function BasicInfoFields({
   setValue,
 }: BasicInfoFieldsProps) {
   const titleInput = register("title");
+  const { notify } = useToast();
+  const [isScanningIsbn, setIsScanningIsbn] = useState(false);
+  const canScanIsbn = isIsbnScannerAvailable();
+
+  const scanBookIsbn = async () => {
+    setIsScanningIsbn(true);
+
+    try {
+      const isbn = await scanIsbn();
+      if (!isbn) return;
+
+      setValue("isbn", isbn, { shouldDirty: true, shouldValidate: true });
+      catalogSearch.searchBookIsbn(isbn);
+    } catch (error) {
+      notify({ tone: "error", title: "Leitura não concluída", message: error instanceof Error ? error.message : "Tente de novo." });
+    } finally {
+      setIsScanningIsbn(false);
+    }
+  };
 
   const selectMovie = (movie: MovieCatalogResult) => {
     const nextMediaFormat = movie.mediaType === "tv" ? "series" : "movie";
@@ -82,13 +105,27 @@ export function BasicInfoFields({
       {selectedType === "books" && (
         <label className={labelClass}>
           ISBN da edição
-          <input
-            placeholder="Ex: 9788535909555"
-            {...register("isbn", {
-              onChange: (event) => catalogSearch.searchBookIsbn(event.target.value),
-            })}
-            className={inputClass}
-          />
+          <span className="relative block">
+            <input
+              placeholder="Ex: 9788535909555"
+              {...register("isbn", {
+                onChange: (event) => catalogSearch.searchBookIsbn(event.target.value),
+              })}
+              className={`${inputClass} ${canScanIsbn ? "pr-14" : ""}`}
+            />
+            {canScanIsbn && (
+              <button
+                type="button"
+                onClick={() => void scanBookIsbn()}
+                disabled={isScanningIsbn}
+                aria-label="Ler o código de barras do livro"
+                title="Ler o código de barras do livro"
+                className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md border border-white/10 text-neutral-400 transition hover:border-[#d4af37]/60 hover:text-[#d4af37] disabled:opacity-50"
+              >
+                <ScanBarcode size={17} />
+              </button>
+            )}
+          </span>
           {catalogSearch.bookIsbnSearchError && (
             <span className={errorClass}>{catalogSearch.bookIsbnSearchError}</span>
           )}
