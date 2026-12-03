@@ -31,7 +31,7 @@ export function GlobalSearchResults({ customCategories, customSearchResults, isS
         return (
           <section key={category.id}>
             <div className="mb-5 flex items-center justify-between gap-4">
-              <h4 className="font-serif text-xl font-bold text-[#ebdcb9]">{category.plural}</h4>
+              <h4 className="font-serif text-xl font-bold text-noir-champagne">{category.plural}</h4>
               <Link to={`/${category.id}`} className="font-mono text-[10px] uppercase tracking-widest text-neutral-500 transition-colors hover:text-noir-gold">
                 Abrir biblioteca
               </Link>

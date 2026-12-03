@@ -15,7 +15,7 @@ export function CustomEntryCard({ category, entry, onPrioritize, onSelect, rank 
         {cover ? <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70 transition duration-500 group-hover:scale-105 group-hover:opacity-85" /> : <span className="absolute inset-0 flex items-center justify-center bg-white/[0.025] text-neutral-700"><Image size={28} /></span>}
         <span className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent" />
         {rank ? (
-          <span className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg bg-[#d4af37] font-serif text-sm font-extrabold text-black shadow-lg">
+          <span className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg bg-noir-gold font-serif text-sm font-extrabold text-black shadow-lg">
             #{rank}
           </span>
         ) : (

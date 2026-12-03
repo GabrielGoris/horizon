@@ -145,7 +145,7 @@ export function WishlistPriorityDialog<T extends PriorityItem>({
               onCancel();
             }}
             disabled={isSaving || (Boolean(item) && !onConfirm)}
-            className="rounded-lg bg-[#d4af37] px-6 py-3 font-mono text-xs font-bold uppercase tracking-wide text-black shadow-lg shadow-[#d4af37]/20 transition-all hover:-translate-y-0.5 hover:bg-[#ebdcb9] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+            className="rounded-lg bg-noir-gold px-6 py-3 font-mono text-xs font-bold uppercase tracking-wide text-black shadow-lg shadow-noir-gold/20 transition-all hover:-translate-y-0.5 hover:bg-noir-champagne disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
           >
             {isSaving ? "Salvando..." : item ? "Confirmar posição" : "Fechar"}
           </button>

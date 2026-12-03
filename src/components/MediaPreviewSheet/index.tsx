@@ -52,7 +52,7 @@ export function MediaPreviewSheet({ actions, context, isLoadingDetails = false, 
               {context && <span className={`${chipClass} h-8 font-sans text-xs`}>{context}</span>}
               {hasRating && (
                 <span className={chipClass}>
-                  <Star size={11} className="fill-[#d4af37] text-[#d4af37]" />
+                  <Star size={11} className="fill-noir-gold text-noir-gold" />
                   {rating.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}
                 </span>
               )}

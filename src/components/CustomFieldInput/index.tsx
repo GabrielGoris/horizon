@@ -31,7 +31,7 @@ export function CustomFieldInput({ field, value, onChange, variant = "default" }
   if (field.field_type === "boolean") {
     return (
       <label className={`flex h-11 items-center gap-3 self-end text-sm ${isArtifactLight ? "border-b border-stone-700/20 text-stone-700" : isDossier ? "border-b border-white/10 px-0 text-neutral-300" : "rounded-lg border border-white/10 bg-[#111114] px-4 text-neutral-300"}`}>
-        <input type="checkbox" checked={value === true} onChange={(event) => onChange(event.target.checked)} className="accent-[#d4af37]" />
+        <input type="checkbox" checked={value === true} onChange={(event) => onChange(event.target.checked)} className="accent-noir-gold" />
         {field.label}
       </label>
     );
@@ -62,7 +62,7 @@ export function CustomFieldInput({ field, value, onChange, variant = "default" }
                 type="checkbox"
                 checked={selectedOptions.includes(option)}
                 onChange={(event) => onChange(event.target.checked ? [...selectedOptions, option] : selectedOptions.filter((item) => item !== option))}
-                className="accent-[#d4af37]"
+                className="accent-noir-gold"
               />
               {option}
             </label>

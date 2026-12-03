@@ -32,8 +32,8 @@ export function TrendingCard({ className = "w-32 shrink-0 snap-start sm:w-40", o
           onClick={() => onQuickAdd(target)}
           className={`absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md transition ${
             isDone
-              ? "border-[#d4af37]/50 bg-[#d4af37] text-black"
-              : "border-white/20 bg-black/60 text-white hover:border-[#d4af37] hover:text-[#d4af37] disabled:opacity-70"
+              ? "border-noir-gold/50 bg-noir-gold text-black"
+              : "border-white/20 bg-black/60 text-white hover:border-noir-gold hover:text-noir-gold disabled:opacity-70"
           }`}
         >
           {state === "adding" ? <Loader2 size={15} className="animate-spin" /> : isDone ? <Check size={15} /> : <Plus size={15} />}

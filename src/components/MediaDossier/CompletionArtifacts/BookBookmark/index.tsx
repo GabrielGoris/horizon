@@ -13,7 +13,7 @@ export function BookBookmark({
   const pageCount = item.page_count ? `${item.page_count} páginas` : "Páginas nao informadas";
 
   return (
-    <div className="mt-8 w-full rounded-md border border-[#d4af37]/25 bg-[#e7d8aa] p-5 text-left text-[#23190d] shadow-[0_18px_45px_rgba(212,175,55,0.16)] transition-transform duration-300 hover:-translate-y-1">
+    <div className="mt-8 w-full rounded-md border border-noir-gold/25 bg-[#e7d8aa] p-5 text-left text-[#23190d] shadow-[0_18px_45px_rgba(212,175,55,0.16)] transition-transform duration-300 hover:-translate-y-1">
       <div className="flex items-start justify-between gap-4 border-b border-[#3a2d18]/15 pb-4">
         <div>
           <p className="font-mono text-[8px] font-black uppercase tracking-[0.24em] text-[#3a2d18]/55">

@@ -194,8 +194,8 @@ function SearchResultButton({ cover, fallbackCover, details, onClick, onQuickAdd
         onClick={onQuickAdd}
         className={`mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition ${
           isDone
-            ? "border-[#d4af37]/40 bg-[#d4af37]/15 text-[#d4af37]"
-            : "border-white/10 text-neutral-400 hover:border-[#d4af37]/60 hover:text-[#d4af37] disabled:opacity-60"
+            ? "border-noir-gold/40 bg-noir-gold/15 text-noir-gold"
+            : "border-white/10 text-neutral-400 hover:border-noir-gold/60 hover:text-noir-gold disabled:opacity-60"
         }`}
       >
         {quickAddState === "adding" ? <Loader2 size={15} className="animate-spin" /> : isDone ? <Check size={15} /> : <Plus size={15} />}

@@ -45,7 +45,7 @@ export function AccountMenu({ userEmail }: AccountMenuProps) {
     <div ref={menuRef} className="relative shrink-0">
       <button type="button" onClick={() => setIsOpen((current) => !current)} aria-label="Abrir opções da conta" aria-expanded={isOpen} title={email || 'Conta'} className="relative flex rounded-full transition hover:opacity-85">
         <ProfileAvatar avatarUrl={profile?.avatar_url} name={name} />
-        {pendingRequests > 0 && <span aria-hidden className="pointer-events-none absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-[#131315] bg-[#d4af37]" />}
+        {pendingRequests > 0 && <span aria-hidden className="pointer-events-none absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-[#131315] bg-noir-gold" />}
       </button>
 
       {isOpen && (

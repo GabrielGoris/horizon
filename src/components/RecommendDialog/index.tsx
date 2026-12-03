@@ -96,7 +96,7 @@ export function RecommendDialog({ item, onClose }: RecommendDialogProps) {
             type="button"
             onClick={() => void handleSend()}
             disabled={isSending || selectedIds.length === 0}
-            className="flex h-10 items-center gap-2 rounded-lg bg-[#d4af37] px-5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-black transition hover:bg-[#ebdcb9] disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-10 items-center gap-2 rounded-lg bg-noir-gold px-5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-black transition hover:bg-noir-champagne disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Send size={14} />
             {isSending ? "Enviando..." : selectedIds.length > 1 ? `Enviar para ${selectedIds.length}` : "Enviar"}

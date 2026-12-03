@@ -13,14 +13,14 @@ export function Header({ addLabel = 'Adicionar obra', searchPlaceholder = 'Busca
       {onSearchChange ? (
         <div className="relative min-w-0 flex-1 sm:w-96 sm:flex-none">
           <IconSearch className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
-          <input type="text" placeholder={searchPlaceholder} value={searchQuery} onChange={(event) => onSearchChange(event.target.value)} className="w-full rounded-full border border-white/5 bg-[#18181c] py-2.5 pl-11 pr-4 text-xs text-white outline-none transition-all placeholder:text-neutral-600 focus:border-[#d4af37]" />
+          <input type="text" placeholder={searchPlaceholder} value={searchQuery} onChange={(event) => onSearchChange(event.target.value)} className="w-full rounded-full border border-white/5 bg-[#18181c] py-2.5 pl-11 pr-4 text-xs text-white outline-none transition-all placeholder:text-neutral-600 focus:border-noir-gold" />
         </div>
       ) : (
         <span className="min-w-0 flex-1 truncate font-serif text-lg font-bold text-noir-champagne md:hidden">{title}</span>
       )}
 
       <div className="ml-auto flex shrink-0 items-center gap-3">
-        {onAddClick && <button type="button" onClick={onAddClick} aria-label={addLabel} className="hidden shrink-0 items-center justify-center gap-2 rounded-full bg-[#d4af37] px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest text-black shadow-lg shadow-[#d4af37]/10 transition-all hover:bg-white md:flex"><IconPlus className="h-4 w-4" /> {addLabel}</button>}
+        {onAddClick && <button type="button" onClick={onAddClick} aria-label={addLabel} className="hidden shrink-0 items-center justify-center gap-2 rounded-full bg-noir-gold px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest text-black shadow-lg shadow-noir-gold/10 transition-all hover:bg-white md:flex"><IconPlus className="h-4 w-4" /> {addLabel}</button>}
 
         <AccountMenu userEmail={userEmail} />
       </div>

@@ -14,7 +14,7 @@ export function FormActions({ isCatalogSelectionLoading, isSubmitting, onCancel,
         <button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-lg bg-[#d4af37] px-8 py-3 text-xs font-bold uppercase tracking-wider text-black shadow-lg shadow-[#d4af37]/20 transition-all hover:-translate-y-0.5 hover:bg-[#ebdcb9] disabled:opacity-50 disabled:hover:transform-none"
+          className="rounded-lg bg-noir-gold px-8 py-3 text-xs font-bold uppercase tracking-wider text-black shadow-lg shadow-noir-gold/20 transition-all hover:-translate-y-0.5 hover:bg-noir-champagne disabled:opacity-50 disabled:hover:transform-none"
         >
           {isCatalogSelectionLoading ? "Carregando dados..." : isSubmitting ? "Guardando..." : "Guardar Obra"}
         </button>
@@ -22,7 +22,7 @@ export function FormActions({ isCatalogSelectionLoading, isSubmitting, onCancel,
           type="button"
           disabled={isSubmitting}
           onClick={onSubmitWithPriority}
-          className="rounded-lg border border-[#d4af37]/35 bg-[#d4af37]/10 px-8 py-3 text-xs font-bold uppercase tracking-wider text-[#ebdcb9] transition-all hover:-translate-y-0.5 hover:border-[#d4af37]/60 hover:bg-[#d4af37]/15 disabled:opacity-50 disabled:hover:transform-none"
+          className="rounded-lg border border-noir-gold/35 bg-noir-gold/10 px-8 py-3 text-xs font-bold uppercase tracking-wider text-noir-champagne transition-all hover:-translate-y-0.5 hover:border-noir-gold/60 hover:bg-noir-gold/15 disabled:opacity-50 disabled:hover:transform-none"
         >
           {isCatalogSelectionLoading ? "Carregando dados..." : "Adicionar a lista de prioridade"}
         </button>

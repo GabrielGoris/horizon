@@ -46,7 +46,7 @@ export function GamePlatformField({ metaValue, onChange, setValue }: GamePlatfor
           isOpen ? "border-noir-gold ring-1 ring-noir-gold" : "border-white/10"
         }`}>
           {selectedPlatform && !isOpen && (
-            <GamePlatformLogo platform={selectedPlatform} className="h-6 w-9 shrink-0 text-[#ebdcb9]" />
+            <GamePlatformLogo platform={selectedPlatform} className="h-6 w-9 shrink-0 text-noir-champagne" />
           )}
           <input
             aria-label="Plataforma principal"
@@ -86,11 +86,11 @@ export function GamePlatformField({ metaValue, onChange, setValue }: GamePlatfor
                       onClick={() => selectPlatform(platform.label)}
                       className={`flex items-center gap-4 rounded-lg border px-3 py-2.5 text-left transition-all ${
                         isSelected
-                          ? "border-noir-gold bg-noir-gold/15 text-[#ebdcb9]"
+                          ? "border-noir-gold bg-noir-gold/15 text-noir-champagne"
                           : "border-transparent text-neutral-400 hover:border-white/10 hover:bg-white/[0.04] hover:text-white"
                       }`}
                     >
-                      <span className="flex h-10 w-16 shrink-0 items-center justify-center rounded-md bg-black/30 text-[#ebdcb9]">
+                      <span className="flex h-10 w-16 shrink-0 items-center justify-center rounded-md bg-black/30 text-noir-champagne">
                         <GamePlatformLogo platform={platform} className="h-8 w-12" />
                       </span>
                       <span>

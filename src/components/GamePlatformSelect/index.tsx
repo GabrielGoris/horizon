@@ -88,7 +88,7 @@ export function GamePlatformSelect({
         className="flex h-6 w-full min-w-0 items-center justify-between gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 font-mono text-[10px] leading-none text-neutral-400 transition-colors hover:border-noir-gold/35 hover:text-noir-champagne"
       >
         <span className="flex min-w-0 items-center gap-1.5 truncate">
-          {selectedPlatform && <GamePlatformLogo platform={selectedPlatform} className="h-3.5 w-5 shrink-0 text-[#ebdcb9]" />}
+          {selectedPlatform && <GamePlatformLogo platform={selectedPlatform} className="h-3.5 w-5 shrink-0 text-noir-champagne" />}
           <span className="truncate">{selectedPlatform?.label ?? "Plataforma"}</span>
         </span>
         <ChevronDown size={10} className={`shrink-0 text-neutral-500 transition-transform ${isOpen ? "rotate-180" : ""}`} />
@@ -121,7 +121,7 @@ export function GamePlatformSelect({
                     : "text-neutral-400 hover:bg-white/[0.05] hover:text-white"
                 }`}
               >
-                <span className="flex h-7 w-9 shrink-0 items-center justify-center rounded bg-black/30 text-[#ebdcb9]">
+                <span className="flex h-7 w-9 shrink-0 items-center justify-center rounded bg-black/30 text-noir-champagne">
                   <GamePlatformLogo platform={platform} className="h-5 w-7" />
                 </span>
                 <span className="truncate text-sm font-semibold">{platform.label}</span>

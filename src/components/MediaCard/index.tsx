@@ -43,7 +43,7 @@ export const MediaCard = memo(function MediaCard({ item, onClick, onPrioritize, 
       onPointerEnter={() => preloadDossierBackdrop(backdropUrl)}
       className={`media-card group relative isolate select-none overflow-hidden bg-[#1a1a1e] border cursor-pointer touch-pan-y [-webkit-touch-callout:none] transition-none md:transform-gpu md:transition-all md:duration-500 md:will-change-transform md:[backface-visibility:hidden] md:hover:-translate-y-2 aspect-[2/3] ${
         isBook
-          ? 'rounded-none border-white/5 shadow-[0_4px_8px_rgba(0,0,0,0.55),0_10px_20px_rgba(0,0,0,0.3)] hover:border-[#d4af37]/30 hover:shadow-[0_15px_30px_rgba(0,0,0,0.65)]'
+          ? 'rounded-none border-white/5 shadow-[0_4px_8px_rgba(0,0,0,0.55),0_10px_20px_rgba(0,0,0,0.3)] hover:border-noir-gold/30 hover:shadow-[0_15px_30px_rgba(0,0,0,0.65)]'
           : 'rounded-none border-transparent shadow-[0_3px_6px_rgba(0,0,0,0.55),0_8px_16px_rgba(0,0,0,0.25)] hover:shadow-[0_10px_24px_rgba(0,0,0,0.65)]'
       }`}
     >
@@ -65,16 +65,16 @@ export const MediaCard = memo(function MediaCard({ item, onClick, onPrioritize, 
 
       <div className="absolute top-3 left-3 z-30 flex flex-col items-start gap-1.5">
         {rank ? (
-          <span className="w-8 h-8 rounded-lg bg-[#d4af37] text-black flex items-center justify-center font-serif font-extrabold text-sm shadow-lg">
+          <span className="w-8 h-8 rounded-lg bg-noir-gold text-black flex items-center justify-center font-serif font-extrabold text-sm shadow-lg">
             #{rank}
           </span>
         ) : (
           <>
-            <span className="text-[8px] font-bold uppercase tracking-widest px-2 py-1 rounded border bg-[#131315]/90 text-[#ebdcb9] border-[#d4af37]/30 md:bg-[#131315]/80 md:backdrop-blur-md">
+            <span className="text-[8px] font-bold uppercase tracking-widest px-2 py-1 rounded border bg-[#131315]/90 text-noir-champagne border-noir-gold/30 md:bg-[#131315]/80 md:backdrop-blur-md">
               {typeLabel}
             </span>
             {item.recommended_by && (
-              <span className="inline-flex items-center gap-1 rounded border border-[#d4af37]/40 bg-[#d4af37]/90 px-2 py-1 font-mono text-[8px] font-bold uppercase tracking-widest text-black">
+              <span className="inline-flex items-center gap-1 rounded border border-noir-gold/40 bg-noir-gold/90 px-2 py-1 font-mono text-[8px] font-bold uppercase tracking-widest text-black">
                 <Gift size={10} strokeWidth={2.6} />
                 Recomendado
               </span>
@@ -94,7 +94,7 @@ export const MediaCard = memo(function MediaCard({ item, onClick, onPrioritize, 
       {onQuickActions && <button type="button" data-card-action aria-label={`Ações rápidas: ${item.title}`} onClick={(event) => { event.stopPropagation(); openActions(); }} className="absolute bottom-2 right-2 z-30 hidden rounded-lg border border-white/20 bg-black/80 p-2 text-white transition md:block md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"><MoreHorizontal size={16} /></button>}
 
       <div className="absolute inset-0 z-20 flex flex-col justify-end rounded-[inherit] bg-gradient-to-t from-[#0a0a0c] via-black/50 to-transparent p-5 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-        <span className="text-[9px] font-bold uppercase tracking-widest text-[#d4af37] mb-1 drop-shadow-md">
+        <span className="text-[9px] font-bold uppercase tracking-widest text-noir-gold mb-1 drop-shadow-md">
           {item.creator}
         </span>
         <h4 className="font-serif font-bold text-sm text-white leading-tight mb-2 drop-shadow-lg">
@@ -104,7 +104,7 @@ export const MediaCard = memo(function MediaCard({ item, onClick, onPrioritize, 
         {item.progress && (
           <div className="w-full bg-black/50 h-1 rounded-full overflow-hidden border border-white/10 mt-1">
             <div 
-              className="bg-gradient-to-r from-[#d4af37] to-[#ebdcb9] h-full" 
+              className="bg-gradient-to-r from-noir-gold to-noir-champagne h-full" 
               style={{ width: `${(item.progress.current / item.progress.total) * 100}%` }} 
             />
           </div>

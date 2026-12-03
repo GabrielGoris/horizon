@@ -18,7 +18,7 @@ export function UserSearch({ friendships }: UserSearchProps) {
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Buscar por @usuário ou nome..."
           autoCapitalize="none"
-          className="h-12 w-full rounded-full border border-white/5 bg-[#18181c] pl-11 pr-4 text-sm text-white outline-none transition-all placeholder:text-neutral-600 focus:border-[#d4af37]"
+          className="h-12 w-full rounded-full border border-white/5 bg-[#18181c] pl-11 pr-4 text-sm text-white outline-none transition-all placeholder:text-neutral-600 focus:border-noir-gold"
         />
       </div>
 
