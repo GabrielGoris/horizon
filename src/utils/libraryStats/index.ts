@@ -21,7 +21,27 @@ export type LibraryStats = {
   byType: Record<MediaType, TypeStats>;
 };
 
+export type HighlightReason =
+  | { kind: "review"; hasVideo: boolean }
+  | { kind: "recommended"; count: number }
+  | { kind: "platinum" }
+  | { kind: "full_completion" }
+  | { kind: "extra_hours"; hours: number };
+
+export type HighlightSignals = {
+  recommendations: Map<string, number>;
+  reviews: Map<string, { hasVideo: boolean; length: number }>;
+};
+
+export type Highlight = {
+  item: MediaItem;
+  reasons: HighlightReason[];
+  score: number;
+};
+
 const MEDIA_TYPES: MediaType[] = ["animes", "movies", "games", "books"];
+const HIGHLIGHT_LIMIT = 5;
+const HIGHLIGHTS_PER_TYPE = 2;
 
 function toNumber(value: unknown) {
   const number = Number.parseFloat(String(value ?? "").replace(",", "."));
@@ -55,6 +75,84 @@ export function getRating(item: MediaItem) {
   return rating > 0 ? rating : 0;
 }
 
+export function getRecommendationKey(type: string, title: string) {
+  return `${type}:${title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()}`;
+}
+
+function getCompletionTime(item: MediaItem) {
+  const time = Date.parse(String(item.completed_at || item.watched_at || ""));
+  return Number.isFinite(time) ? time : 0;
+}
+
+export function scoreHighlight(item: MediaItem, signals?: HighlightSignals): Highlight {
+  const reasons: HighlightReason[] = [];
+  let score = getRating(item) * 20;
+
+  const review = signals?.reviews.get(item.id);
+  if (review) {
+    score += 12 + (review.length >= 400 ? 4 : 0) + (review.hasVideo ? 3 : 0);
+    reasons.push({ hasVideo: review.hasVideo, kind: "review" });
+  }
+
+  const recommended = signals?.recommendations.get(getRecommendationKey(item.type, item.title)) ?? 0;
+  if (recommended > 0) {
+    score += Math.min(recommended, 3) * 5;
+    reasons.push({ count: recommended, kind: "recommended" });
+  }
+
+  if (item.type === "games") {
+    const completionType = String(item.completion_type ?? "").toLowerCase();
+    if (completionType === "platina") {
+      score += 10;
+      reasons.push({ kind: "platinum" });
+    } else if (completionType === "completo") {
+      score += 6;
+      reasons.push({ kind: "full_completion" });
+    }
+
+    const hoursPlayed = toNumber(item.hours_played);
+    const campaignHours = toNumber(item.campaign_hours);
+    if (campaignHours > 0 && hoursPlayed >= campaignHours * 1.5) {
+      score += 4;
+      reasons.push({ hours: Math.round(hoursPlayed), kind: "extra_hours" });
+    }
+  }
+
+  return { item, reasons, score };
+}
+
+function compareHighlights(first: Highlight, second: Highlight) {
+  return second.score - first.score
+    || getRating(second.item) - getRating(first.item)
+    || getCompletionTime(second.item) - getCompletionTime(first.item)
+    || first.item.title.localeCompare(second.item.title);
+}
+
+export function pickHighlights(items: MediaItem[], signals?: HighlightSignals, limit = HIGHLIGHT_LIMIT) {
+  const ranked = items
+    .filter((item) => item.status === "complete")
+    .map((item) => scoreHighlight(item, signals))
+    .filter((highlight) => highlight.score > 0)
+    .sort(compareHighlights);
+  const hasVariety = new Set(ranked.map((highlight) => highlight.item.type)).size > 1;
+  const perType = new Map<MediaType, number>();
+  const picked: Highlight[] = [];
+  const skipped: Highlight[] = [];
+
+  ranked.forEach((highlight) => {
+    if (picked.length >= limit) return;
+    const count = perType.get(highlight.item.type) ?? 0;
+    if (hasVariety && count >= HIGHLIGHTS_PER_TYPE) {
+      skipped.push(highlight);
+      return;
+    }
+    perType.set(highlight.item.type, count + 1);
+    picked.push(highlight);
+  });
+
+  return [...picked, ...skipped].slice(0, limit).sort(compareHighlights);
+}
+
 export function splitCategory(category: string | undefined) {
   return (category ?? "").split(/[,/|]/).map((genre) => genre.trim()).filter(Boolean);
 }
@@ -63,7 +161,7 @@ function emptyTypeStats(): TypeStats {
   return { averageRating: null, completed: 0, inProgress: 0, queue: 0, total: 0 };
 }
 
-export function computeLibraryStats(items: MediaItem[]): LibraryStats {
+export function computeLibraryStats(items: MediaItem[], signals?: HighlightSignals): LibraryStats {
   const byType = Object.fromEntries(MEDIA_TYPES.map((type) => [type, emptyTypeStats()])) as Record<MediaType, TypeStats>;
   const ratingSums = Object.fromEntries(MEDIA_TYPES.map((type) => [type, { count: 0, sum: 0 }])) as Record<MediaType, { count: number; sum: number }>;
   const years = new Map<number, number>();
@@ -116,7 +214,12 @@ export function computeLibraryStats(items: MediaItem[]): LibraryStats {
     minutesWatched,
     pagesRead: Math.round(pagesRead),
     topGenres: [...genres.entries()].map(([genre, count]) => ({ count, genre })).sort((first, second) => second.count - first.count || first.genre.localeCompare(second.genre)).slice(0, 8),
-    topRated: items.filter((item) => getRating(item) > 0).sort((first, second) => getRating(second) - getRating(first) || first.title.localeCompare(second.title)).slice(0, 5),
+    topRated: items
+      .filter((item) => getRating(item) > 0)
+      .map((item) => scoreHighlight(item, signals))
+      .sort((first, second) => getRating(second.item) - getRating(first.item) || compareHighlights(first, second))
+      .slice(0, HIGHLIGHT_LIMIT)
+      .map((highlight) => highlight.item),
     total: items.length,
     totalCompleted: MEDIA_TYPES.reduce((total, type) => total + byType[type].completed, 0),
   };
@@ -126,9 +229,9 @@ export function getRetrospectiveYears(items: MediaItem[]) {
   return [...new Set(items.filter((item) => item.status === "complete").map(getCompletionYear).filter((year): year is number => year !== null))].sort((first, second) => second - first);
 }
 
-export function computeRetrospective(items: MediaItem[], year: number) {
+export function computeRetrospective(items: MediaItem[], year: number, signals?: HighlightSignals) {
   const completed = items.filter((item) => item.status === "complete" && getCompletionYear(item) === year);
-  const stats = computeLibraryStats(completed);
+  const stats = computeLibraryStats(completed, signals);
   const months = new Map<number, number>();
 
   completed.forEach((item) => {
@@ -142,6 +245,7 @@ export function computeRetrospective(items: MediaItem[], year: number) {
   return {
     busiestMonth: busiestMonth ? { count: busiestMonth[1], month: busiestMonth[0] } : null,
     completed,
+    highlights: pickHighlights(completed, signals),
     stats,
     year,
   };

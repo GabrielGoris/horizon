@@ -27,6 +27,20 @@ export function fetchProfileReviews(authorId: string, before?: string) {
   return fetchReviews(authorId, before);
 }
 
+export async function fetchMyReviewSignals(userId: string) {
+  const { data, error } = await supabase
+    .from("reviews")
+    .select("media_item_id, body, video_url")
+    .eq("user_id", userId);
+
+  if (error) throw error;
+
+  return new Map(((data ?? []) as Array<Pick<Review, "body" | "media_item_id" | "video_url">>).map((review) => [
+    review.media_item_id,
+    { hasVideo: Boolean(review.video_url), length: review.body.trim().length },
+  ]));
+}
+
 export async function fetchMyReview(mediaItemId: string): Promise<Review | null> {
   const { data, error } = await supabase
     .from("reviews")

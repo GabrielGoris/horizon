@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { computeLibraryStats, computeRetrospective, getRetrospectiveYears, parseRuntimeMinutes } from "../../src/utils/libraryStats/index.ts";
+import { computeLibraryStats, computeRetrospective, getRecommendationKey, getRetrospectiveYears, parseRuntimeMinutes, pickHighlights } from "../../src/utils/libraryStats/index.ts";
 import type { MediaItem } from "../../src/types/index.ts";
 
 const item = (overrides: Partial<MediaItem>): MediaItem => ({
@@ -48,4 +48,36 @@ test("monta a retrospectiva do ano escolhido", () => {
   const retrospective = computeRetrospective(items, 2026);
   assert.equal(retrospective.completed.length, 2);
   assert.deepEqual(retrospective.busiestMonth, { count: 2, month: 3 });
+});
+
+test("desempata os destaques por review, recomendações e conquistas em vez do título", () => {
+  const items = [
+    item({ id: "a", rating: "5", title: "Alfa" }),
+    item({ id: "b", rating: "5", title: "Beta" }),
+    item({ campaign_hours: "20", completion_type: "Platina", hours_played: "60", id: "c", rating: "4.5", title: "Gama", type: "games" }),
+    item({ id: "d", rating: "", title: "Delta", type: "books" }),
+    item({ id: "e", rating: "3", title: "Épsilon" }),
+  ];
+  const signals = {
+    recommendations: new Map([[getRecommendationKey("books", "Delta"), 2]]),
+    reviews: new Map([["b", { hasVideo: false, length: 500 }]]),
+  };
+
+  const highlights = pickHighlights(items, signals);
+
+  assert.deepEqual(highlights.map((highlight) => highlight.item.id), ["b", "c", "a", "e", "d"]);
+  assert.deepEqual(highlights[0].reasons, [{ hasVideo: false, kind: "review" }]);
+  assert.deepEqual(highlights[1].reasons.map((reason) => reason.kind), ["platinum", "extra_hours"]);
+});
+
+test("limita a duas obras do mesmo tipo quando há variedade", () => {
+  const items = [
+    item({ id: "m1", rating: "5", title: "M1" }),
+    item({ id: "m2", rating: "5", title: "M2" }),
+    item({ id: "m3", rating: "5", title: "M3" }),
+    item({ id: "b1", rating: "3", title: "B1", type: "books" }),
+  ];
+
+  assert.deepEqual(pickHighlights(items, undefined, 3).map((highlight) => highlight.item.id), ["m1", "m2", "b1"]);
+  assert.equal(pickHighlights(items).length, 4);
 });

@@ -1,26 +1,45 @@
-import { Share2, Star } from "lucide-react";
+import { Award, Clock, MessageSquareText, Send, Share2, Star, Trophy } from "lucide-react";
+import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 import { AppLayout } from "../../components/AppLayout";
 import { SupporterGate } from "../../components/SupporterGate";
 import { useToast } from "../../components/ToastProvider/hooks/useToast";
+import { useHighlightSignals } from "../../hooks/useHighlightSignals";
 import { useMyLibrary } from "../../hooks/useMyLibrary";
 import { useSupporter } from "../../hooks/useSupporter";
 import { computeRetrospective, getRetrospectiveYears } from "../../utils/libraryStats";
+import type { HighlightReason } from "../../utils/libraryStats";
 import { resizeTmdbImage, retryWithTmdbFallback } from "../../utils/mediaImages";
 import { CATEGORIES } from "../initialScreen/consts";
 
 const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const CARD_CLASS = "rounded-2xl border border-white/10 bg-[radial-gradient(circle_at_top_left,rgb(var(--noir-gold)/0.16),transparent_55%),rgba(255,255,255,0.02)] p-6 sm:p-8";
 
+function describeReason(reason: HighlightReason): { icon: ReactNode; label: string } {
+  switch (reason.kind) {
+    case "review":
+      return { icon: <MessageSquareText size={10} />, label: reason.hasVideo ? "Review com vídeo" : "Você escreveu review" };
+    case "recommended":
+      return { icon: <Send size={10} />, label: reason.count === 1 ? "Recomendou a 1 amigo" : `Recomendou a ${reason.count} amigos` };
+    case "platinum":
+      return { icon: <Trophy size={10} />, label: "Platinou" };
+    case "full_completion":
+      return { icon: <Award size={10} />, label: "Zerou 100%" };
+    case "extra_hours":
+      return { icon: <Clock size={10} />, label: `${reason.hours} h jogadas` };
+  }
+}
+
 export function RetrospectiveScreen() {
   const { notify } = useToast();
   const { isLoaded, isSupporter } = useSupporter();
   const library = useMyLibrary(isSupporter);
+  const signals = useHighlightSignals(isSupporter);
   const years = useMemo(() => getRetrospectiveYears(library.items), [library.items]);
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const year = selectedYear ?? years.find((candidate) => candidate === new Date().getFullYear()) ?? years[0] ?? new Date().getFullYear();
-  const retrospective = useMemo(() => computeRetrospective(library.items, year), [library.items, year]);
-  const { stats } = retrospective;
+  const retrospective = useMemo(() => computeRetrospective(library.items, year, signals), [library.items, year, signals]);
+  const { highlights, stats } = retrospective;
   const typeEntries = CATEGORIES.map((category) => ({ category, count: stats.byType[category.id].completed })).filter((entry) => entry.count > 0);
   const topGenre = stats.topGenres[0];
 
@@ -29,7 +48,7 @@ export function RetrospectiveScreen() {
       `Meu ${year} no Horizon: ${stats.totalCompleted} obras concluídas.`,
       ...typeEntries.map((entry) => `${entry.category.plural}: ${entry.count}`),
       topGenre ? `Gênero favorito: ${topGenre.genre}` : "",
-      stats.topRated[0] ? `Favorita do ano: ${stats.topRated[0].title}` : "",
+      highlights[0] ? `Favorita do ano: ${highlights[0].item.title}` : "",
     ].filter(Boolean);
     const text = lines.join("\n");
 
@@ -131,18 +150,24 @@ export function RetrospectiveScreen() {
             )}
           </div>
 
-          {stats.topRated.length > 0 && (
+          {highlights.length > 0 && (
             <section className={CARD_CLASS}>
               <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">As que mais marcaram</p>
               <ol className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-5">
-                {stats.topRated.map((item, index) => (
+                {highlights.map(({ item, reasons }, index) => (
                   <li key={item.id} className="flex flex-col gap-2">
                     <span className="relative block aspect-[2/3] overflow-hidden bg-white/[0.04] shadow-lg shadow-black/40">
                       {item.cover && <img src={resizeTmdbImage(item.cover, "w342")} alt="" loading="lazy" onError={retryWithTmdbFallback} className="h-full w-full object-cover" />}
                       <span className="absolute left-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 font-mono text-[10px] font-bold text-noir-champagne">{index + 1}</span>
                     </span>
                     <span className="line-clamp-2 text-xs font-semibold text-white">{item.title}</span>
-                    <span className="flex items-center gap-1 font-mono text-[10px] text-noir-champagne"><Star size={10} className="fill-noir-gold text-noir-gold" />{item.rating}</span>
+                    {Number.parseFloat(item.rating) > 0 && (
+                      <span className="flex items-center gap-1 font-mono text-[10px] text-noir-champagne"><Star size={10} className="fill-noir-gold text-noir-gold" />{item.rating}</span>
+                    )}
+                    {reasons.slice(0, 2).map((reason) => {
+                      const { icon, label } = describeReason(reason);
+                      return <span key={reason.kind} className="flex items-center gap-1 text-[10px] leading-tight text-neutral-400"><span className="shrink-0 text-noir-gold">{icon}</span>{label}</span>;
+                    })}
                   </li>
                 ))}
               </ol>

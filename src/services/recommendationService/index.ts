@@ -4,6 +4,7 @@ import type { MediaItem, MediaStatus, MediaType } from "../../types";
 import { createMedia, findExistingMediaId } from "../mediaService";
 import { fetchProfilesByIds } from "../profileService";
 import { sendSocialNotification } from "../pushNotificationService";
+import { getRecommendationKey } from "../../utils/libraryStats";
 import { toMediaSnapshot } from "../../utils/mediaSnapshot";
 import type { AcceptRecommendationResult, PendingRecommendationCounts, Recommendation, RecommendationWithProfile } from "./types";
 
@@ -49,6 +50,25 @@ export async function sendRecommendations(item: MediaItem, recipientIds: string[
   void sendSocialNotification("recommendation", ids).catch((notifyError) => console.warn("Não foi possível notificar a recomendação.", notifyError));
 
   return ids;
+}
+
+export async function fetchSentRecommendationCounts(userId: string) {
+  const { data, error } = await supabase
+    .from("recommendations")
+    .select("media_type, media, recipient_id")
+    .eq("sender_id", userId)
+    .limit(1000);
+
+  if (error) throw error;
+
+  const recipients = new Map<string, Set<string>>();
+  ((data ?? []) as Array<Pick<Recommendation, "media" | "media_type" | "recipient_id">>).forEach((row) => {
+    if (!row.media?.title) return;
+    const key = getRecommendationKey(row.media_type, row.media.title);
+    recipients.set(key, (recipients.get(key) ?? new Set()).add(row.recipient_id));
+  });
+
+  return new Map([...recipients.entries()].map(([key, ids]) => [key, ids.size]));
 }
 
 export async function fetchPendingRecommendations(mediaType?: MediaType) {

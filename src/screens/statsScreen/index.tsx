@@ -2,6 +2,7 @@ import { BookOpen, CheckCircle2, Clock, Film, Gamepad2, Library, Star, Tv } from
 import { useMemo } from "react";
 import { AppLayout } from "../../components/AppLayout";
 import { SupporterGate } from "../../components/SupporterGate";
+import { useHighlightSignals } from "../../hooks/useHighlightSignals";
 import { useMyLibrary } from "../../hooks/useMyLibrary";
 import { useSupporter } from "../../hooks/useSupporter";
 import { computeLibraryStats } from "../../utils/libraryStats";
@@ -16,7 +17,8 @@ function formatHours(minutes: number) {
 export function StatsScreen() {
   const { isLoaded, isSupporter } = useSupporter();
   const library = useMyLibrary(isSupporter);
-  const stats = useMemo(() => computeLibraryStats(library.items), [library.items]);
+  const signals = useHighlightSignals(isSupporter);
+  const stats = useMemo(() => computeLibraryStats(library.items, signals), [library.items, signals]);
 
   return (
     <AppLayout title="Estatísticas">
