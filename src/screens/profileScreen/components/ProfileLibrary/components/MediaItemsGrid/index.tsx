@@ -5,7 +5,7 @@ import { LibraryFilters } from "../../../../../initialScreen/components/LibraryF
 import { useProfileMediaFilters } from "../../../../hooks/useProfileMediaFilters";
 import type { MediaItemsGridProps } from "../../types";
 
-export function MediaItemsGrid({ items, mediaType }: MediaItemsGridProps) {
+export function MediaItemsGrid({ items, mediaType, onSelectItem }: MediaItemsGridProps) {
   const filters = useProfileMediaFilters(items, mediaType);
   const { hasMore, sentinelRef, visibleItems } = useInfiniteList(filters.filteredItems);
 
@@ -48,7 +48,7 @@ export function MediaItemsGrid({ items, mediaType }: MediaItemsGridProps) {
         <p className="py-16 text-center text-sm text-neutral-500">Nenhuma obra corresponde aos filtros.</p>
       ) : (
         <div className="grid grid-cols-3 gap-2.5 sm:gap-6 md:grid-cols-4 lg:grid-cols-5">
-          {visibleItems.map((item) => <MediaCard key={item.id} item={item} />)}
+          {visibleItems.map((item) => <MediaCard key={item.id} item={item} onClick={onSelectItem} />)}
         </div>
       )}
       {hasMore && <div ref={sentinelRef} className="h-10" aria-label="Carregando mais itens" />}

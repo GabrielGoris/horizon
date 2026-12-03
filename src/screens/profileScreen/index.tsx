@@ -1,8 +1,10 @@
 import { Lock } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AppLayout } from "../../components/AppLayout";
 import { FriendSuggestions } from "../../components/FriendSuggestions";
+import { MediaPreviewSheet } from "../../components/MediaPreviewSheet";
+import { getMediaStatusLabel } from "../../consts/mediaStatus";
 import { useFriendships } from "../../hooks/useFriendships";
 import { EditProfileDialog } from "./components/EditProfileDialog";
 import { ProfileHeader } from "./components/ProfileHeader";
@@ -12,12 +14,15 @@ import { useFriendCount } from "./hooks/useFriendCount";
 import { useProfileCustomLists } from "./hooks/useProfileCustomLists";
 import { useProfileLibrary } from "./hooks/useProfileLibrary";
 import { useProfilePage } from "./hooks/useProfilePage";
+import type { MediaItem } from "../../types";
 import type { ProfileScreenProps } from "./types";
 
 export function ProfileScreen({ username }: ProfileScreenProps) {
   const { profile, replaceProfile, status } = useProfilePage(username);
   const [isEditing, setIsEditing] = useState(false);
   const [listsRefreshKey, setListsRefreshKey] = useState(0);
+  const [selectedItem, setSelectedItem] = useState<MediaItem | null>(null);
+  const navigate = useNavigate();
   const friendships = useFriendships();
   const relation = profile ? friendships.getRelation(profile.user_id) : "none";
   const canView = Boolean(profile && (relation === "self" || relation === "friends" || profile.is_public));
@@ -58,12 +63,25 @@ export function ProfileScreen({ username }: ProfileScreenProps) {
           />
           {relation === "self" && <FriendSuggestions friendships={friendships} />}
           {canView || isResolvingAccess ? (
-            <ProfileLibrary customLists={customLists} isLoading={library.isLoading || isResolvingAccess} items={library.items} />
+            <ProfileLibrary
+              customLists={customLists}
+              isLoading={library.isLoading || isResolvingAccess}
+              items={library.items}
+              onSelectItem={(item) => (relation === "self" ? navigate(`/dossier/${item.id}`) : setSelectedItem(item))}
+            />
           ) : (
             <div className="flex min-h-60 flex-col items-center justify-center gap-3 text-center text-neutral-500">
               <Lock size={22} />
               <p className="max-w-md text-sm">A biblioteca deste perfil é privada. Ela aparece quando vocês forem amigos.</p>
             </div>
+          )}
+          {selectedItem && relation !== "self" && (
+            <MediaPreviewSheet
+              context={<>{profile.display_name || `@${profile.username}`}: <strong className="text-noir-champagne">{getMediaStatusLabel(selectedItem.status, selectedItem.type)}</strong></>}
+              item={selectedItem}
+              onClose={() => setSelectedItem(null)}
+              showRating
+            />
           )}
           {isEditing && (
             <EditProfileDialog

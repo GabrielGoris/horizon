@@ -4,7 +4,8 @@ import type { MediaItem, MediaStatus, MediaType } from "../../types";
 import { createMedia, findExistingMediaId } from "../mediaService";
 import { fetchProfilesByIds } from "../profileService";
 import { sendSocialNotification } from "../pushNotificationService";
-import type { AcceptRecommendationResult, PendingRecommendationCounts, Recommendation, RecommendationMedia, RecommendationWithProfile } from "./types";
+import { toMediaSnapshot } from "../../utils/mediaSnapshot";
+import type { AcceptRecommendationResult, PendingRecommendationCounts, Recommendation, RecommendationWithProfile } from "./types";
 
 const RECOMMENDATION_LIMIT = 100;
 
@@ -14,32 +15,6 @@ async function getCurrentUserId() {
   if (error || !data.user) throw new Error("Usuário não autenticado.");
 
   return data.user.id;
-}
-
-function toText(value?: string | number | null) {
-  if (value === undefined || value === null) return undefined;
-  const text = String(value).trim();
-  return text || undefined;
-}
-
-function toRecommendationMedia(item: MediaItem): RecommendationMedia {
-  return {
-    backdrop: toText(item.backdrop),
-    campaign_hours: toText(item.campaign_hours),
-    category: toText(item.category),
-    cover: toText(item.cover),
-    creator: toText(item.creator),
-    description: toText(item.description),
-    director: toText(item.director),
-    episode_count: toText(item.episode_count),
-    media_format: item.media_format,
-    meta: toText(item.meta),
-    page_count: toText(item.page_count),
-    release_year: toText(item.releaseYear),
-    runtime_minutes: toText(item.runtime_minutes),
-    season_count: toText(item.season_count),
-    title: item.title,
-  };
 }
 
 async function attachProfiles(recommendations: Recommendation[], currentUserId: string): Promise<RecommendationWithProfile[]> {
@@ -56,7 +31,7 @@ async function attachProfiles(recommendations: Recommendation[], currentUserId: 
 
 export async function sendRecommendations(item: MediaItem, recipientIds: string[], message: string) {
   const senderId = await getCurrentUserId();
-  const media = toRecommendationMedia(item);
+  const media = toMediaSnapshot(item);
   const { data, error } = await supabase
     .from("recommendations")
     .insert(recipientIds.map((recipientId) => ({

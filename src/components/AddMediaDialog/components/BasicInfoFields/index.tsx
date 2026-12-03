@@ -8,10 +8,12 @@ export function BasicInfoFields({
   copy,
   errorClass,
   errors,
+  getQuickAddState,
   getValues,
   inputClass,
   labelClass,
   onMediaFormatChange,
+  onQuickAdd,
   register,
   selectedType,
   setValue,
@@ -47,6 +49,8 @@ export function BasicInfoFields({
           onBlur={catalogSearch.clearResultsLater}
           onChange={catalogSearch.searchTitle}
           onFocus={() => catalogSearch.searchCurrentTitle(String(getValues("title") ?? ""))}
+          onQuickAdd={onQuickAdd}
+          getQuickAddState={getQuickAddState}
           onSelectBook={(book) => void catalogSearch.handleSelectBook(book)}
           onSelectGame={(game) => void catalogSearch.handleSelectGame(game)}
           onSelectMovie={selectMovie}

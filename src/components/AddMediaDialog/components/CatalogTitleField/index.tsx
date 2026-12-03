@@ -1,3 +1,4 @@
+import { Check, Loader2, Plus } from "lucide-react";
 import type { ChangeEvent, FocusEvent } from "react";
 import type { CatalogTitleFieldProps, SearchErrorProps, SearchResultButtonProps } from "../../types";
 
@@ -7,6 +8,7 @@ export function CatalogTitleField({
   copy,
   error,
   errorClass,
+  getQuickAddState,
   gameSearchError,
   gameSearchResults,
   inputClass,
@@ -19,6 +21,7 @@ export function CatalogTitleField({
   onBlur,
   onChange,
   onFocus,
+  onQuickAdd,
   onSelectBook,
   onSelectGame,
   onSelectMovie,
@@ -67,6 +70,8 @@ export function CatalogTitleField({
               details={[game.source.toUpperCase(), game.releaseYear, game.category].filter(Boolean).join(" - ") || "Sem detalhes"}
               title={game.title}
               onClick={() => onSelectGame(game)}
+              onQuickAdd={() => onQuickAdd({ kind: "game", result: game })}
+              quickAddState={getQuickAddState({ kind: "game", result: game })}
             />
           ))}
         </div>
@@ -89,6 +94,8 @@ export function CatalogTitleField({
               ].filter(Boolean).join(" - ") || "Sem detalhes"}
               title={movie.title}
               onClick={() => onSelectMovie(movie)}
+              onQuickAdd={() => onQuickAdd({ kind: "movie", result: movie })}
+              quickAddState={getQuickAddState({ kind: "movie", result: movie })}
             />
           ))}
         </div>
@@ -105,6 +112,8 @@ export function CatalogTitleField({
               details={[book.author, book.releaseYear, book.pageCount ? `${book.pageCount} PAG` : "", book.category].filter(Boolean).join(" - ") || "Sem detalhes"}
               title={book.title}
               onClick={() => onSelectBook(book)}
+              onQuickAdd={() => onQuickAdd({ kind: "book", result: book })}
+              quickAddState={getQuickAddState({ kind: "book", result: book })}
             />
           ))}
         </div>
@@ -129,39 +138,65 @@ function SearchError({ message }: SearchErrorProps) {
   );
 }
 
-function SearchResultButton({ cover, fallbackCover, details, onClick, title }: SearchResultButtonProps) {
-  return (
-    <button
-      type="button"
-      onMouseDown={(event) => event.preventDefault()}
-      onClick={onClick}
-      className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-white/[0.055]"
-    >
-      <div className="h-14 w-10 shrink-0 overflow-hidden rounded bg-white/5">
-        {cover && (
-          <img
-            src={cover}
-            alt={title}
-            onError={(event) => {
-              if (fallbackCover && event.currentTarget.src !== fallbackCover) {
-                event.currentTarget.src = fallbackCover;
-                return;
-              }
+const quickAddLabels = {
+  added: "Adicionada à sua fila",
+  adding: "Adicionando",
+  exists: "Já está na sua biblioteca",
+  idle: "Adicionar direto na fila",
+};
 
-              event.currentTarget.remove();
-            }}
-            className="h-full w-full object-cover"
-          />
-        )}
-      </div>
-      <div className="min-w-0">
-        <strong className="block truncate text-sm text-white">
-          {title}
-        </strong>
-        <span className="mt-1 block truncate font-mono text-[10px] uppercase tracking-wider text-neutral-500">
-          {details}
-        </span>
-      </div>
-    </button>
+function SearchResultButton({ cover, fallbackCover, details, onClick, onQuickAdd, quickAddState, title }: SearchResultButtonProps) {
+  const isDone = quickAddState === "added" || quickAddState === "exists";
+
+  return (
+    <div className="flex items-center gap-1 rounded-lg transition-colors hover:bg-white/[0.055]">
+      <button
+        type="button"
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={onClick}
+        className="flex min-w-0 flex-1 items-center gap-3 p-2 text-left"
+      >
+        <div className="h-14 w-10 shrink-0 overflow-hidden rounded bg-white/5">
+          {cover && (
+            <img
+              src={cover}
+              alt={title}
+              onError={(event) => {
+                if (fallbackCover && event.currentTarget.src !== fallbackCover) {
+                  event.currentTarget.src = fallbackCover;
+                  return;
+                }
+
+                event.currentTarget.remove();
+              }}
+              className="h-full w-full object-cover"
+            />
+          )}
+        </div>
+        <div className="min-w-0">
+          <strong className="block truncate text-sm text-white">
+            {title}
+          </strong>
+          <span className="mt-1 block truncate font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+            {details}
+          </span>
+        </div>
+      </button>
+      <button
+        type="button"
+        aria-label={`${quickAddLabels[quickAddState]}: ${title}`}
+        title={quickAddLabels[quickAddState]}
+        disabled={quickAddState !== "idle"}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={onQuickAdd}
+        className={`mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition ${
+          isDone
+            ? "border-[#d4af37]/40 bg-[#d4af37]/15 text-[#d4af37]"
+            : "border-white/10 text-neutral-400 hover:border-[#d4af37]/60 hover:text-[#d4af37] disabled:opacity-60"
+        }`}
+      >
+        {quickAddState === "adding" ? <Loader2 size={15} className="animate-spin" /> : isDone ? <Check size={15} /> : <Plus size={15} />}
+      </button>
+    </div>
   );
 }

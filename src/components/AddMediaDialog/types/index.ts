@@ -2,6 +2,7 @@ import type { FieldError, FieldErrors, UseFormGetValues, UseFormRegister, UseFor
 import type { CreateMediaDTO } from "../../../schemas/media/dto/create-media.dto";
 import type { BookCatalogResult, GameCatalogResult, MovieCatalogResult } from "../../../services/types";
 import type { MediaItem, MediaType } from "../../../types";
+import type { QuickAddState, QuickAddTarget } from "../../../hooks/useQuickAdd/types";
 import type { fieldCopy } from "../consts";
 
 export type AddMediaFieldCopy = (typeof fieldCopy)[MediaType];
@@ -54,6 +55,8 @@ export interface CatalogTitleFieldProps {
   onSelectBook: (book: BookCatalogResult) => void;
   onSelectGame: (game: GameCatalogResult) => void;
   onSelectMovie: (movie: MovieCatalogResult) => void;
+  onQuickAdd: (target: QuickAddTarget) => void;
+  getQuickAddState: (target: QuickAddTarget) => QuickAddState;
   selectedType: MediaType;
   titleInput: UseFormRegisterReturn<"title">;
 }
@@ -67,8 +70,11 @@ export interface SearchResultButtonProps {
   fallbackCover?: string;
   details: string;
   onClick: () => void;
+  onQuickAdd: () => void;
+  quickAddState: QuickAddState;
   title: string;
 }
+
 
 export interface CoverFieldProps {
   backdropError?: FieldError;

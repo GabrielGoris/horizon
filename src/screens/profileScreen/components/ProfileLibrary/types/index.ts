@@ -19,6 +19,7 @@ export type LibraryTabProps = {
 export type MediaItemsGridProps = {
   items: MediaItem[];
   mediaType: MediaType;
+  onSelectItem: (item: MediaItem) => void;
 };
 
 export type CustomEntriesGridProps = {

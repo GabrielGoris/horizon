@@ -32,6 +32,7 @@ export type ProfileLibraryProps = {
   customLists: PublicCustomList[];
   isLoading: boolean;
   items: MediaItem[];
+  onSelectItem: (item: MediaItem) => void;
 };
 
 export type ProfileFieldProps = {

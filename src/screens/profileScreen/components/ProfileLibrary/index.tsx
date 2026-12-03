@@ -8,7 +8,7 @@ import { LibraryTab } from "./components/LibraryTab";
 import { MediaItemsGrid } from "./components/MediaItemsGrid";
 import type { LibraryTabModel } from "./types";
 
-export function ProfileLibrary({ customLists, isLoading, items }: ProfileLibraryProps) {
+export function ProfileLibrary({ customLists, isLoading, items, onSelectItem }: ProfileLibraryProps) {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const tabs = useMemo<LibraryTabModel[]>(() => [
     ...CATEGORIES
@@ -46,7 +46,7 @@ export function ProfileLibrary({ customLists, isLoading, items }: ProfileLibrary
       </div>
 
       {activeList && <CustomEntriesGrid key={activeList.id} list={activeList} />}
-      {activeCategory && <MediaItemsGrid key={activeCategory.id} items={activeItems} mediaType={activeCategory.id} />}
+      {activeCategory && <MediaItemsGrid key={activeCategory.id} items={activeItems} mediaType={activeCategory.id} onSelectItem={onSelectItem} />}
     </section>
   );
 }

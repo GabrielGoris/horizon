@@ -16,6 +16,7 @@ import { FormActions } from "./components/FormActions";
 import { MediaTypePicker } from "./components/MediaTypePicker";
 import { fieldCopy, getDefaultValues } from "./consts";
 import { useMediaCatalogSearch } from "./hooks/useMediaCatalogSearch";
+import { useQuickAdd } from "../../hooks/useQuickAdd";
 import type { AddMediaDialogProps, PendingDuplicateMedia } from "./types";
 
 export function AddMediaDialog({ availableTypes, isOpen, onClose, onOpenDossier, onSuccess, onPriorityCreate, initialType }: AddMediaDialogProps) {
@@ -40,6 +41,7 @@ export function AddMediaDialog({ availableTypes, isOpen, onClose, onOpenDossier,
   });
   const selectedType = initialType ?? manualSelectedType;
   const catalogSearch = useMediaCatalogSearch({ getValues, isOpen, selectedType, setValue });
+  const quickAdd = useQuickAdd({ onSuccess, selectedType });
   const coverValue = useWatch({ control, name: "cover" });
   const backdropValue = useWatch({ control, name: "backdrop" });
   const metaValue = useWatch({ control, name: "meta" });
@@ -211,6 +213,8 @@ export function AddMediaDialog({ availableTypes, isOpen, onClose, onOpenDossier,
               <div className="flex flex-col gap-6">
                 <BasicInfoFields
                   catalogSearch={catalogSearch}
+                  getQuickAddState={quickAdd.getState}
+                  onQuickAdd={(target) => void quickAdd.quickAdd(target)}
                   copy={copy}
                   errorClass={errorClass}
                   errors={errors}

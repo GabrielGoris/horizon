@@ -1,10 +1,13 @@
 import type { FieldErrors, UseFormGetValues, UseFormRegister, UseFormSetValue } from "react-hook-form";
 import type { CreateMediaDTO } from "../../../../schemas/media/dto/create-media.dto";
 import type { MediaCatalogSearch } from "../../hooks/useMediaCatalogSearch";
+import type { QuickAddState, QuickAddTarget } from "../../../../hooks/useQuickAdd/types";
 import type { AddMediaFieldCopy } from "../../types";
 
 export type BasicInfoFieldsProps = {
   catalogSearch: MediaCatalogSearch;
+  getQuickAddState: (target: QuickAddTarget) => QuickAddState;
+  onQuickAdd: (target: QuickAddTarget) => void;
   copy: AddMediaFieldCopy;
   errorClass: string;
   errors: FieldErrors<CreateMediaDTO>;
