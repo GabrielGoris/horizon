@@ -5,6 +5,7 @@ export type Profile = {
   bio: string;
   avatar_url: string | null;
   is_public: boolean;
+  is_supporter?: boolean;
   created_at?: string;
   updated_at?: string;
 };

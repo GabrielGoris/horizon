@@ -20,6 +20,9 @@ const MfaChallengeScreen = lazy(() => import('./screens/mfaChallengeScreen').the
 const ProfileScreen = lazy(() => import('./screens/profileScreen').then((module) => ({ default: module.ProfileScreen })))
 const FriendsScreen = lazy(() => import('./screens/friendsScreen').then((module) => ({ default: module.FriendsScreen })))
 const DiscoverScreen = lazy(() => import('./screens/discoverScreen').then((module) => ({ default: module.DiscoverScreen })))
+const StatsScreen = lazy(() => import('./screens/statsScreen').then((module) => ({ default: module.StatsScreen })))
+const RetrospectiveScreen = lazy(() => import('./screens/retrospectiveScreen').then((module) => ({ default: module.RetrospectiveScreen })))
+const SupporterGuard = lazy(() => import('./components/SupporterGuard').then((module) => ({ default: module.SupporterGuard })))
 const FeedScreen = lazy(() => import('./screens/feedScreen').then((module) => ({ default: module.FeedScreen })))
 const DiscoverListScreen = lazy(() => import('./screens/discoverListScreen').then((module) => ({ default: module.DiscoverListScreen })))
 const RecommendationNotifier = lazy(() => import('./components/RecommendationNotifier').then((module) => ({ default: module.RecommendationNotifier })))
@@ -143,6 +146,7 @@ function App() {
       {session && <Suspense fallback={null}><SteamAutoSync key={session.user.id} session={session} /></Suspense>}
       {session && <Suspense fallback={null}><FriendRequestNotifier key={session.user.id} session={session} /></Suspense>}
       {session && <Suspense fallback={null}><RecommendationNotifier key={session.user.id} session={session} /></Suspense>}
+      {session && <Suspense fallback={null}><SupporterGuard key={session.user.id} /></Suspense>}
       {session && Capacitor.getPlatform() === 'android' && <Suspense fallback={null}><ShareTargetHandler key={session.user.id} /></Suspense>}
       <ConnectionStatus />
       <AppUpdateDialog />
@@ -170,6 +174,8 @@ function App() {
           <Route path="/profile" element={isAuthenticated ? <ProfileScreen key="me" /> : <Navigate to="/auth" replace />} />
           <Route path="/u/:username" element={isAuthenticated ? <ProfileRoute /> : <Navigate to="/auth" replace />} />
           <Route path="/friends" element={isAuthenticated ? <FriendsScreen /> : <Navigate to="/auth" replace />} />
+          <Route path="/stats" element={isAuthenticated ? <StatsScreen /> : <Navigate to="/auth" replace />} />
+          <Route path="/retrospective" element={isAuthenticated ? <RetrospectiveScreen /> : <Navigate to="/auth" replace />} />
           <Route path="/feed" element={isAuthenticated ? <FeedScreen /> : <Navigate to="/auth" replace />} />
           <Route path="/discover" element={isAuthenticated ? <DiscoverScreen /> : <Navigate to="/auth" replace />} />
           <Route path="/discover/:type/:section" element={isAuthenticated ? <DiscoverListRoute /> : <Navigate to="/auth" replace />} />

@@ -1,0 +1,155 @@
+import { Share2, Star } from "lucide-react";
+import { useMemo, useState } from "react";
+import { AppLayout } from "../../components/AppLayout";
+import { SupporterGate } from "../../components/SupporterGate";
+import { useToast } from "../../components/ToastProvider/hooks/useToast";
+import { useMyLibrary } from "../../hooks/useMyLibrary";
+import { useSupporter } from "../../hooks/useSupporter";
+import { computeRetrospective, getRetrospectiveYears } from "../../utils/libraryStats";
+import { resizeTmdbImage, retryWithTmdbFallback } from "../../utils/mediaImages";
+import { CATEGORIES } from "../initialScreen/consts";
+
+const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const CARD_CLASS = "rounded-2xl border border-white/10 bg-[radial-gradient(circle_at_top_left,rgb(var(--noir-gold)/0.16),transparent_55%),rgba(255,255,255,0.02)] p-6 sm:p-8";
+
+export function RetrospectiveScreen() {
+  const { notify } = useToast();
+  const { isLoaded, isSupporter } = useSupporter();
+  const library = useMyLibrary(isSupporter);
+  const years = useMemo(() => getRetrospectiveYears(library.items), [library.items]);
+  const [selectedYear, setSelectedYear] = useState<number | null>(null);
+  const year = selectedYear ?? years.find((candidate) => candidate === new Date().getFullYear()) ?? years[0] ?? new Date().getFullYear();
+  const retrospective = useMemo(() => computeRetrospective(library.items, year), [library.items, year]);
+  const { stats } = retrospective;
+  const typeEntries = CATEGORIES.map((category) => ({ category, count: stats.byType[category.id].completed })).filter((entry) => entry.count > 0);
+  const topGenre = stats.topGenres[0];
+
+  const share = async () => {
+    const lines = [
+      `Meu ${year} no Horizon: ${stats.totalCompleted} obras concluídas.`,
+      ...typeEntries.map((entry) => `${entry.category.plural}: ${entry.count}`),
+      topGenre ? `Gênero favorito: ${topGenre.genre}` : "",
+      stats.topRated[0] ? `Favorita do ano: ${stats.topRated[0].title}` : "",
+    ].filter(Boolean);
+    const text = lines.join("\n");
+
+    try {
+      if (navigator.share) await navigator.share({ text, title: `Retrospectiva ${year}` });
+      else {
+        await navigator.clipboard.writeText(text);
+        notify({ tone: "success", title: "Copiado", message: "O resumo foi copiado para colar onde quiser." });
+      }
+    } catch {
+      return;
+    }
+  };
+
+  return (
+    <AppLayout title="Retrospectiva">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/5 pb-4">
+        <div>
+          <h1 className="font-serif text-3xl font-extrabold text-white">Retrospectiva</h1>
+          <p className="mt-1 text-sm text-neutral-500">O seu ano na estante.</p>
+        </div>
+        {isSupporter && stats.totalCompleted > 0 && (
+          <button type="button" onClick={() => void share()} className="flex h-10 items-center gap-2 rounded-lg border border-noir-gold/35 bg-noir-gold/10 px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-noir-champagne hover:bg-noir-gold/20">
+            <Share2 size={14} /> Compartilhar
+          </button>
+        )}
+      </div>
+
+      {!isLoaded ? null : !isSupporter ? (
+        <SupporterGate title="Retrospectiva para apoiadores" description="Veja o resumo do seu ano: quantas obras você concluiu, seu mês mais animado, gênero favorito e as obras que mais marcaram." />
+      ) : library.status === "loading" ? (
+        <div className="h-64 animate-pulse rounded-2xl bg-white/[0.03]" />
+      ) : library.status === "error" ? (
+        <p className="py-16 text-center text-sm text-neutral-500">Não foi possível carregar sua biblioteca.</p>
+      ) : years.length === 0 ? (
+        <p className="py-16 text-center text-sm text-neutral-500">Conclua obras para montar sua primeira retrospectiva.</p>
+      ) : (
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+          <div data-horizontal-scroll className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {years.map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => setSelectedYear(option)}
+                className={`h-9 shrink-0 rounded-lg border px-4 font-mono text-xs font-bold transition ${option === year ? "border-noir-gold/40 bg-noir-gold/10 text-noir-champagne" : "border-white/10 text-neutral-500 hover:text-white"}`}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+
+          <section className={CARD_CLASS}>
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-noir-gold">Seu {year}</p>
+            <p className="mt-4 font-serif text-6xl font-extrabold text-white">{stats.totalCompleted}</p>
+            <p className="mt-2 text-lg text-neutral-300">{stats.totalCompleted === 1 ? "obra concluída" : "obras concluídas"}</p>
+            {typeEntries.length > 0 && (
+              <div className="mt-6 flex flex-wrap gap-2">
+                {typeEntries.map(({ category, count }) => (
+                  <span key={category.id} className="flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-3 py-1.5 text-sm text-neutral-200">
+                    <span className="text-noir-gold">{category.icon}</span>{count} {category.plural.toLowerCase()}
+                  </span>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <div className="grid gap-5 sm:grid-cols-2">
+            {retrospective.busiestMonth && (
+              <section className={CARD_CLASS}>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">Mês mais animado</p>
+                <p className="mt-3 font-serif text-3xl font-extrabold capitalize text-white">{MONTHS[retrospective.busiestMonth.month - 1]}</p>
+                <p className="mt-1 text-sm text-neutral-400">{retrospective.busiestMonth.count} obras concluídas</p>
+              </section>
+            )}
+            {topGenre && (
+              <section className={CARD_CLASS}>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">Gênero do ano</p>
+                <p className="mt-3 font-serif text-3xl font-extrabold text-white">{topGenre.genre}</p>
+                <p className="mt-1 text-sm text-neutral-400">{topGenre.count} obras</p>
+              </section>
+            )}
+            {(stats.hoursPlayed > 0 || stats.pagesRead > 0 || stats.minutesWatched > 0 || stats.episodes > 0) && (
+              <section className={`${CARD_CLASS} sm:col-span-2`}>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">Em números</p>
+                <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  {[
+                    { label: "horas de filmes", value: Math.round(stats.minutesWatched / 60) },
+                    { label: "episódios", value: stats.episodes },
+                    { label: "horas de jogo", value: stats.hoursPlayed },
+                    { label: "páginas", value: stats.pagesRead },
+                  ].filter((entry) => entry.value > 0).map((entry) => (
+                    <div key={entry.label}>
+                      <p className="font-serif text-3xl font-extrabold text-white">{entry.value.toLocaleString("pt-BR")}</p>
+                      <p className="text-xs text-neutral-500">{entry.label}</p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+
+          {stats.topRated.length > 0 && (
+            <section className={CARD_CLASS}>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">As que mais marcaram</p>
+              <ol className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-5">
+                {stats.topRated.map((item, index) => (
+                  <li key={item.id} className="flex flex-col gap-2">
+                    <span className="relative block aspect-[2/3] overflow-hidden bg-white/[0.04] shadow-lg shadow-black/40">
+                      {item.cover && <img src={resizeTmdbImage(item.cover, "w342")} alt="" loading="lazy" onError={retryWithTmdbFallback} className="h-full w-full object-cover" />}
+                      <span className="absolute left-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 font-mono text-[10px] font-bold text-noir-champagne">{index + 1}</span>
+                    </span>
+                    <span className="line-clamp-2 text-xs font-semibold text-white">{item.title}</span>
+                    <span className="flex items-center gap-1 font-mono text-[10px] text-noir-champagne"><Star size={10} className="fill-noir-gold text-noir-gold" />{item.rating}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+        </div>
+      )}
+    </AppLayout>
+  );
+}

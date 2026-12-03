@@ -42,6 +42,8 @@ O `vite dev` já serve as rotas de `api/` (proxy de catálogo e Steam). As demai
 | `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET` | servidor | Catálogo de jogos |
 | `TMDB_ACCESS_TOKEN` (ou `TMDB_API_KEY`) | servidor | Catálogo de filmes e séries |
 | `STREAMING_AVAILABILITY_API_KEY` | servidor | Links diretos para a obra nos serviços de streaming (RapidAPI) |
+| `VITE_REVENUECAT_ANDROID_KEY`, `VITE_REVENUECAT_WEB_KEY` | cliente | Chaves públicas do RevenueCat (Google Play e Web Billing) |
+| `VITE_REVENUECAT_ENTITLEMENT_ID` | cliente | ID do entitlement de apoiador (padrão `supporter`) |
 | `GOOGLE_BOOKS_API_KEY` | servidor | Catálogo de livros |
 | `STEAM_API_KEY` | servidor | Integração com a Steam |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | servidor | Envio de push |

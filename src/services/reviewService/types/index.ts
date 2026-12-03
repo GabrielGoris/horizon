@@ -28,6 +28,7 @@ export type ReviewMedia = {
 export type ReviewAuthor = {
   avatar_url: string | null;
   display_name: string;
+  is_supporter?: boolean;
   user_id: string;
   username: string;
 };
