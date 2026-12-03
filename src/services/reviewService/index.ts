@@ -1,0 +1,70 @@
+import { supabase } from "../../lib/supabase";
+import type { Review, ReviewEntry, ReviewInput } from "./types";
+import { parseReviewVideo } from "./utils";
+
+const REVIEW_COLUMNS = "id, user_id, media_item_id, body, has_spoiler, video_url, created_at, updated_at";
+const PAGE_SIZE = 20;
+
+async function fetchReviews(authorId: string | null, before?: string) {
+  const { data, error } = await supabase.rpc("get_reviews", {
+    p_author_id: authorId,
+    p_before: before ?? null,
+    p_limit: PAGE_SIZE,
+  });
+
+  if (error) throw error;
+
+  return (data ?? []) as ReviewEntry[];
+}
+
+export const REVIEW_PAGE_SIZE = PAGE_SIZE;
+
+export function fetchFeedReviews(before?: string) {
+  return fetchReviews(null, before);
+}
+
+export function fetchProfileReviews(authorId: string, before?: string) {
+  return fetchReviews(authorId, before);
+}
+
+export async function fetchMyReview(mediaItemId: string): Promise<Review | null> {
+  const { data, error } = await supabase
+    .from("reviews")
+    .select(REVIEW_COLUMNS)
+    .eq("media_item_id", mediaItemId)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data as Review | null;
+}
+
+export async function saveReview(input: ReviewInput): Promise<Review> {
+  const body = input.body.trim();
+  const videoUrl = input.videoUrl.trim();
+
+  if (!body) throw new Error("Escreva alguma coisa na review.");
+  if (videoUrl && !parseReviewVideo(videoUrl)) throw new Error("Use um link do YouTube, TikTok ou Instagram.");
+
+  const { data, error } = await supabase
+    .from("reviews")
+    .upsert({
+      body,
+      has_spoiler: input.hasSpoiler,
+      media_item_id: input.mediaItemId,
+      updated_at: new Date().toISOString(),
+      video_url: videoUrl || null,
+    }, { onConflict: "media_item_id" })
+    .select(REVIEW_COLUMNS)
+    .single();
+
+  if (error) throw error;
+
+  return data as Review;
+}
+
+export async function deleteReview(id: string) {
+  const { error } = await supabase.from("reviews").delete().eq("id", id);
+
+  if (error) throw error;
+}

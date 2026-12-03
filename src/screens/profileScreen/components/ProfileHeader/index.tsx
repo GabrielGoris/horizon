@@ -1,4 +1,4 @@
-import { Users, Pencil, UserPlus } from "lucide-react";
+import { Check, Pencil, Plus, UserPlus, Users } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FriendshipActions } from "../../../../components/FriendshipActions";
@@ -8,7 +8,7 @@ import type { ProfileHeaderProps } from "../types";
 
 const BUTTON_CLASS = "flex h-9 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-300 transition hover:border-white/20 hover:text-white";
 
-export function ProfileHeader({ friendCount, isBusy, onAccept, onEdit, onRemove, onSend, profile, relation, stats }: ProfileHeaderProps) {
+export function ProfileHeader({ follow, friendCount, isBusy, onAccept, onEdit, onRemove, onSend, profile, relation, stats }: ProfileHeaderProps) {
   const name = profile.display_name || profile.username;
   const [isAvatarOpen, setIsAvatarOpen] = useState(false);
   const isSelf = relation === "self";
@@ -16,6 +16,7 @@ export function ProfileHeader({ friendCount, isBusy, onAccept, onEdit, onRemove,
     stats && { label: "obras", value: stats.total },
     stats && { label: "concluídas", value: stats.completed },
     friendCount !== null && { label: friendCount === 1 ? "amigo" : "amigos", value: friendCount, to: isSelf ? "/friends" : undefined },
+    follow.followers !== null && { label: follow.followers === 1 ? "seguidor" : "seguidores", value: follow.followers },
   ].filter((item): item is { label: string; value: number; to?: string } => Boolean(item));
 
   return (
@@ -57,7 +58,19 @@ export function ProfileHeader({ friendCount, isBusy, onAccept, onEdit, onRemove,
             <Link to="/friends" className={BUTTON_CLASS}><UserPlus size={14} /> Adicionar amigos</Link>
           </>
         ) : (
-          <FriendshipActions isBusy={isBusy} name={name} relation={relation} onAccept={onAccept} onRemove={onRemove} onSend={onSend} />
+          <>
+            {follow.canFollow && (
+              <button
+                type="button"
+                disabled={follow.isBusy}
+                onClick={follow.onToggle}
+                className={follow.isFollowing ? BUTTON_CLASS : "flex h-9 items-center gap-2 rounded-lg border border-noir-gold/40 bg-noir-gold/15 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-noir-champagne transition hover:bg-noir-gold/25 disabled:opacity-50"}
+              >
+                {follow.isFollowing ? <><Check size={14} /> Seguindo</> : <><Plus size={14} /> Seguir</>}
+              </button>
+            )}
+            <FriendshipActions isBusy={isBusy} name={name} relation={relation} onAccept={onAccept} onRemove={onRemove} onSend={onSend} />
+          </>
         )}
       </div>
       {isAvatarOpen && profile.avatar_url && <AvatarLightbox avatarUrl={profile.avatar_url} name={name} onClose={() => setIsAvatarOpen(false)} />}

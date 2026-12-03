@@ -10,6 +10,7 @@ import { DossierEditForm } from "./DossierEditForm";
 import { DossierFacts } from "./DossierFacts";
 import { MediaObjectPreview } from "./MediaObjectPreview";
 import { RecommendedBy } from "./RecommendedBy";
+import { ReviewSection } from "./ReviewSection";
 import { WatchProviders } from "../WatchProviders";
 import { SeasonCompletionTimeline } from "./SeasonCompletionTimeline";
 import { typeLabels } from "./consts";
@@ -239,6 +240,8 @@ export function MediaDossier({
                   />
                 </section>
               )}
+
+              <ReviewSection mediaItemId={item.id} />
 
               <div className="my-8 h-px bg-white/10" />
 

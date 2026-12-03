@@ -19,3 +19,7 @@ export interface MediaDossierProps {
 export type RecommendedByProps = {
   mediaItemId: string;
 };
+
+export type ReviewSectionProps = {
+  mediaItemId: string;
+};

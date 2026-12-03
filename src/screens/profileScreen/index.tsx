@@ -6,10 +6,14 @@ import { FriendSuggestions } from "../../components/FriendSuggestions";
 import { MediaPreviewSheet } from "../../components/MediaPreviewSheet";
 import { WantTooActions } from "../../components/MediaPreviewSheet/components/WantTooActions";
 import { getMediaStatusLabel } from "../../consts/mediaStatus";
+import { useFollow } from "../../hooks/useFollow";
 import { useFriendships } from "../../hooks/useFriendships";
 import { EditProfileDialog } from "./components/EditProfileDialog";
 import { ProfileHeader } from "./components/ProfileHeader";
 import { ProfileLibrary } from "./components/ProfileLibrary";
+import { ProfileReviews } from "./components/ProfileReviews";
+import { ProfileSectionTabs } from "./components/ProfileSectionTabs";
+import type { ProfileSection } from "./components/types";
 import { ProfileSetup } from "./components/ProfileSetup";
 import { useFriendCount } from "./hooks/useFriendCount";
 import { useProfileCustomLists } from "./hooks/useProfileCustomLists";
@@ -23,6 +27,7 @@ export function ProfileScreen({ username }: ProfileScreenProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [listsRefreshKey, setListsRefreshKey] = useState(0);
   const [selectedItem, setSelectedItem] = useState<MediaItem | null>(null);
+  const [section, setSection] = useState<ProfileSection>("library");
   const navigate = useNavigate();
   const friendships = useFriendships();
   const relation = profile ? friendships.getRelation(profile.user_id) : "none";
@@ -31,6 +36,7 @@ export function ProfileScreen({ username }: ProfileScreenProps) {
   const library = useProfileLibrary({ canView, ownerId: profile?.user_id ?? null });
   const customLists = useProfileCustomLists({ canView, ownerId: profile?.user_id ?? null, refreshKey: listsRefreshKey });
   const friendCount = useFriendCount(profile?.user_id ?? null);
+  const follow = useFollow(profile?.user_id ?? null);
   const stats = canView && !library.isLoading
     ? { completed: library.items.filter((item) => item.status === "complete").length, total: library.items.length }
     : null;
@@ -52,6 +58,13 @@ export function ProfileScreen({ username }: ProfileScreenProps) {
       {profile && (
         <>
           <ProfileHeader
+            follow={{
+              canFollow: Boolean(profile.is_public && relation !== "self" && relation !== "friends" && follow.counts),
+              followers: follow.counts?.followers ?? null,
+              isBusy: follow.isBusy,
+              isFollowing: follow.counts?.is_following ?? false,
+              onToggle: () => void follow.toggle(),
+            }}
             friendCount={friendCount}
             isBusy={friendships.busyUserId === profile.user_id}
             onAccept={() => void friendships.acceptRequest(profile.user_id)}
@@ -63,7 +76,10 @@ export function ProfileScreen({ username }: ProfileScreenProps) {
             stats={stats}
           />
           {relation === "self" && <FriendSuggestions friendships={friendships} />}
-          {canView || isResolvingAccess ? (
+          {canView && <ProfileSectionTabs active={section} onChange={setSection} />}
+          {canView && section === "reviews" ? (
+            <ProfileReviews isSelf={relation === "self"} ownerId={profile.user_id} />
+          ) : canView || isResolvingAccess ? (
             <ProfileLibrary
               customLists={customLists}
               isLoading={library.isLoading || isResolvingAccess}

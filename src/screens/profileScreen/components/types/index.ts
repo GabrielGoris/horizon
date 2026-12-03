@@ -10,7 +10,28 @@ export type ProfileStats = {
   total: number;
 };
 
+export type ProfileSection = "library" | "reviews";
+
+export type ProfileSectionTabsProps = {
+  active: ProfileSection;
+  onChange: (section: ProfileSection) => void;
+};
+
+export type ProfileReviewsProps = {
+  isSelf: boolean;
+  ownerId: string;
+};
+
+export type ProfileFollowState = {
+  canFollow: boolean;
+  followers: number | null;
+  isBusy: boolean;
+  isFollowing: boolean;
+  onToggle: () => void;
+};
+
 export type ProfileHeaderProps = {
+  follow: ProfileFollowState;
   friendCount: number | null;
   isBusy: boolean;
   onAccept: () => void;
