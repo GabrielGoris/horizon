@@ -211,7 +211,7 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
     window.addEventListener("horizon:back", handleNativeBack);
     return () => window.removeEventListener("horizon:back", handleNativeBack);
   }, [customLibrary, customWishlistPriority, dossierMediaId, dossierReturnPath, isAddMediaModalOpen, mediaCollection, navigate, wishlistPriority]);
-  const activeLabel = activeTab === "overview" ? "Visão Geral" : activeCategory?.plural ?? "Nova Categoria";
+  const activeLabel = activeTab === "overview" ? "Estante" : activeCategory?.plural ?? "Nova Categoria";
   const addMediaInitialType = activeTab === "overview" ? null : activeCategory?.id;
   const { visibleMediaCategories } = categoryNavigation;
   const addMediaDialogInitialType = addMediaInitialType ?? (visibleMediaCategories.length === 1 ? visibleMediaCategories[0].id : null);

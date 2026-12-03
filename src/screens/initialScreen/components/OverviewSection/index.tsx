@@ -14,7 +14,7 @@ export function OverviewSection({ customCategories, customPriorityEntries, custo
     <div className="flex flex-col gap-12">
       <div className="border-b border-white/5 pb-4">
         <div className="flex items-center gap-2">
-          <h2 className="font-serif text-3xl font-extrabold text-white">Visão Geral do Acervo</h2>
+          <h2 className="font-serif text-3xl font-extrabold text-white">Sua estante</h2>
           <button type="button" onClick={onAddClick} aria-label="Adicionar obra" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white/[0.04] text-noir-gold transition hover:bg-noir-gold/15 hover:text-noir-champagne md:hidden"><Plus size={17} /></button>
         </div>
         <p className="mt-1 text-sm text-neutral-500">O que está no seu radar no momento.</p>

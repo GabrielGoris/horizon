@@ -7,7 +7,7 @@ export const PLACEMENT_OPTIONS: Array<{ value: CategoryPlacement; label: string 
 ];
 
 export const PLACEMENT_DESCRIPTIONS: Record<CategoryPlacement, string> = {
-  main: 'Na Visão Geral, no topo do menu e na barra inferior do celular.',
+  main: 'Na Estante e no topo do menu.',
   secondary: 'Em "Minhas categorias" no menu.',
-  hidden: 'Fora do menu e da Visão Geral. Os itens continuam salvos.',
+  hidden: 'Fora do menu e da Estante. Os itens continuam salvos.',
 };
