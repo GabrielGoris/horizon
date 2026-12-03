@@ -1,6 +1,6 @@
 import type { MediaItem } from "../../../types";
 import { useEffect, useState } from "react";
-import { getDossierBackdropUrl } from "../../../utils/mediaImages";
+import { getDossierBackdropUrl, retryWithTmdbFallback } from "../../../utils/mediaImages";
 
 interface MediaObjectPreviewProps {
   item: MediaItem;
@@ -61,7 +61,9 @@ export function MediaObjectPreview({ item }: MediaObjectPreviewProps) {
             decoding="async"
             fetchPriority="high"
             onLoad={() => setLoadedBackdropUrl(backgroundImage)}
-            onError={() => setLoadedBackdropUrl(backgroundImage)}
+            onError={(event) => {
+              if (!retryWithTmdbFallback(event)) setLoadedBackdropUrl(backgroundImage);
+            }}
             className={`absolute inset-0 h-full w-full scale-105 object-cover blur-sm transition-opacity duration-300 ${isBackdropReady ? "opacity-60" : "opacity-0"}`}
           />
           <div className="absolute inset-0 bg-[#17171a]/42" />
@@ -88,7 +90,9 @@ export function MediaObjectPreview({ item }: MediaObjectPreviewProps) {
                 alt={`Capa de ${item.title}`}
                 decoding="async"
                 onLoad={() => setIsCoverReady(true)}
-                onError={() => setIsCoverReady(true)}
+                onError={(event) => {
+                  if (!retryWithTmdbFallback(event)) setIsCoverReady(true);
+                }}
                 className="h-full w-full object-cover"
               />
             ) : (

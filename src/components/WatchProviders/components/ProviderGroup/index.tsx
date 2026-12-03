@@ -1,4 +1,5 @@
 import { getProviderLogoUrl } from "../../../../services/watchProvidersService";
+import { retryWithTmdbFallback } from "../../../../utils/mediaImages";
 import type { ProviderGroupProps } from "../../types";
 
 export function ProviderGroup({ label, offers }: ProviderGroupProps) {
@@ -12,7 +13,7 @@ export function ProviderGroup({ label, offers }: ProviderGroupProps) {
           const logo = getProviderLogoUrl(offer);
           const hint = offer.isDirect ? `Abrir em ${offer.provider_name}` : `Buscar em ${offer.provider_name}`;
           const content = logo
-            ? <img src={logo} alt={offer.provider_name} className="h-10 w-10 rounded-lg object-cover shadow-md shadow-black/40" />
+            ? <img src={logo} alt={offer.provider_name} onError={retryWithTmdbFallback} className="h-10 w-10 rounded-lg object-cover shadow-md shadow-black/40" />
             : <span className="flex h-10 items-center rounded-lg bg-white/[0.06] px-3 text-xs text-neutral-300">{offer.provider_name}</span>;
 
           return offer.url

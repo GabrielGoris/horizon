@@ -1,5 +1,6 @@
 import { Check, Loader2, Plus } from "lucide-react";
 import type { ChangeEvent, FocusEvent } from "react";
+import { retryWithTmdbFallback } from "../../../../utils/mediaImages";
 import type { CatalogTitleFieldProps, SearchErrorProps, SearchResultButtonProps } from "../../types";
 
 export function CatalogTitleField({
@@ -162,6 +163,8 @@ function SearchResultButton({ cover, fallbackCover, details, onClick, onQuickAdd
               src={cover}
               alt={title}
               onError={(event) => {
+                if (retryWithTmdbFallback(event)) return;
+
                 if (fallbackCover && event.currentTarget.src !== fallbackCover) {
                   event.currentTarget.src = fallbackCover;
                   return;

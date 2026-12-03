@@ -5,7 +5,7 @@ import { getGamePlatformOption } from "../../consts/gamePlatforms";
 import { GamePlatformLogo } from "../GamePlatformLogo";
 import { PriorityButton } from "../PriorityButton";
 import type { MediaCardProps } from "./types";
-import { preloadDossierBackdrop } from "../../utils/mediaImages";
+import { preloadDossierBackdrop, retryWithTmdbFallback } from "../../utils/mediaImages";
 
 function getTypeLabel(item: MediaCardProps["item"]) {
   if (item.type === "animes") return "Anime";
@@ -54,6 +54,7 @@ export const MediaCard = memo(function MediaCard({ item, onClick, onPrioritize, 
           loading="lazy"
           draggable={false}
           decoding="async"
+          onError={retryWithTmdbFallback}
           className="block h-full w-full rounded-[inherit] object-cover md:filter md:saturate-[0.65] md:sepia-[0.18] md:contrast-[1.08] md:brightness-[0.82] md:transition-all md:duration-600 md:transform-gpu md:[backface-visibility:hidden] md:group-hover:saturate-100 md:group-hover:sepia-0 md:group-hover:contrast-100 md:group-hover:brightness-100 md:group-hover:scale-105"
         />
       ) : (
