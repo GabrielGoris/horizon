@@ -1,5 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { HowLongToBeatService, SearchModifier } from "howlongtobeat-ts";
+import { getCatalogCacheKey, readCatalogCache, writeCatalogCache } from "../server/catalogCache.js";
+import { getCatalogCacheTtlSeconds, trimCatalogPayload } from "../server/catalogCacheRules.js";
+import { ingestCatalogWorks } from "../server/catalogIngest.js";
 import { authenticateRequest, getSupabaseServerClients } from "../server/supabaseAdmin.js";
 
 function loadLocalEnvironment() {
@@ -601,6 +604,22 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
     assertSafeEndpoint(service, endpoint);
 
+    if (req.method === "POST") req.body = await readRequestBody(req);
+
+    const ttlSeconds = req.method === "GET" || service === "igdb" ? getCatalogCacheTtlSeconds(service, endpoint) : 0;
+    const cacheKey = ttlSeconds ? getCatalogCacheKey(service, req.method ?? "GET", endpoint, typeof req.body === "string" ? req.body : "") : "";
+    const cached = cacheKey ? await readCatalogCache(clients.adminClient, cacheKey) : null;
+
+    if (cached) {
+      logProxyRequest(service, endpoint, req.method, 200);
+      res.statusCode = 200;
+      res.setHeader("Content-Type", cached.contentType);
+      res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
+      res.setHeader("X-Horizon-Cache", "hit");
+      res.end(cached.payload);
+      return;
+    }
+
     const { response, error, statusCode } = await fetchCatalogService(service, req, endpoint);
 
     if (!response) {
@@ -610,6 +629,23 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }
 
     logProxyRequest(service, endpoint, req.method, statusCode);
+
+    if (cacheKey && response.ok) {
+      const contentType = response.headers.get("content-type") ?? "application/json; charset=utf-8";
+      const payload = trimCatalogPayload(service, endpoint, await response.text());
+
+      await Promise.all([
+        writeCatalogCache(clients.adminClient, { contentType, endpoint, key: cacheKey, payload, service, ttlSeconds }),
+        ingestCatalogWorks(clients.adminClient, service, endpoint, payload),
+      ]);
+      res.statusCode = response.status;
+      res.setHeader("Content-Type", contentType);
+      res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
+      res.setHeader("X-Horizon-Cache", "miss");
+      res.end(payload);
+      return;
+    }
+
     await pipeFetchResponse(res, response, req.method === "GET");
   } catch (error) {
     console.error("[catalog-proxy]", error);
