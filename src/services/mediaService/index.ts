@@ -200,7 +200,7 @@ function getCreateMediaPayload(data: CreateMediaDTO, userId: string, id?: string
   };
 }
 
-function normalizeMediaItem(item: MediaItemRow): MediaItem {
+export function normalizeMediaItem(item: MediaItemRow): MediaItem {
   const audiovisualCompletion = getCompletion(item.audiovisual_completions);
   const bookCompletion = getCompletion(item.book_completions);
   const gameCompletion = getCompletion(item.game_completions);

@@ -8,6 +8,7 @@ import { campaignParentGameTypes, excludedIgdbSearchGameTypes, gameCatalogWarmup
 const searchCache = new CatalogCache<GameCatalogResult[]>();
 const igdbDetailsCache = new CatalogCache<IgdbGameCacheEntry>();
 const igdbGameByNameCache = new CatalogCache<IgdbGame>();
+const popularGamesCache = new CatalogCache<GameCatalogResult[]>();
 const igdbDetailsPrefetches = new Map<number, Promise<void>>();
 let activeIgdbSearchPromise: Promise<IgdbGame[]> | null = null;
 let gameCatalogWarmupPromise: Promise<void> | null = null;
@@ -635,6 +636,27 @@ function findMatchingIgdbGame(games: IgdbGame[], title: string) {
     })
     .sort((firstGame, secondGame) => scoreGameSearchResult(secondGame, title) - scoreGameSearchResult(firstGame, title))[0]
     ?? null;
+}
+
+export async function fetchPopularGames() {
+  const cached = popularGamesCache.get("recent");
+  if (cached) return cached;
+
+  const now = Math.floor(Date.now() / 1000);
+  const since = now - 180 * 24 * 60 * 60;
+  const games = await requestIgdb<IgdbGame[]>(
+    "games",
+    `
+      fields name, cover.url, first_release_date, genres.name, platforms.name, game_type, parent_game, version_parent, total_rating_count;
+      where first_release_date > ${since} & first_release_date < ${now} & cover != null & version_parent = null & game_type != (${excludedIgdbSearchGameTypes.join(",")});
+      sort total_rating_count desc;
+      limit 20;
+    `,
+  );
+  const results = games.map(mapIgdbGame).filter((game) => game.title && game.cover);
+
+  popularGamesCache.set("recent", results);
+  return results;
 }
 
 export async function searchGames(

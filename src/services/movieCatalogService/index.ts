@@ -15,6 +15,7 @@ import type {
 const imageBaseUrl = "https://image.tmdb.org/t/p";
 const searchCache = new CatalogCache<MovieCatalogResult[]>();
 const animeSearchCache = new CatalogCache<MovieCatalogResult[]>();
+const discoverCache = new CatalogCache<MovieCatalogResult[]>();
 let genreCache: Record<TmdbMediaType, TmdbGenre[]> | null = null;
 
 function normalizeSearchText(value: string) {
@@ -213,6 +214,45 @@ export function searchMovies(query: string, signal?: AbortSignal) {
 
 export function searchAnimes(query: string, signal?: AbortSignal) {
   return searchTmdbTitles(query, signal, true);
+}
+
+async function loadDiscoverList(cacheKey: string, endpoint: string, searchParams: URLSearchParams, mediaType: TmdbMediaType | null, filter: (item: TmdbSearchItem) => boolean) {
+  const cached = discoverCache.get(cacheKey);
+  if (cached) return cached;
+
+  const [genres, data] = await Promise.all([
+    getGenres().catch(() => ({ movie: [], tv: [] })),
+    requestTmdb<TmdbSearchResponse>(endpoint, searchParams),
+  ]);
+  const results = (data.results ?? [])
+    .map((item) => (mediaType ? { ...item, media_type: mediaType } : item))
+    .filter(filter)
+    .map((item) => mapTmdbSearchItem(item, genres))
+    .filter((item): item is MovieCatalogResult => Boolean(item?.cover))
+    .slice(0, 20);
+
+  discoverCache.set(cacheKey, results);
+  return results;
+}
+
+export function fetchTrendingMovies() {
+  return loadDiscoverList(
+    "trending-movies",
+    "trending/all/week",
+    new URLSearchParams({ language: "pt-BR" }),
+    null,
+    (item) => !(isAnimeSearchItem(item) && item.original_language === "ja"),
+  );
+}
+
+export function fetchPopularAnimes() {
+  return loadDiscoverList(
+    "popular-animes",
+    "discover/tv",
+    new URLSearchParams({ language: "pt-BR", sort_by: "popularity.desc", with_genres: "16", with_original_language: "ja", include_adult: "false", page: "1" }),
+    "tv",
+    () => true,
+  );
 }
 
 export async function getMovieDetails(movie: MovieCatalogResult, signal?: AbortSignal): Promise<MovieCatalogDetails> {

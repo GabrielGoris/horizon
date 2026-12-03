@@ -17,6 +17,7 @@ const ResetPasswordScreen = lazy(() => import('./screens/resetPasswordScreen').t
 const MfaChallengeScreen = lazy(() => import('./screens/mfaChallengeScreen').then((module) => ({ default: module.MfaChallengeScreen })))
 const ProfileScreen = lazy(() => import('./screens/profileScreen').then((module) => ({ default: module.ProfileScreen })))
 const FriendsScreen = lazy(() => import('./screens/friendsScreen').then((module) => ({ default: module.FriendsScreen })))
+const DiscoverScreen = lazy(() => import('./screens/discoverScreen').then((module) => ({ default: module.DiscoverScreen })))
 const RecommendationNotifier = lazy(() => import('./components/RecommendationNotifier').then((module) => ({ default: module.RecommendationNotifier })))
 const FriendRequestNotifier = lazy(() => import('./components/FriendRequestNotifier').then((module) => ({ default: module.FriendRequestNotifier })))
 const SteamAutoSync = lazy(() => import('./components/SteamAutoSync').then((module) => ({ default: module.SteamAutoSync })))
@@ -157,6 +158,7 @@ function App() {
           <Route path="/profile" element={isAuthenticated ? <ProfileScreen key="me" /> : <Navigate to="/auth" replace />} />
           <Route path="/u/:username" element={isAuthenticated ? <ProfileRoute /> : <Navigate to="/auth" replace />} />
           <Route path="/friends" element={isAuthenticated ? <FriendsScreen /> : <Navigate to="/auth" replace />} />
+          <Route path="/discover" element={isAuthenticated ? <DiscoverScreen /> : <Navigate to="/auth" replace />} />
           <Route path="/c/:categorySlug" element={isAuthenticated ? <CustomLibraryRoute userEmail={session?.user.email} /> : <Navigate to="/auth" replace />} />
           <Route
             path="/settings"
