@@ -1,6 +1,6 @@
 import { requestCatalog } from "../catalogProxy";
 import type { TmdbSearchResponse } from "../types";
-import type { DirectWatchLink, ItunesSearchResponse, StreamingAvailabilityShow, StreamingLink, TmdbTarget, WatchAvailability, WatchProvider, WatchProvidersResponse, WatchSource } from "./types";
+import type { DirectWatchLink, ItunesSearchResponse, StreamingAvailabilityShow, StreamingLink, TmdbTarget, WatchAvailability, WatchProvider, WatchProviderRegion, WatchProvidersResponse, WatchSource } from "./types";
 import { getServiceKey, pickItunesLink, toDirectWatchLinks, toWatchOffers } from "./utils";
 
 const WATCH_REGION = "BR";
@@ -82,7 +82,7 @@ function writeCachedDirectLinks(key: string, links: DirectWatchLink[], ttlMs: nu
   }
 }
 
-async function fetchDirectLinks(target: TmdbTarget): Promise<DirectWatchLink[]> {
+async function fetchDirectLinks(target: TmdbTarget): Promise<DirectWatchLink[] | null> {
   const key = `${target.mediaType}:${target.id}`;
   const cached = readCachedDirectLinks(key);
   if (cached) return cached;
@@ -94,7 +94,7 @@ async function fetchDirectLinks(target: TmdbTarget): Promise<DirectWatchLink[]> 
     return links;
   } catch (error) {
     console.warn("Não foi possível buscar os links diretos.", error);
-    return [];
+    return null;
   }
 }
 
@@ -155,25 +155,40 @@ function uniqueProviders(providers: WatchProvider[] = []) {
   return unique.filter((provider) => !/with ads/i.test(provider.provider_name) || !baseNames.has(provider.provider_name.split(" ")[0].toLowerCase()));
 }
 
-async function loadWatchAvailability(item: WatchSource): Promise<WatchAvailability> {
-  const [target, officialLinks] = await Promise.all([
-    resolveTmdbTarget(item),
-    item.type === "animes" ? fetchOfficialAnimeLinks(item).catch(() => []) : Promise.resolve([]),
-  ]);
-  const [providers, directLinks] = target
-    ? await Promise.all([
-      requestCatalog<WatchProvidersResponse>("tmdb", `${target.mediaType}/${target.id}/watch/providers`),
-      fetchDirectLinks(target),
-    ])
-    : [null, []];
-  const region = providers?.results?.[WATCH_REGION];
+type BaseAvailability = {
+  availability: WatchAvailability;
+  region: WatchProviderRegion | undefined;
+  target: TmdbTarget | null;
+};
+
+const AVAILABILITY_CACHE_PREFIX = "horizon:watch-availability:";
+const AVAILABILITY_TTL_MS = 12 * 60 * 60 * 1000;
+const baseCache = new Map<string, Promise<BaseAvailability>>();
+
+function readCachedAvailability(key: string): WatchAvailability | undefined {
+  try {
+    const cached = window.localStorage.getItem(`${AVAILABILITY_CACHE_PREFIX}${key}`);
+    if (!cached) return undefined;
+
+    const { availability, expiresAt } = JSON.parse(cached) as { availability: WatchAvailability; expiresAt: number };
+    return Date.now() < expiresAt ? availability : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function writeCachedAvailability(key: string, availability: WatchAvailability) {
+  try {
+    window.localStorage.setItem(`${AVAILABILITY_CACHE_PREFIX}${key}`, JSON.stringify({ availability, expiresAt: Date.now() + AVAILABILITY_TTL_MS }));
+  } catch {
+    return;
+  }
+}
+
+function buildAvailability(item: WatchSource, region: WatchProviderRegion | undefined, directLinks: DirectWatchLink[], officialLinks: StreamingLink[]): WatchAvailability {
   const fallbackUrl = region?.link ?? null;
-  const hasAppleTv = [...(region?.flatrate ?? []), ...(region?.rent ?? []), ...(region?.buy ?? [])]
-    .some((provider) => getServiceKey(provider.provider_name) === "appletv");
-  const needsAppleTvLink = target && hasAppleTv && !directLinks.some((link) => link.service === "appletv");
-  const allDirectLinks = needsAppleTvLink ? [...directLinks, ...await fetchAppleTvLink(target, item)] : directLinks;
   const toOffers = (list: WatchProvider[] | undefined, kind: "buy" | "free" | "rent" | "subscription") => (
-    toWatchOffers(uniqueProviders(list), kind, allDirectLinks, item.title, fallbackUrl)
+    toWatchOffers(uniqueProviders(list), kind, directLinks, item.title, fallbackUrl)
   );
 
   return {
@@ -183,6 +198,44 @@ async function loadWatchAvailability(item: WatchSource): Promise<WatchAvailabili
     rent: toOffers(region?.rent, "rent"),
     subscription: toOffers(region?.flatrate, "subscription"),
   };
+}
+
+async function loadBaseAvailability(item: WatchSource): Promise<BaseAvailability> {
+  const target = await resolveTmdbTarget(item);
+  const providers = target ? await requestCatalog<WatchProvidersResponse>("tmdb", `${target.mediaType}/${target.id}/watch/providers`) : null;
+  const region = providers?.results?.[WATCH_REGION];
+
+  return { availability: buildAvailability(item, region, [], []), region, target };
+}
+
+function getBaseAvailability(item: WatchSource) {
+  const key = getWatchSourceKey(item);
+  const cached = baseCache.get(key);
+  if (cached) return cached;
+
+  const request = loadBaseAvailability(item).catch((error) => {
+    baseCache.delete(key);
+    throw error;
+  });
+  baseCache.set(key, request);
+  return request;
+}
+
+async function loadCompleteAvailability(item: WatchSource): Promise<WatchAvailability> {
+  const { region, target } = await getBaseAvailability(item);
+  const [fetchedLinks, officialLinks] = await Promise.all([
+    target ? fetchDirectLinks(target) : Promise.resolve([]),
+    item.type === "animes" ? fetchOfficialAnimeLinks(item).catch(() => []) : Promise.resolve([]),
+  ]);
+  const directLinks = fetchedLinks ?? [];
+  const hasAppleTv = [...(region?.flatrate ?? []), ...(region?.rent ?? []), ...(region?.buy ?? [])]
+    .some((provider) => getServiceKey(provider.provider_name) === "appletv");
+  const needsAppleTvLink = target && hasAppleTv && !directLinks.some((link) => link.service === "appletv");
+  const allDirectLinks = needsAppleTvLink ? [...directLinks, ...await fetchAppleTvLink(target, item)] : directLinks;
+  const availability = buildAvailability(item, region, allDirectLinks, officialLinks);
+
+  if (fetchedLinks) writeCachedAvailability(getWatchSourceKey(item), availability);
+  return availability;
 }
 
 export function getProviderLogoUrl(provider: WatchProvider) {
@@ -195,12 +248,20 @@ export function getWatchSourceKey(item: WatchSource) {
     : `${item.type}:${item.mediaFormat ?? ""}:${normalizeTitle(item.title)}:${item.releaseYear ?? ""}`;
 }
 
-export function fetchWatchAvailability(item: WatchSource) {
+export function getCachedWatchAvailability(item: WatchSource) {
+  return readCachedAvailability(getWatchSourceKey(item));
+}
+
+export async function fetchWatchAvailability(item: WatchSource) {
+  return (await getBaseAvailability(item)).availability;
+}
+
+export function fetchCompleteWatchAvailability(item: WatchSource) {
   const key = getWatchSourceKey(item);
   const cached = availabilityCache.get(key);
   if (cached) return cached;
 
-  const request = loadWatchAvailability(item).catch((error) => {
+  const request = loadCompleteAvailability(item).catch((error) => {
     availabilityCache.delete(key);
     throw error;
   });

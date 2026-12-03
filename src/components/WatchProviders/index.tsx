@@ -1,6 +1,6 @@
 import { ExternalLink } from "lucide-react";
-import { useEffect, useState } from "react";
-import { fetchWatchAvailability, getWatchSourceKey } from "../../services/watchProvidersService";
+import { useEffect, useMemo, useState } from "react";
+import { fetchCompleteWatchAvailability, fetchWatchAvailability, getCachedWatchAvailability, getWatchSourceKey } from "../../services/watchProvidersService";
 import type { WatchAvailability } from "../../services/watchProvidersService/types";
 import type { WatchProvidersProps } from "./types";
 import { ProviderGroup } from "./components/ProviderGroup";
@@ -10,25 +10,33 @@ type LoadState = { availability: WatchAvailability | null; key: string; status: 
 export function WatchProviders({ className = "", source }: WatchProvidersProps) {
   const key = getWatchSourceKey(source);
   const [state, setState] = useState<LoadState | null>(null);
+  const cachedAvailability = useMemo(() => getCachedWatchAvailability(source), [source]);
 
   useEffect(() => {
+    if (cachedAvailability) return;
+
     let isMounted = true;
 
     fetchWatchAvailability(source)
       .then((availability) => {
-        if (isMounted) setState({ availability, key, status: "ready" });
+        if (!isMounted) return null;
+        setState({ availability, key, status: "ready" });
+        return fetchCompleteWatchAvailability(source);
+      })
+      .then((availability) => {
+        if (isMounted && availability) setState({ availability, key, status: "ready" });
       })
       .catch((error) => {
         console.warn("Não foi possível carregar onde assistir.", error);
-        if (isMounted) setState({ availability: null, key, status: "error" });
+        if (isMounted) setState((current) => (current?.key === key && current.availability ? current : { availability: null, key, status: "error" }));
       });
 
     return () => {
       isMounted = false;
     };
-  }, [key, source]);
+  }, [cachedAvailability, key, source]);
 
-  const current = state?.key === key ? state : null;
+  const current = cachedAvailability ? { availability: cachedAvailability, key, status: "ready" as const } : state?.key === key ? state : null;
   const availability = current?.availability;
   const hasProviders = Boolean(availability && (availability.subscription.length || availability.free.length || availability.rent.length || availability.buy.length));
   const hasOfficialLinks = Boolean(availability?.officialLinks.length);
