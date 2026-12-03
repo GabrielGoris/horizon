@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import type { QuickAddTarget } from "../../../../hooks/useQuickAdd/types";
-import { buildQuickAddMedia, getQuickAddKey, toPreviewItem } from "../../../../hooks/useQuickAdd/utils";
-import type { CreateMediaDTO } from "../../../../schemas/media/dto/create-media.dto";
-import type { MediaType } from "../../../../types";
+import type { QuickAddTarget } from "../useQuickAdd/types";
+import { buildQuickAddMedia, getQuickAddKey, toPreviewItem } from "../useQuickAdd/utils";
+import type { CreateMediaDTO } from "../../schemas/media/dto/create-media.dto";
+import type { MediaType } from "../../types";
 
 export function useCatalogPreview(target: QuickAddTarget, type: MediaType) {
   const key = getQuickAddKey(target);

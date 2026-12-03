@@ -10,6 +10,7 @@ import { UnsavedChangesProvider } from './components/UnsavedChangesProvider'
 import { initializePushNotifications, unregisterPushNotifications } from './services/pushNotificationService'
 import { playStartupSound, prepareStartupSound, stopStartupSound } from './utils/startupSound'
 import { parseDiscoverSection, parseDiscoverType } from './screens/discoverScreen/utils'
+import { Capacitor } from '@capacitor/core'
 
 const AuthScreen = lazy(() => import('./screens/authScreen').then((module) => ({ default: module.AuthScreen })))
 const InitialScreen = lazy(() => import('./screens/initialScreen/index.tsx').then((module) => ({ default: module.InitialScreen })))
@@ -23,6 +24,7 @@ const DiscoverListScreen = lazy(() => import('./screens/discoverListScreen').the
 const RecommendationNotifier = lazy(() => import('./components/RecommendationNotifier').then((module) => ({ default: module.RecommendationNotifier })))
 const FriendRequestNotifier = lazy(() => import('./components/FriendRequestNotifier').then((module) => ({ default: module.FriendRequestNotifier })))
 const SteamAutoSync = lazy(() => import('./components/SteamAutoSync').then((module) => ({ default: module.SteamAutoSync })))
+const ShareTargetHandler = lazy(() => import('./components/ShareTargetHandler').then((module) => ({ default: module.ShareTargetHandler })))
 
 function CustomLibraryRoute({ userEmail }: { userEmail?: string }) {
   const { categorySlug = "" } = useParams();
@@ -140,6 +142,7 @@ function App() {
       {session && <Suspense fallback={null}><SteamAutoSync key={session.user.id} session={session} /></Suspense>}
       {session && <Suspense fallback={null}><FriendRequestNotifier key={session.user.id} session={session} /></Suspense>}
       {session && <Suspense fallback={null}><RecommendationNotifier key={session.user.id} session={session} /></Suspense>}
+      {session && Capacitor.getPlatform() === 'android' && <Suspense fallback={null}><ShareTargetHandler key={session.user.id} /></Suspense>}
       <ConnectionStatus />
       <AppUpdateDialog />
       <Suspense fallback={<AppSplash />}>

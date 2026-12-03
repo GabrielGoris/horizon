@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useToast } from "../../components/ToastProvider/hooks/useToast";
 import { addToMyQueue, findInMyLibrary, removeFromMyLibrary } from "../../services/libraryCopyService";
 import type { MediaItem } from "../../types";
+import { notifyLibraryUpdated } from "../../utils/libraryEvents";
 import type { WantTooState } from "./types";
 
 export function useWantToo(item: MediaItem) {
@@ -29,6 +30,7 @@ export function useWantToo(item: MediaItem) {
   const undo = useCallback(async (created: MediaItem) => {
     try {
       await removeFromMyLibrary(created);
+      notifyLibraryUpdated();
       setState({ itemId: item.id, ownedId: null });
       notify({ tone: "info", title: "Adição desfeita", message: `“${item.title}” saiu da sua lista.` });
     } catch (error) {
@@ -42,6 +44,7 @@ export function useWantToo(item: MediaItem) {
 
     try {
       const created = await addToMyQueue(item);
+      notifyLibraryUpdated();
       setState({ itemId: item.id, ownedId: created.id });
       notify({
         tone: "success",

@@ -1,10 +1,16 @@
+import { Search } from "lucide-react";
+import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { CustomCategoryIcon } from "../../../../../../components/CustomCategoryIcon";
 import { MediaCard } from "../../../../../../components/MediaCard";
 import { CustomEntryCard } from "../CustomEntryCard";
 import type { GlobalSearchResultsProps } from "../types";
 
+const CatalogSearchSheet = lazy(() => import("../../../../../../components/CatalogSearchSheet").then((module) => ({ default: module.CatalogSearchSheet })));
+
 export function GlobalSearchResults({ customCategories, customSearchResults, isSearching, onPrioritizeCustomEntry, onPrioritizeMedia, onQuickActions, onSelectCustomEntry, onSelectMedia, query, searchCategories, searchResults }: GlobalSearchResultsProps) {
+  const [isCatalogOpen, setIsCatalogOpen] = useState(false);
+
   return (
     <section className="flex flex-col gap-10">
       <div>
@@ -63,6 +69,26 @@ export function GlobalSearchResults({ customCategories, customSearchResults, isS
         );
       })}
       </>}
+
+      {!isSearching && query.trim().length >= 2 && (
+        <button
+          type="button"
+          onClick={() => setIsCatalogOpen(true)}
+          className="flex items-center justify-between gap-4 rounded-xl border border-dashed border-white/15 px-5 py-4 text-left transition hover:border-noir-gold/40 hover:bg-noir-gold/5"
+        >
+          <span>
+            <span className="block text-sm font-semibold text-white">Buscar “{query.trim()}” nos catálogos</span>
+            <span className="mt-1 block text-xs text-neutral-500">Filmes, séries, animes, jogos e livros para adicionar direto na sua fila.</span>
+          </span>
+          <Search size={18} className="shrink-0 text-noir-gold" />
+        </button>
+      )}
+
+      {isCatalogOpen && (
+        <Suspense fallback={null}>
+          <CatalogSearchSheet initialQuery={query} initialType={null} onClose={() => setIsCatalogOpen(false)} />
+        </Suspense>
+      )}
     </section>
   );
 }

@@ -1,8 +1,9 @@
 import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createMedia, deleteMedia, findExistingMediaId } from "../../services/mediaService";
-import type { MediaItem } from "../../types";
+import type { MediaItem, MediaType } from "../../types";
 import { useToast } from "../../components/ToastProvider/hooks/useToast";
+import { notifyLibraryUpdated } from "../../utils/libraryEvents";
 import type { QuickAddState, QuickAddTarget, UseQuickAddParams } from "./types";
 import { buildQuickAddMedia, getQuickAddKey } from "./utils";
 
@@ -20,20 +21,26 @@ export function useQuickAdd({ onSuccess, selectedType }: UseQuickAddParams) {
     });
   }, []);
 
+  const refreshLibrary = useCallback(async () => {
+    if (onSuccess) await onSuccess();
+    else notifyLibraryUpdated();
+  }, [onSuccess]);
+
   const undo = useCallback(async (key: string, created: MediaItem) => {
     try {
       await deleteMedia(created);
       setState(key, null);
-      await onSuccess?.();
+      await refreshLibrary();
       notify({ tone: "info", title: "Adição desfeita", message: `“${created.title}” saiu da sua lista.` });
     } catch (error) {
       console.error(error);
       notify({ tone: "error", title: "Não foi possível desfazer", message: "Remova a obra pelo dossiê." });
     }
-  }, [notify, onSuccess, setState]);
+  }, [notify, refreshLibrary, setState]);
 
-  const quickAdd = useCallback(async (target: QuickAddTarget) => {
-    if (!selectedType) return;
+  const quickAdd = useCallback(async (target: QuickAddTarget, typeOverride?: MediaType) => {
+    const type = typeOverride ?? selectedType;
+    if (!type) return;
 
     const key = getQuickAddKey(target);
     if (states[key]) return;
@@ -41,7 +48,7 @@ export function useQuickAdd({ onSuccess, selectedType }: UseQuickAddParams) {
     setState(key, "adding");
 
     try {
-      const data = await buildQuickAddMedia(target, selectedType);
+      const data = await buildQuickAddMedia(target, type);
       const existingId = await findExistingMediaId(data);
 
       if (existingId) {
@@ -59,7 +66,7 @@ export function useQuickAdd({ onSuccess, selectedType }: UseQuickAddParams) {
       if (!created) throw new Error("Não foi possível adicionar a obra.");
 
       setState(key, "added");
-      await onSuccess?.();
+      await refreshLibrary();
       notify({
         tone: "success",
         title: "Adicionada à sua fila",
@@ -71,7 +78,7 @@ export function useQuickAdd({ onSuccess, selectedType }: UseQuickAddParams) {
       setState(key, null);
       notify({ tone: "error", title: "Obra não adicionada", message: error instanceof Error ? error.message : "Tente novamente." });
     }
-  }, [navigate, notify, onSuccess, selectedType, setState, states, undo]);
+  }, [navigate, notify, refreshLibrary, selectedType, setState, states, undo]);
 
   const getState = useCallback((target: QuickAddTarget): QuickAddState => states[getQuickAddKey(target)] ?? "idle", [states]);
 
