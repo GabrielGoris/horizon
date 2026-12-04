@@ -51,6 +51,74 @@ type CartuchoConnectionRow = {
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
+let igdbToken = "";
+let igdbTokenExp = 0;
+
+async function getIgdbAuth(): Promise<{ clientId: string; token: string } | null> {
+  const clientId = (process.env.IGDB_CLIENT_ID || process.env.VITE_IGDB_CLIENT_ID || "").trim();
+  const clientSecret = (process.env.IGDB_CLIENT_SECRET || process.env.VITE_IGDB_CLIENT_SECRET || "").trim();
+  if (!clientId || !clientSecret) return null;
+  if (igdbToken && Date.now() < igdbTokenExp) return { clientId, token: igdbToken };
+  try {
+    const r = await fetch("https://id.twitch.tv/oauth2/token", {
+      method: "POST",
+      body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, grant_type: "client_credentials" }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!r.ok) return null;
+    const data = await r.json() as { access_token?: string; expires_in?: number };
+    if (!data.access_token) return null;
+    igdbToken = data.access_token;
+    igdbTokenExp = Date.now() + Math.max(0, (data.expires_in ?? 3600) - 60) * 1000;
+    return { clientId, token: igdbToken };
+  } catch {
+    return null;
+  }
+}
+
+type IgdbLookup = { cover: string | null; year: string | null; developer: string | null; description: string | null };
+
+async function lookupIgdbMeta(title: string, auth: { clientId: string; token: string }): Promise<IgdbLookup | null> {
+  const q = title.replace(/["\\]/g, " ").trim();
+  if (!q) return null;
+  try {
+    const r = await fetch("https://api.igdb.com/v4/games", {
+      method: "POST",
+      headers: {
+        "Client-ID": auth.clientId,
+        Authorization: `Bearer ${auth.token}`,
+        Accept: "application/json",
+      },
+      body: `search "${q}"; fields name,cover.image_id,first_release_date,summary,involved_companies.company.name,involved_companies.developer; limit 5;`,
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!r.ok) return null;
+    const rows = await r.json() as {
+      name?: string;
+      cover?: { image_id?: string };
+      first_release_date?: number;
+      summary?: string;
+      involved_companies?: { developer?: boolean; company?: { name?: string } }[];
+    }[];
+    if (!Array.isArray(rows) || !rows.length) return null;
+    const norm = normalizeTitle(title);
+    const best = rows.find((x) => x.name && normalizeTitle(x.name) === norm && x.cover?.image_id)
+      ?? rows.find((x) => x.cover?.image_id)
+      ?? rows[0];
+    if (!best) return null;
+    const imageId = best.cover?.image_id;
+    const dev = best.involved_companies?.find((c) => c.developer && c.company?.name)?.company?.name ?? null;
+    return {
+      cover: imageId ? `https://images.igdb.com/igdb/image/upload/t_cover_big/${imageId}.jpg` : null,
+      year: best.first_release_date ? String(new Date(best.first_release_date * 1000).getUTCFullYear()) : null,
+      developer: dev,
+      description: best.summary?.trim() || null,
+    };
+  } catch {
+    return null;
+  }
+}
+
 function getBearerToken(req: ApiRequest): string | null {
   const raw = req.headers.authorization;
   const header = Array.isArray(raw) ? raw[0] : raw;
@@ -138,9 +206,39 @@ async function synchronizeCartuchoLibrary(
 
   const discovered = games.filter((g) => !existingByExternalId.has(g.id) && !linkedManually.has(g.id));
   const activeGames = games.filter((g) => !existingByExternalId.get(g.id)?.hidden_at);
+
+  const igdbMetaById = new Map<string, IgdbLookup>();
+  const needCover = activeGames.filter((g) => {
+    if (linkedManually.has(g.id)) return false;
+    const ex = existingByExternalId.get(g.id);
+    return !(ex?.cover || getSafeImageUrl(g.coverUrl));
+  }).slice(0, 25);
+
+  if (needCover.length) {
+    const auth = await getIgdbAuth();
+    if (auth) {
+      for (let i = 0; i < needCover.length; i += 4) {
+        const batch = needCover.slice(i, i + 4);
+        const results = await Promise.all(batch.map(async (g) => [g.id, await lookupIgdbMeta(g.title, auth)] as const));
+        for (const [id, meta] of results) if (meta) igdbMetaById.set(id, meta);
+      }
+    }
+  }
+
   const payload = activeGames
     .filter((g) => !linkedManually.has(g.id))
-    .map((g) => toImportPayload(g, userId, existingByExternalId.get(g.id)));
+    .map((g) => {
+      const base = toImportPayload(g, userId, existingByExternalId.get(g.id));
+      const igdb = igdbMetaById.get(g.id);
+      if (!igdb) return base;
+      return {
+        ...base,
+        cover: base.cover || igdb.cover,
+        release_year: base.release_year || igdb.year,
+        creator: base.creator || igdb.developer,
+        description: base.description || igdb.description,
+      };
+    });
 
   const importedRows: { id: string; external_id: string }[] = [];
   for (let i = 0; i < payload.length; i += 200) {
@@ -190,6 +288,7 @@ async function synchronizeCartuchoLibrary(
 }
 
 export default async function handler(req: ApiRequest, res: ServerResponse) {
+  console.log("[cartucho-library] request:", req.method, req.url);
   if (!req.method || !["GET", "POST", "DELETE"].includes(req.method)) {
     res.setHeader("Allow", "GET, POST, DELETE");
     sendJson(res, 405, { ok: false, message: "Método não permitido." });

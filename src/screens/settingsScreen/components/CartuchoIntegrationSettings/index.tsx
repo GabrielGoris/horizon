@@ -48,12 +48,19 @@ export function CartuchoIntegrationSettings({ session }: { session: Session }) {
   const handleConnect = async () => {
     setAction("connect");
     setError(null);
+    console.log("[Cartucho] Iniciando conexão…");
     try {
       const link = await createCartuchoConnectionToken(session);
-      setPendingLink(link);
+      const urlParam = window.location.origin.startsWith("http")
+        ? `&url=${encodeURIComponent(window.location.origin)}`
+        : "";
+      const fullLink = { ...link, deepLink: `${link.deepLink}${urlParam}` };
+      console.log("[Cartucho] Token gerado, deepLink:", fullLink.deepLink);
+      setPendingLink(fullLink);
       await load();
-      window.location.href = link.deepLink;
+      window.location.href = fullLink.deepLink;
     } catch (e) {
+      console.error("[Cartucho] Erro ao conectar:", e);
       setError(e instanceof Error ? e.message : "Não foi possível gerar o código do Cartucho.");
     } finally {
       setAction(null);
@@ -148,6 +155,7 @@ export function CartuchoIntegrationSettings({ session }: { session: Session }) {
             <div className="flex flex-wrap items-center gap-2">
               <a
                 href={pendingLink.deepLink}
+                onClick={() => console.log("[Cartucho] Clique em Abrir Cartucho:", pendingLink.deepLink)}
                 className="flex h-9 items-center gap-2 rounded-lg bg-white px-4 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-black hover:bg-fuchsia-200"
               >
                 <ExternalLink size={14} /> Abrir Cartucho
