@@ -10,6 +10,7 @@ import { PlanSettings } from './components/PlanSettings';
 import { SocialShortcuts } from './components/SocialShortcuts';
 import { SecuritySettings } from './components/SecuritySettings';
 import { SteamIntegrationSettings } from './components/SteamIntegrationSettings';
+import { CartuchoIntegrationSettings } from './components/CartuchoIntegrationSettings';
 import { getPushPermissionState, sendPushNotificationTest } from '../../services/pushNotificationService';
 import type {
   AccountSettingsProps,
@@ -99,7 +100,10 @@ export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
           ) : isSecuritySection ? (
             <SecuritySettings session={session} />
           ) : isIntegrationsSection ? (
-            <SteamIntegrationSettings session={session} />
+            <div className="space-y-6">
+              <SteamIntegrationSettings session={session} />
+              <CartuchoIntegrationSettings session={session} />
+            </div>
           ) : isNotificationsSection ? (
             <NotificationSettings session={session} />
           ) : isBillingSection ? (
