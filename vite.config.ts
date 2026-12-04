@@ -5,6 +5,7 @@ import steamCallbackHandler from "./server/steamRoutes/steam-callback";
 import steamConnectHandler from "./server/steamRoutes/steam-connect";
 import steamEnrichHandler from "./server/steamRoutes/steam-enrich";
 import steamLibraryHandler from "./server/steamRoutes/steam-library";
+import cartuchoLibraryHandler from "./server/cartuchoRoutes/cartucho-library";
 
 function createApiPlugin(): Plugin {
   return {
@@ -24,6 +25,9 @@ function createApiPlugin(): Plugin {
       });
       server.middlewares.use("/api/steam-library", (req, res) => {
         void steamLibraryHandler(req, res);
+      });
+      server.middlewares.use("/api/cartucho-library", (req, res) => {
+        void cartuchoLibraryHandler(req, res);
       });
     },
   };
