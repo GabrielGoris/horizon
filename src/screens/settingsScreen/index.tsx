@@ -1,6 +1,7 @@
 import { AlertTriangle, ArrowLeft, Bell, CreditCard, LayoutGrid, LogOut, Plug, Shield, Trash2, User, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import { useGoBack } from '../../hooks/useGoBack';
 import { getApiUrl } from '../../services/apiUrl';
 import { ConfirmationDialog } from '../../components/ConfirmationDialog';
 import { AccountMenu } from '../../components/Header/components/AccountMenu';
@@ -140,9 +141,11 @@ export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
 }
 
 function SettingsMobileTopBar({ userEmail }: { userEmail: string }) {
+  const goBack = useGoBack();
+
   return (
     <div className="flex items-center justify-between md:hidden">
-      <NavLink to="/" aria-label="Voltar para a biblioteca" className="flex h-10 w-10 items-center justify-center rounded-lg border border-transparent text-neutral-400 transition hover:border-white/10 hover:bg-white/[0.04] hover:text-noir-champagne"><ArrowLeft size={20} /></NavLink>
+      <button type="button" onClick={goBack} aria-label="Voltar" className="flex h-10 w-10 items-center justify-center rounded-lg border border-transparent text-neutral-400 transition hover:border-white/10 hover:bg-white/[0.04] hover:text-noir-champagne"><ArrowLeft size={20} /></button>
       <AccountMenu userEmail={userEmail} />
     </div>
   );

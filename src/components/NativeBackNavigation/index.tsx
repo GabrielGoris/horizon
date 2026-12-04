@@ -2,6 +2,7 @@ import { App as CapacitorApp } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { canGoBackInApp } from "../../hooks/useGoBack";
 
 export function NativeBackNavigation() {
   const location = useLocation();
@@ -15,6 +16,11 @@ export function NativeBackNavigation() {
       window.dispatchEvent(backEvent);
 
       if (backEvent.defaultPrevented) return;
+
+      if (canGoBackInApp()) {
+        navigate(-1);
+        return;
+      }
 
       if (location.pathname === "/") {
         void CapacitorApp.exitApp();
