@@ -3,11 +3,13 @@ import { Link } from "react-router-dom";
 import { AppLayout } from "../../components/AppLayout";
 import { ReviewCard } from "../../components/ReviewCard";
 import { useInfiniteList } from "../../hooks/useInfiniteList";
+import { useReviewMediaOpener } from "../../hooks/useReviewMediaOpener";
 import { useReviewList } from "../../hooks/useReviewList";
 import { fetchFeedReviews } from "../../services/reviewService";
 
 export function FeedScreen() {
   const feed = useReviewList("feed", fetchFeedReviews);
+  const opener = useReviewMediaOpener();
   const { sentinelRef } = useInfiniteList(feed.entries, feed.entries.length || 1, { hasMore: feed.hasMore, onLoadMore: feed.loadMore });
 
   return (
@@ -32,12 +34,13 @@ export function FeedScreen() {
           </div>
         ) : (
           <>
-            {feed.entries.map((entry) => <ReviewCard key={entry.review.id} entry={entry} />)}
+            {feed.entries.map((entry) => <ReviewCard key={entry.review.id} entry={entry} onOpenMedia={() => opener.open(entry)} />)}
             {feed.hasMore && <div ref={sentinelRef} className="h-10" aria-label="Carregando mais reviews" />}
             {feed.isLoadingMore && <p className="text-center font-mono text-[10px] uppercase tracking-widest text-neutral-600">Carregando mais</p>}
           </>
         )}
       </div>
+      {opener.sheet}
     </AppLayout>
   );
 }

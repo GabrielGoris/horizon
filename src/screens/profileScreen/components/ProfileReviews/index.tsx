@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { ReviewCard } from "../../../../components/ReviewCard";
 import { useInfiniteList } from "../../../../hooks/useInfiniteList";
+import { useReviewMediaOpener } from "../../../../hooks/useReviewMediaOpener";
 import { useReviewList } from "../../../../hooks/useReviewList";
 import { fetchProfileReviews } from "../../../../services/reviewService";
 import type { ProfileReviewsProps } from "../types";
@@ -8,6 +9,7 @@ import type { ProfileReviewsProps } from "../types";
 export function ProfileReviews({ isSelf, ownerId }: ProfileReviewsProps) {
   const fetchPage = useCallback((before?: string) => fetchProfileReviews(ownerId, before), [ownerId]);
   const reviews = useReviewList(`profile:${ownerId}`, fetchPage);
+  const opener = useReviewMediaOpener();
   const { sentinelRef } = useInfiniteList(reviews.entries, reviews.entries.length || 1, { hasMore: reviews.hasMore, onLoadMore: reviews.loadMore });
 
   if (reviews.status === "loading") {
@@ -26,8 +28,9 @@ export function ProfileReviews({ isSelf, ownerId }: ProfileReviewsProps) {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
-      {reviews.entries.map((entry) => <ReviewCard key={entry.review.id} entry={entry} showAuthor={false} />)}
+      {reviews.entries.map((entry) => <ReviewCard key={entry.review.id} entry={entry} showAuthor={false} onOpenMedia={() => opener.open(entry)} />)}
       {reviews.hasMore && <div ref={sentinelRef} className="h-10" aria-label="Carregando mais reviews" />}
+      {opener.sheet}
     </div>
   );
 }

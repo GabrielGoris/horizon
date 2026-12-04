@@ -11,7 +11,7 @@ import type { ReviewCardProps } from "./types";
 
 const TYPE_LABELS = { animes: "Anime", books: "Livro", games: "Jogo", movies: "Filme" } as const;
 
-export function ReviewCard({ entry, showAuthor = true }: ReviewCardProps) {
+export function ReviewCard({ entry, onOpenMedia, showAuthor = true }: ReviewCardProps) {
   const { author, media, review } = entry;
   const name = author.display_name || author.username;
   const rating = Number.parseFloat(String(media.rating ?? ""));
@@ -33,7 +33,19 @@ export function ReviewCard({ entry, showAuthor = true }: ReviewCardProps) {
         </header>
       )}
 
-      <div className="flex gap-4">
+      <div
+        role={onOpenMedia ? "button" : undefined}
+        tabIndex={onOpenMedia ? 0 : undefined}
+        aria-label={onOpenMedia ? `Abrir ${media.title}` : undefined}
+        onClick={onOpenMedia}
+        onKeyDown={onOpenMedia ? (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onOpenMedia();
+          }
+        } : undefined}
+        className={`flex gap-4 ${onOpenMedia ? "-m-2 cursor-pointer rounded-lg p-2 transition-colors hover:bg-white/[0.03]" : ""}`}
+      >
         <span className="block aspect-[2/3] w-16 shrink-0 overflow-hidden bg-white/[0.04] shadow-md shadow-black/40">
           {media.cover
             ? <img src={resizeTmdbImage(media.cover, "w185")} alt="" loading="lazy" onError={retryWithTmdbFallback} className="h-full w-full object-cover" />

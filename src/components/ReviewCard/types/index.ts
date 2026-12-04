@@ -2,6 +2,7 @@ import type { ReviewEntry, ReviewVideo } from "../../../services/reviewService/t
 
 export type ReviewCardProps = {
   entry: ReviewEntry;
+  onOpenMedia?: () => void;
   showAuthor?: boolean;
 };
 
