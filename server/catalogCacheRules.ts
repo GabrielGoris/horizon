@@ -14,6 +14,7 @@ export function getCatalogCacheTtlSeconds(service: CatalogCacheService, endpoint
 
   if (service === "tmdb") {
     if (/\/watch\/providers$/.test(path)) return 3 * DAY;
+    if (/\/release_dates$/.test(path)) return 7 * DAY;
     if (/^(trending|discover)\//.test(path)) return 6 * HOUR;
     if (path === "search/multi") return 7 * DAY;
     if (/\/recommendations$/.test(path) || /^genre\//.test(path) || /^find\//.test(path) || /^(movie|tv)\/\d+$/.test(path)) return PERMANENT;

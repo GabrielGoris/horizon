@@ -2,6 +2,7 @@ import { Star, X } from "lucide-react";
 import { useEffect } from "react";
 import { MediaObjectPreview } from "../MediaDossier/MediaObjectPreview";
 import { formatAuthorLine } from "../MediaDossier/utils";
+import { ReleaseInfo } from "../ReleaseInfo";
 import { WatchProviders } from "../WatchProviders";
 import type { MediaPreviewSheetProps } from "./types";
 import { getItemWatchSource, getPreviewTypeLabel } from "./utils";
@@ -57,6 +58,7 @@ export function MediaPreviewSheet({ actions, context, isLoadingDetails = false, 
                 </span>
               )}
             </div>
+            {source && <ReleaseInfo className="mt-4" source={source} />}
           </div>
 
           {item.description ? (

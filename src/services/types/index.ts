@@ -214,6 +214,7 @@ export type MovieCatalogResult = {
   mediaType: TmdbMediaType;
   title: string;
   releaseYear: string;
+  releaseDate?: string;
   cover: string;
   backdrop?: string;
   category: string;

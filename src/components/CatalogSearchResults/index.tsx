@@ -2,11 +2,16 @@ import { Check, Image, Loader2, Plus } from "lucide-react";
 import { useCatalogSearch } from "../../hooks/useCatalogSearch";
 import { getQuickAddKey } from "../../hooks/useQuickAdd/utils";
 import { CATEGORIES } from "../../screens/initialScreen/consts";
+import { formatReleaseDate, getTodayKey } from "../../services/releaseInfoService/utils";
 import { resizeTmdbImage, retryWithTmdbFallback } from "../../utils/mediaImages";
 import type { CatalogResultRowProps, CatalogSearchResultsProps } from "./types";
 
 function getDetails({ kind, result }: CatalogResultRowProps["target"]) {
-  if (kind === "movie") return [result.mediaType === "tv" ? "Série" : "Filme", result.releaseYear].filter(Boolean).join(" · ");
+  if (kind === "movie") {
+    const date = result.releaseDate?.slice(0, 10) ?? "";
+    const when = date ? formatReleaseDate(date) : result.releaseYear;
+    return [result.mediaType === "tv" ? "Série" : "Filme", when, date > getTodayKey() ? "Em breve" : ""].filter(Boolean).join(" · ");
+  }
   if (kind === "game") return [result.releaseYear, result.platform].filter(Boolean).join(" · ");
 
   return [result.author, result.releaseYear].filter(Boolean).join(" · ");

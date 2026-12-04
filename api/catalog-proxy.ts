@@ -150,6 +150,7 @@ function isAllowedEndpoint(service: CatalogProxyService, endpoint: string) {
   if (service === "tmdb") {
     return ["genre/movie/list", "genre/tv/list", "search/multi"].includes(path)
       || /^(movie|tv)\/\d+(?:\/watch\/providers|\/recommendations)?$/.test(path)
+      || /^movie\/\d+\/release_dates$/.test(path)
       || /^trending\/(all|movie|tv)\/(day|week)$/.test(path)
       || /^discover\/(movie|tv)$/.test(path)
       || /^find\/tt\d+$/.test(path);

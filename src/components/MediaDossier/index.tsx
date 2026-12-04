@@ -11,6 +11,7 @@ import { DossierFacts } from "./DossierFacts";
 import { MediaObjectPreview } from "./MediaObjectPreview";
 import { RecommendedBy } from "./RecommendedBy";
 import { ReviewSection } from "./ReviewSection";
+import { ReleaseInfo } from "../ReleaseInfo";
 import { WatchProviders } from "../WatchProviders";
 import { SeasonCompletionTimeline } from "./SeasonCompletionTimeline";
 import { typeLabels } from "./consts";
@@ -192,6 +193,7 @@ export function MediaDossier({
                     )}
                   </div>
                 </div>
+                {watchSource && <ReleaseInfo className="mt-4" source={watchSource} />}
               </div>
 
               <DossierFacts item={item} mediaDisplayType={mediaDisplayType} />
