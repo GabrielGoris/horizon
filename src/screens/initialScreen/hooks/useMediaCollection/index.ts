@@ -7,6 +7,7 @@ import {
   applyGameCompletion,
   completeMedia,
   deleteMedia,
+  applyMediaDetails,
   fetchWishlistMedia,
   fetchMediaItem,
   fetchMedia,
@@ -263,18 +264,7 @@ export function useMediaCollection({ skipInitialLoad = false }: { skipInitialLoa
   const handleUpdateMediaDetails = useCallback(async (item: MediaItem, details: UpdateMediaDetailsDTO) => {
     try {
       await updateMediaDetails(item.id, details);
-      updateMedia({
-        ...item,
-        title: details.title.trim(),
-        creator: details.creator ?? "",
-        director: details.director ?? "",
-        category: details.category ?? "",
-        cover: details.cover ?? "",
-        backdrop: details.backdrop ?? "",
-        releaseYear: details.release_year ?? "",
-        campaign_hours: details.campaign_hours,
-        description: details.description ?? "",
-      });
+      updateMedia(applyMediaDetails(item, details));
       notify({ tone: "success", title: "Obra atualizada", message: `As informações de “${item.title}” foram salvas.` });
     } catch (error) {
       console.error(error);

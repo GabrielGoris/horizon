@@ -2,6 +2,8 @@ import { ArrowLeftRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { MediaItem } from "../../../types";
 import { fetchAudiovisualSeasonCompletions } from "../../../services/audiovisualSeasonService";
+import { useMangaHint } from "../../../hooks/useMediaTypeTag";
+import { getBookVolume, getMediaTypeLabel } from "../../../utils/mediaTypeLabel";
 import { formatTicketDate } from "../utils";
 
 type Fact = {
@@ -40,7 +42,7 @@ function getGameTimeFact(item: MediaItem, timeView: "campaign" | "played"): Fact
   return { label: "História principal", value: formatGameCampaignTime(item.campaign_hours) };
 }
 
-function getDossierFacts(item: MediaItem, mediaDisplayType: string, gameTimeView: "campaign" | "played", seasonPeriod: string): Fact[] {
+function getDossierFacts(item: MediaItem, mediaDisplayType: string, gameTimeView: "campaign" | "played", seasonPeriod: string, mangaHint?: boolean): Fact[] {
   const isSeries = item.media_format === "series";
   const isAudiovisual = item.type === "movies" || item.type === "animes";
 
@@ -66,8 +68,11 @@ function getDossierFacts(item: MediaItem, mediaDisplayType: string, gameTimeView
   }
 
   if (item.type === "books") {
+    const volume = getBookVolume(item, mangaHint);
+
     return [
-      { label: "Tipo", value: "Livro" },
+      { label: "Tipo", value: getMediaTypeLabel(item, mangaHint) },
+      ...(volume ? [{ label: "Volume", value: String(volume) }] : []),
       { label: "Páginas", value: item.page_count },
       { label: "Autor", value: item.creator },
       { label: "Ano", value: item.releaseYear },
@@ -86,6 +91,7 @@ function getDossierFacts(item: MediaItem, mediaDisplayType: string, gameTimeView
 export function DossierFacts({ item, mediaDisplayType }: { item: MediaItem; mediaDisplayType: string }) {
   const [gameTimeView, setGameTimeView] = useState<"campaign" | "played">("played");
   const [seasonPeriod, setSeasonPeriod] = useState("");
+  const mangaHint = useMangaHint(item);
   const isAudiovisualSeries = (item.type === "movies" || item.type === "animes")
     && (item.media_format === "series" || Number(item.season_count) > 0 || Number(item.episode_count) > 0);
 
@@ -107,7 +113,7 @@ export function DossierFacts({ item, mediaDisplayType }: { item: MediaItem; medi
     : hasPlayedTime
       ? "played"
       : "campaign";
-  const facts = getDossierFacts(item, mediaDisplayType, activeGameTimeView, seasonPeriod);
+  const facts = getDossierFacts(item, mediaDisplayType, activeGameTimeView, seasonPeriod, mangaHint);
   const visibleFacts = facts.filter((fact) => fact.value !== undefined && fact.value !== null && String(fact.value).trim() !== "");
 
   if (visibleFacts.length === 0) return null;

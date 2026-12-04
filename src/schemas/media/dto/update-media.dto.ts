@@ -6,6 +6,7 @@ export const updateMediaSchema = createMediaSchema.partial();
 
 export const updateMediaDetailsSchema = createMediaSchema.pick({
   backdrop: true,
+  book_format: true,
   campaign_hours: true,
   category: true,
   cover: true,
@@ -14,6 +15,7 @@ export const updateMediaDetailsSchema = createMediaSchema.pick({
   director: true,
   release_year: true,
   title: true,
+  volume_number: true,
 });
 
 export type UpdateMediaDTO = Partial<CreateMediaDTO>;

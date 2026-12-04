@@ -6,6 +6,8 @@ export const createMediaSchema = z.object({
   director: z.string().optional(),
   type: z.enum(["animes", "movies", "games", "books"] as const),
   media_format: z.enum(["movie", "series"] as const).optional(),
+  book_format: z.enum(["book", "manga", "comic"] as const).or(z.literal("")).optional(),
+  volume_number: z.string().regex(/^\d{0,4}$/, "Use só números.").optional(),
   category: z.string().optional(),
   cover: z.string().url("Insira uma URL valida (http://...)").or(z.literal("")).optional(),
   backdrop: z.string().url("Insira uma URL valida (http://...)").or(z.literal("")).optional(),

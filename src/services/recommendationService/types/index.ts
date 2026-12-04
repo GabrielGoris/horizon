@@ -1,10 +1,11 @@
-import type { MediaFormat, MediaType } from "../../../types";
+import type { BookFormat, MediaFormat, MediaType } from "../../../types";
 import type { ProfileSummary } from "../../profileService/types";
 
 export type RecommendationStatus = "pending" | "accepted" | "declined";
 
 export type RecommendationMedia = {
   backdrop?: string;
+  book_format?: BookFormat;
   campaign_hours?: string;
   category?: string;
   cover?: string;
@@ -19,6 +20,7 @@ export type RecommendationMedia = {
   runtime_minutes?: string;
   season_count?: string;
   title: string;
+  volume_number?: string;
 };
 
 export type Recommendation = {

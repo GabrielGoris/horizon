@@ -3,19 +3,21 @@ import { Link } from "react-router-dom";
 import { getMediaStatusLabel } from "../../consts/mediaStatus";
 import { formatRelativeTime, parseReviewVideo } from "../../services/reviewService/utils";
 import { resizeTmdbImage, retryWithTmdbFallback } from "../../utils/mediaImages";
+import { useMangaHint } from "../../hooks/useMediaTypeTag";
+import { getMediaTypeTag } from "../../utils/mediaTypeLabel";
 import { ProfileAvatar } from "../ProfileAvatar";
 import { SupporterBadge } from "../SupporterBadge";
 import { ReviewVideoEmbed } from "./components/ReviewVideoEmbed";
 import { SpoilerText } from "./components/SpoilerText";
 import type { ReviewCardProps } from "./types";
 
-const TYPE_LABELS = { animes: "Anime", books: "Livro", games: "Jogo", movies: "Filme" } as const;
 
 export function ReviewCard({ entry, onOpenMedia, showAuthor = true }: ReviewCardProps) {
   const { author, media, review } = entry;
   const name = author.display_name || author.username;
   const rating = Number.parseFloat(String(media.rating ?? ""));
-  const typeLabel = media.type === "movies" && media.media_format === "series" ? "Série" : TYPE_LABELS[media.type];
+  const mangaHint = useMangaHint(media);
+  const typeLabel = getMediaTypeTag(media, mangaHint);
   const video = parseReviewVideo(review.video_url);
 
   return (

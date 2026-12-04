@@ -27,6 +27,8 @@ function getDefaultValues(item: MediaItem): UpdateMediaDetailsDTO {
     release_year: item.releaseYear,
     campaign_hours: String(item.campaign_hours ?? ""),
     description: item.description,
+    book_format: item.book_format ?? "",
+    volume_number: item.volume_number ? String(item.volume_number) : "",
   };
 }
 
@@ -100,6 +102,22 @@ export function DossierEditForm({ item, onCancel, onSave }: DossierEditFormProps
               </EditField>
             )}
           </div>
+
+          {item.type === "books" && (
+            <div className="grid grid-cols-2 gap-4">
+              <EditField label="Tipo">
+                <select {...register("book_format")} className="dossier-edit-input">
+                  <option value="">Automático</option>
+                  <option value="book">Livro</option>
+                  <option value="manga">Mangá</option>
+                  <option value="comic">HQ</option>
+                </select>
+              </EditField>
+              <EditField error={errors.volume_number?.message} label="Volume">
+                <input {...register("volume_number")} inputMode="numeric" placeholder="Ex: 5" className="dossier-edit-input" />
+              </EditField>
+            </div>
+          )}
 
           <EditField error={errors.cover?.message} label="Capa">
             <input

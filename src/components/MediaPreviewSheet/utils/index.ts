@@ -1,12 +1,9 @@
 import type { WatchSource } from "../../../services/watchProvidersService/types";
 import type { MediaItem } from "../../../types";
+import { getMediaTypeTag } from "../../../utils/mediaTypeLabel";
 
-export function getPreviewTypeLabel(item: MediaItem) {
-  if (item.type === "animes") return "Anime";
-  if (item.type === "movies") return item.media_format === "series" ? "Série" : "Filme";
-  if (item.type === "games") return "Jogo";
-
-  return "Livro";
+export function getPreviewTypeLabel(item: MediaItem, mangaHint?: boolean) {
+  return getMediaTypeTag(item, mangaHint);
 }
 
 export function getItemWatchSource(item: MediaItem): WatchSource | null {

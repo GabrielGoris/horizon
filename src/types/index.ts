@@ -3,6 +3,7 @@ export type BaseMediaStatus = 'complete' | 'dropped' | 'in_progress' | 'queue';
 export type MediaStatusDetail = 'incomplete' | 'want_to_buy' | 'unplanned';
 export type MediaStatus = BaseMediaStatus | MediaStatusDetail;
 export type MediaFormat = 'movie' | 'series';
+export type BookFormat = 'book' | 'manga' | 'comic';
 
 export interface MediaItem {
   id: string;
@@ -17,6 +18,8 @@ export interface MediaItem {
   backdrop?: string;
   type: MediaType;
   media_format?: MediaFormat;
+  book_format?: BookFormat;
+  volume_number?: number | string;
   status: MediaStatus;
   releaseYear: string;
   meta: string;
@@ -73,6 +76,8 @@ export type MediaItemRow = Omit<MediaItem, "releaseYear" | "rating" | "status" |
   status: BaseMediaStatus;
   status_detail?: MediaStatusDetail | null;
   media_format?: MediaFormat | null;
+  book_format?: BookFormat | null;
+  volume_number?: number | string | null;
   added_at?: string | null;
   completed_year?: number | string | null;
   page_count?: number | string | null;

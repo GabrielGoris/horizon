@@ -361,6 +361,7 @@ function mapGoogleBook(volume: GoogleBooksVolume, requestedIsbn: string): BookCa
     publisher: info.publisher ?? "",
     pageCount: info.pageCount ? String(info.pageCount) : "",
     description: stripHtml(info.description),
+    volume: /^\d{1,4}$/.test(info.seriesInfo?.bookDisplayNumber ?? "") ? info.seriesInfo?.bookDisplayNumber : undefined,
   };
 }
 
@@ -741,5 +742,6 @@ export function applyBookCatalogDetails(book: BookCatalogDetails): Partial<Creat
     page_count: book.pageCount,
     meta: book.publisher,
     description: book.description,
+    ...(book.volume ? { volume_number: book.volume } : {}),
   };
 }

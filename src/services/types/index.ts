@@ -313,6 +313,9 @@ export type GoogleBooksVolumeInfo = {
   }>;
   pageCount?: number;
   categories?: string[];
+  seriesInfo?: {
+    bookDisplayNumber?: string;
+  };
   imageLinks?: {
     extraLarge?: string;
     large?: string;
@@ -361,6 +364,7 @@ export type BookCatalogResult = {
   pageCount: string;
   description?: string;
   searchScore?: number;
+  volume?: string;
 };
 
 export type BookCatalogDetails = BookCatalogResult & {

@@ -15,6 +15,8 @@ import { ReleaseInfo } from "../ReleaseInfo";
 import { WatchProviders } from "../WatchProviders";
 import { SeasonCompletionTimeline } from "./SeasonCompletionTimeline";
 import { typeLabels } from "./consts";
+import { getMediaTypeTag } from "../../utils/mediaTypeLabel";
+import { useMangaHint } from "../../hooks/useMediaTypeTag";
 import type { MediaDossierProps } from "./types";
 import { formatAuthorLine, formatDateInput, getInitialWatchedDate, getNumericRating } from "./utils";
 
@@ -44,6 +46,7 @@ export function MediaDossier({
     || Number(item.season_count) > 0
     || Number(item.episode_count) > 0;
   const isSeries = (item.type === "movies" || item.type === "animes") && hasSeriesStructure;
+  const mangaHint = useMangaHint(item);
   const mediaDisplayType = item.type === "animes"
     ? "Anime"
     : isSeries
@@ -52,7 +55,7 @@ export function MediaDossier({
         ? "Filme"
         : item.type === "games"
           ? "Jogo"
-          : "Livro";
+          : getMediaTypeTag(item, mangaHint);
   const { media_format: watchFormat, releaseYear: watchYear, title: watchTitle, type: watchType } = item;
   const watchSource = useMemo(() => (watchType === "movies" || watchType === "animes"
     ? { mediaFormat: watchFormat ?? undefined, releaseYear: String(watchYear ?? ""), title: watchTitle, type: watchType }

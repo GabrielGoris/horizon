@@ -6,19 +6,13 @@ import { GamePlatformLogo } from "../GamePlatformLogo";
 import { PriorityButton } from "../PriorityButton";
 import type { MediaCardProps } from "./types";
 import { preloadDossierBackdrop, retryWithTmdbFallback } from "../../utils/mediaImages";
-
-function getTypeLabel(item: MediaCardProps["item"]) {
-  if (item.type === "animes") return "Anime";
-  if (item.type === "movies" && item.media_format === "series") return "Série";
-  if (item.type === "movies") return "Filme";
-  if (item.type === "games") return "Jogo";
-
-  return "Livro";
-}
+import { useMangaHint } from "../../hooks/useMediaTypeTag";
+import { getMediaTypeTag } from "../../utils/mediaTypeLabel";
 
 export const MediaCard = memo(function MediaCard({ item, onClick, onPrioritize, onQuickActions, rank }: MediaCardProps) {
   const isBook = item.type === 'books';
-  const typeLabel = getTypeLabel(item);
+  const mangaHint = useMangaHint(item);
+  const typeLabel = getMediaTypeTag(item, mangaHint);
   const platform = item.type === "games" ? getGamePlatformOption(item.meta) : null;
   const coverUrl = item.cover?.trim();
   const backdropUrl = item.backdrop?.trim() || coverUrl;

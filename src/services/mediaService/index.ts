@@ -197,6 +197,25 @@ function getCreateMediaPayload(data: CreateMediaDTO, userId: string, id?: string
     rating: toNullableNumber(data.rating),
     meta: toNullableText(data.meta),
     description: toNullableText(data.description),
+    book_format: data.type === "books" ? toNullableText(data.book_format) : null,
+    volume_number: data.type === "books" ? toNullableNumber(data.volume_number) : null,
+  };
+}
+
+export function applyMediaDetails(item: MediaItem, details: UpdateMediaDetailsDTO): MediaItem {
+  return {
+    ...item,
+    title: details.title.trim(),
+    creator: details.creator ?? "",
+    director: details.director ?? "",
+    category: details.category ?? "",
+    cover: details.cover ?? "",
+    backdrop: details.backdrop ?? "",
+    releaseYear: details.release_year ?? "",
+    campaign_hours: details.campaign_hours,
+    description: details.description ?? "",
+    book_format: details.book_format || undefined,
+    volume_number: details.volume_number || undefined,
   };
 }
 
@@ -219,6 +238,8 @@ export function normalizeMediaItem(item: MediaItemRow): MediaItem {
     backdrop: item.backdrop ?? "",
     type: item.type,
     media_format: item.media_format ?? undefined,
+    book_format: item.book_format ?? undefined,
+    volume_number: item.volume_number ?? undefined,
     status: item.status_detail ?? item.status,
     releaseYear: item.release_year ?? "",
     meta: item.meta ?? "",
@@ -589,7 +610,7 @@ async function updateRemoteMediaRating(itemId: string, rating: string) {
   if (error) throw error;
 }
 
-const DETAIL_FIELDS = ["title", "creator", "director", "category", "cover", "backdrop", "release_year", "campaign_hours", "description"] as const;
+const DETAIL_FIELDS = ["title", "creator", "director", "category", "cover", "backdrop", "release_year", "campaign_hours", "description", "book_format", "volume_number"] as const;
 type DetailField = typeof DETAIL_FIELDS[number];
 
 async function updateRemoteMediaDetails(itemId: string, details: UpdateMediaDetailsDTO, onlyFields?: readonly string[]) {
@@ -604,6 +625,8 @@ async function updateRemoteMediaDetails(itemId: string, details: UpdateMediaDeta
     release_year: toNullableText(details.release_year),
     campaign_hours: parseDurationHours(details.campaign_hours),
     description: toNullableText(details.description),
+    book_format: toNullableText(details.book_format),
+    volume_number: toNullableNumber(details.volume_number),
   };
   const changes = onlyFields
     ? Object.fromEntries(Object.entries(payload).filter(([field]) => onlyFields.includes(field)))
@@ -732,6 +755,8 @@ function createLocalMedia(data: CreateMediaDTO, userId: string, id: string = cry
     cover: data.cover ?? "",
     backdrop: data.backdrop ?? "",
     releaseYear: data.release_year ?? "",
+    book_format: data.type === "books" && data.book_format ? data.book_format : undefined,
+    volume_number: data.type === "books" && data.volume_number ? data.volume_number : undefined,
     meta: data.meta ?? "",
     rating: data.rating ?? "",
     description: data.description ?? "",
@@ -814,6 +839,8 @@ function toComparableDetails(source: Partial<Record<DetailField, unknown>>): Rec
     release_year: textKey(source.release_year),
     campaign_hours: parseDurationHours(source.campaign_hours as string | number | undefined) ?? "",
     description: textKey(source.description),
+    book_format: textKey(source.book_format),
+    volume_number: numberKey(source.volume_number),
   };
 }
 
@@ -839,6 +866,8 @@ function buildOperationBase(kind: OfflineMediaOperation["kind"], item: MediaItem
         release_year: item.releaseYear,
         campaign_hours: item.campaign_hours,
         description: item.description,
+        book_format: item.book_format,
+        volume_number: item.volume_number,
       });
     case "audiovisual-completion":
       return { date: dateKey(item.watched_at), rating: numberKey(item.rating) };
@@ -1187,18 +1216,7 @@ export async function updateMediaRating(itemId: string, rating: string) {
 export async function updateMediaDetails(itemId: string, details: UpdateMediaDetailsDTO) {
   const userId = await getCurrentUserId();
   const base = await captureOperationBase(userId, itemId, "details");
-  await mutateCachedItem(userId, itemId, (item) => ({
-    ...item,
-    title: details.title.trim(),
-    creator: details.creator ?? "",
-    director: details.director ?? "",
-    category: details.category ?? "",
-    cover: details.cover ?? "",
-    backdrop: details.backdrop ?? "",
-    releaseYear: details.release_year ?? "",
-    campaign_hours: details.campaign_hours,
-    description: details.description ?? "",
-  }));
+  await mutateCachedItem(userId, itemId, (item) => applyMediaDetails(item, details));
 
   if (!isNetworkAvailable()) {
     await enqueueOfflineOperation(userId, { kind: "details", mediaId: itemId, payload: details, base });

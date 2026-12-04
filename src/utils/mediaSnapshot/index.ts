@@ -10,6 +10,7 @@ function toText(value?: string | number | null) {
 export function toMediaSnapshot(item: MediaItem): RecommendationMedia {
   return {
     backdrop: toText(item.backdrop),
+    book_format: item.type === "books" ? item.book_format : undefined,
     campaign_hours: toText(item.campaign_hours),
     category: toText(item.category),
     cover: toText(item.cover),
@@ -24,5 +25,6 @@ export function toMediaSnapshot(item: MediaItem): RecommendationMedia {
     runtime_minutes: toText(item.runtime_minutes),
     season_count: toText(item.season_count),
     title: item.title,
+    volume_number: item.type === "books" ? toText(item.volume_number) : undefined,
   };
 }

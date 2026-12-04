@@ -4,6 +4,7 @@ import { MediaObjectPreview } from "../MediaDossier/MediaObjectPreview";
 import { formatAuthorLine } from "../MediaDossier/utils";
 import { ReleaseInfo } from "../ReleaseInfo";
 import { WatchProviders } from "../WatchProviders";
+import { useMangaHint } from "../../hooks/useMediaTypeTag";
 import type { MediaPreviewSheetProps } from "./types";
 import { getItemWatchSource, getPreviewTypeLabel } from "./utils";
 
@@ -13,6 +14,7 @@ export function MediaPreviewSheet({ actions, context, isLoadingDetails = false, 
   const rating = Number.parseFloat(String(item.rating ?? ""));
   const hasRating = showRating && Number.isFinite(rating) && rating > 0;
   const source = watchSource === undefined ? getItemWatchSource(item) : watchSource;
+  const mangaHint = useMangaHint(item);
 
   useEffect(() => {
     const handleBack = (event: Event) => {
@@ -34,7 +36,7 @@ export function MediaPreviewSheet({ actions, context, isLoadingDetails = false, 
           <div className="flex items-center gap-2 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-noir-gold">
             <span>Prévia</span>
             <span className="text-neutral-600">-</span>
-            <span>{getPreviewTypeLabel(item)}</span>
+            <span>{getPreviewTypeLabel(item, mangaHint)}</span>
           </div>
           <button type="button" onClick={onClose} aria-label="Fechar" className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-neutral-400 transition-colors hover:border-white/20 hover:text-white">
             <X size={18} />
