@@ -1,5 +1,6 @@
-import { CircleUserRound, Compass, LayoutGrid, Newspaper, Plus, Users, X } from 'lucide-react'
+import { CircleUserRound, Compass, LayoutGrid, Newspaper, PanelLeftClose, PanelLeftOpen, Plus, Users, X } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useSocialBadges } from '../../hooks/useSocialBadges'
 import { CountBadge } from '../CountBadge'
@@ -7,31 +8,80 @@ import { SOCIAL_LINKS } from './consts'
 import { SidebarItem } from './SideBarItem'
 import type { SidebarProps } from './types'
 
+const COLLAPSED_STORAGE_KEY = 'horizon:sidebar-collapsed'
+
+function readCollapsed() {
+  try {
+    return localStorage.getItem(COLLAPSED_STORAGE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function SectionLabel({ children, collapsed, className = '' }: { children: ReactNode; collapsed: boolean; className?: string }) {
+  if (collapsed) return <span aria-hidden className={`mx-auto my-2 h-px w-8 shrink-0 bg-white/10 ${className}`} />
+
+  return <span className={`mb-1 ml-4 shrink-0 text-[10px] font-bold uppercase tracking-[0.28em] text-neutral-600 ${className}`}>{children}</span>
+}
+
 export function Sidebar({ mainCategories, secondaryCategories = [], isMobileMenuOpen, onAddCategory, onMobileMenuOpenChange }: SidebarProps) {
   const socialBadges = useSocialBadges()
+  const [collapsed, setCollapsed] = useState(readCollapsed)
+
+  const toggleCollapsed = () => {
+    const next = !collapsed
+    setCollapsed(next)
+    try {
+      localStorage.setItem(COLLAPSED_STORAGE_KEY, next ? '1' : '0')
+    } catch {
+      return
+    }
+  }
 
   return (
     <>
-      <aside className="hidden h-screen w-[324px] shrink-0 flex-col border-r border-white/5 bg-noir-base px-[34px] pb-2 pt-9 md:flex">
-        <div className="flex min-h-0 flex-1 flex-col gap-[66px]">
-          <div className="flex items-center gap-2">
-            <span className="font-serif text-[31px] font-extrabold italic leading-none text-noir-champagne lowercase">horizon<span className="text-noir-gold">.</span></span>
-            <span className="mt-1 rounded border border-noir-gold/25 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.24em] text-noir-gold/70">Noir</span>
+      <aside className={`hidden h-screen shrink-0 flex-col border-r border-white/5 bg-noir-base pb-2 pt-9 transition-[width,padding] duration-200 md:flex ${collapsed ? 'w-[84px] px-3' : 'w-[324px] px-[34px]'}`}>
+        <div className={`flex min-h-0 flex-1 flex-col ${collapsed ? 'gap-8' : 'gap-[66px]'}`}>
+          <div className={`flex items-center gap-2 ${collapsed ? 'flex-col' : ''}`}>
+            {collapsed ? (
+              <span className="font-serif text-[31px] font-extrabold italic leading-none text-noir-champagne lowercase">h<span className="text-noir-gold">.</span></span>
+            ) : (
+              <>
+                <span className="font-serif text-[31px] font-extrabold italic leading-none text-noir-champagne lowercase">horizon<span className="text-noir-gold">.</span></span>
+                <span className="mt-1 rounded border border-noir-gold/25 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.24em] text-noir-gold/70">Noir</span>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              aria-label={collapsed ? 'Mostrar menu lateral' : 'Esconder menu lateral'}
+              title={collapsed ? 'Mostrar menu' : 'Esconder menu'}
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-neutral-600 transition hover:bg-white/[0.04] hover:text-noir-champagne ${collapsed ? 'mt-3' : 'ml-auto'}`}
+            >
+              {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+            </button>
           </div>
 
-          <nav className="flex min-h-0 flex-1 flex-col gap-[14px] overflow-y-auto pr-2" aria-label="Biblioteca">
-            <span className="mb-1 ml-4 shrink-0 text-[10px] font-bold uppercase tracking-[0.28em] text-neutral-600">Social</span>
-            {SOCIAL_LINKS.map((link) => <SidebarItem key={link.key} label={link.label} icon={link.icon} to={link.to} badge={socialBadges.byKey[link.key] ?? 0} />)}
+          <nav className={`flex min-h-0 flex-1 flex-col gap-[14px] overflow-y-auto ${collapsed ? '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden' : 'pr-2'}`} aria-label="Biblioteca">
+            <SectionLabel collapsed={collapsed}>Social</SectionLabel>
+            {SOCIAL_LINKS.map((link) => <SidebarItem key={link.key} label={link.label} icon={link.icon} to={link.to} badge={socialBadges.byKey[link.key] ?? 0} collapsed={collapsed} />)}
 
-            <span className="mb-1 ml-4 mt-5 shrink-0 text-[10px] font-bold uppercase tracking-[0.28em] text-neutral-600">Biblioteca</span>
-            <SidebarItem label="Estante" icon={<LayoutGrid size={15} strokeWidth={2.3} />} to="/" end activeVariant="primary" />
-            {mainCategories.map((category) => <SidebarItem key={category.key} label={category.label} icon={category.icon} to={category.to} badge={socialBadges.byKey[category.key] ?? 0} />)}
+            <SectionLabel collapsed={collapsed} className={collapsed ? '' : 'mt-5'}>Biblioteca</SectionLabel>
+            <SidebarItem label="Estante" icon={<LayoutGrid size={15} strokeWidth={2.3} />} to="/" end activeVariant="primary" collapsed={collapsed} />
+            {mainCategories.map((category) => <SidebarItem key={category.key} label={category.label} icon={category.icon} to={category.to} badge={socialBadges.byKey[category.key] ?? 0} collapsed={collapsed} />)}
 
-            <span className="mb-1 ml-4 mt-5 flex shrink-0 items-center justify-between text-[10px] font-bold uppercase tracking-[0.28em] text-neutral-600">
-              Minhas categorias
-              {onAddCategory && <button type="button" aria-label="Adicionar categoria" onClick={onAddCategory} className="mr-2 flex h-7 w-7 items-center justify-center rounded-md border border-white/10 text-neutral-500 transition hover:border-noir-gold/30 hover:text-noir-gold"><Plus size={13} /></button>}
-            </span>
-            {secondaryCategories.map((category) => <SidebarItem key={category.key} label={category.label} icon={category.icon} to={category.to} badge={socialBadges.byKey[category.key] ?? 0} />)}
+            {collapsed ? (
+              <SectionLabel collapsed>Minhas categorias</SectionLabel>
+            ) : (
+              <span className="mb-1 ml-4 mt-5 flex shrink-0 items-center justify-between text-[10px] font-bold uppercase tracking-[0.28em] text-neutral-600">
+                Minhas categorias
+                {onAddCategory && <button type="button" aria-label="Adicionar categoria" onClick={onAddCategory} className="mr-2 flex h-7 w-7 items-center justify-center rounded-md border border-white/10 text-neutral-500 transition hover:border-noir-gold/30 hover:text-noir-gold"><Plus size={13} /></button>}
+              </span>
+            )}
+            {secondaryCategories.map((category) => <SidebarItem key={category.key} label={category.label} icon={category.icon} to={category.to} badge={socialBadges.byKey[category.key] ?? 0} collapsed={collapsed} />)}
+            {collapsed && onAddCategory && (
+              <button type="button" aria-label="Adicionar categoria" title="Nova categoria" onClick={onAddCategory} className="mx-auto flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-lg border border-dashed border-white/10 text-neutral-500 transition hover:border-noir-gold/30 hover:text-noir-gold"><Plus size={15} /></button>
+            )}
           </nav>
         </div>
 
