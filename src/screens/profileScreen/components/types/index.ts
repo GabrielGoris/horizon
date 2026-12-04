@@ -82,6 +82,7 @@ export type UsernameStatusProps = {
 };
 
 export type ProfileFormProps = {
+  initialDisplayName?: string;
   onCancel?: () => void;
   onSaved: (profile: Profile) => void;
   profile: Profile | null;

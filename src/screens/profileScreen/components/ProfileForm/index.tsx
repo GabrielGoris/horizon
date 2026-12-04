@@ -18,7 +18,7 @@ import { UsernameStatus } from './components/UsernameStatus';
 
 const INPUT_CLASS = 'h-11 rounded-lg border border-white/10 bg-[#101012] px-4 text-sm outline-none focus:border-noir-gold';
 
-export function ProfileForm({ onCancel, onSaved, profile, submitLabel }: ProfileFormProps) {
+export function ProfileForm({ initialDisplayName = '', onCancel, onSaved, profile, submitLabel }: ProfileFormProps) {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [isAvatarRemoved, setIsAvatarRemoved] = useState(false);
@@ -29,7 +29,7 @@ export function ProfileForm({ onCancel, onSaved, profile, submitLabel }: Profile
     resolver: zodResolver(updateProfileSchema),
     defaultValues: {
       bio: profile?.bio ?? '',
-      displayName: profile?.display_name ?? '',
+      displayName: profile?.display_name ?? initialDisplayName,
       isPublic: profile?.is_public ?? true,
       username: profile?.username ?? '',
     },

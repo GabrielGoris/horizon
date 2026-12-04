@@ -28,6 +28,7 @@ const DiscoverListScreen = lazy(() => import('./screens/discoverListScreen').the
 const RecommendationNotifier = lazy(() => import('./components/RecommendationNotifier').then((module) => ({ default: module.RecommendationNotifier })))
 const FriendRequestNotifier = lazy(() => import('./components/FriendRequestNotifier').then((module) => ({ default: module.FriendRequestNotifier })))
 const SteamAutoSync = lazy(() => import('./components/SteamAutoSync').then((module) => ({ default: module.SteamAutoSync })))
+const ProfileOnboarding = lazy(() => import('./components/ProfileOnboarding').then((module) => ({ default: module.ProfileOnboarding })))
 const ShareTargetHandler = lazy(() => import('./components/ShareTargetHandler').then((module) => ({ default: module.ShareTargetHandler })))
 
 function CustomLibraryRoute({ userEmail }: { userEmail?: string }) {
@@ -147,6 +148,7 @@ function App() {
       {session && <Suspense fallback={null}><FriendRequestNotifier key={session.user.id} session={session} /></Suspense>}
       {session && <Suspense fallback={null}><RecommendationNotifier key={session.user.id} session={session} /></Suspense>}
       {session && <Suspense fallback={null}><SupporterGuard key={session.user.id} /></Suspense>}
+      {session && <Suspense fallback={null}><ProfileOnboarding key={session.user.id} session={session} /></Suspense>}
       {session && Capacitor.getPlatform() === 'android' && <Suspense fallback={null}><ShareTargetHandler key={session.user.id} /></Suspense>}
       <ConnectionStatus />
       <AppUpdateDialog />
