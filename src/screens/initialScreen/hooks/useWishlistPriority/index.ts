@@ -43,7 +43,7 @@ export function useWishlistPriority({ refreshMedia }: UseWishlistPriorityParams)
     }
   }, [loadWishlist, notify]);
 
-  const confirmWishlistPosition = useCallback(async (position: number) => {
+  const confirmWishlistPosition = useCallback(async (position: number, removedIds: string[] = []) => {
     if (!mediaToPrioritize) return;
 
     const wishlistCollection = wishlistItems.some((item) => item.id === mediaToPrioritize.id)
@@ -52,7 +52,7 @@ export function useWishlistPriority({ refreshMedia }: UseWishlistPriorityParams)
 
     setIsSavingWishlist(true);
     try {
-      await moveMediaToWishlist(wishlistCollection, mediaToPrioritize, position);
+      await moveMediaToWishlist(wishlistCollection, mediaToPrioritize, position, removedIds);
       await Promise.all([refreshMedia(), loadWishlist(mediaToPrioritize.type)]);
     } catch (error) {
       console.error(error);

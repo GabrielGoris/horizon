@@ -279,7 +279,7 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
 
   return (
     <div className="flex h-[100dvh] w-full overflow-hidden bg-noir-base font-sans text-white">
-      <Sidebar mainCategories={categoryNavigation.mainSidebarCategories} secondaryCategories={categoryNavigation.secondarySidebarCategories} onAddCategory={customLibrary.openNewCategory} isMobileMenuOpen={isMobileMenuOpen} onMobileMenuOpenChange={setIsMobileMenuOpen} />
+      <Sidebar mainCategories={categoryNavigation.mainSidebarCategories} secondaryCategories={categoryNavigation.secondarySidebarCategories} onAddCategory={customLibrary.openNewCategory} onLibraryClick={() => setSearchQuery((current) => current ? "" : current)} isMobileMenuOpen={isMobileMenuOpen} onMobileMenuOpenChange={setIsMobileMenuOpen} />
 
       <div className="relative flex h-full min-w-0 flex-1 flex-col">
         <Header

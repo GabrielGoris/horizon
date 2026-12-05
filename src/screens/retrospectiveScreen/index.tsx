@@ -2,11 +2,17 @@ import { Award, Clock, MessageSquareText, Send, Share2, Star, Trophy } from "luc
 import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 import { AppLayout } from "../../components/AppLayout";
+import { DeleteMediaDialog } from "../../components/DeleteMediaDialog";
+import { MediaDossier } from "../../components/MediaDossier";
 import { SupporterGate } from "../../components/SupporterGate";
 import { useToast } from "../../components/ToastProvider/hooks/useToast";
 import { useHighlightSignals } from "../../hooks/useHighlightSignals";
+import { useMediaEditor } from "../../hooks/useMediaEditor";
 import { useMyLibrary } from "../../hooks/useMyLibrary";
 import { useSupporter } from "../../hooks/useSupporter";
+import { deleteMedia } from "../../services/mediaService";
+import type { MediaItem } from "../../types";
+import { notifyLibraryUpdated } from "../../utils/libraryEvents";
 import { computeRetrospective, getRetrospectiveYears } from "../../utils/libraryStats";
 import type { HighlightReason } from "../../utils/libraryStats";
 import { resizeTmdbImage, retryWithTmdbFallback } from "../../utils/mediaImages";
@@ -37,6 +43,24 @@ export function RetrospectiveScreen() {
   const signals = useHighlightSignals(isSupporter);
   const years = useMemo(() => getRetrospectiveYears(library.items), [library.items]);
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
+  const mediaEditor = useMediaEditor();
+  const [mediaToDelete, setMediaToDelete] = useState<MediaItem | null>(null);
+  const [isDeletingMedia, setIsDeletingMedia] = useState(false);
+
+  const handleDeleteMedia = async () => {
+    if (!mediaToDelete) return;
+    setIsDeletingMedia(true);
+    try {
+      await deleteMedia(mediaToDelete);
+      mediaEditor.closeMedia();
+      setMediaToDelete(null);
+      notifyLibraryUpdated();
+    } catch (error) {
+      notify({ tone: "error", title: "Não foi possível remover", message: error instanceof Error ? error.message : "Tente novamente." });
+    } finally {
+      setIsDeletingMedia(false);
+    }
+  };
   const year = selectedYear ?? years.find((candidate) => candidate === new Date().getFullYear()) ?? years[0] ?? new Date().getFullYear();
   const retrospective = useMemo(() => computeRetrospective(library.items, year, signals), [library.items, year, signals]);
   const { highlights, stats } = retrospective;
@@ -155,25 +179,56 @@ export function RetrospectiveScreen() {
               <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">As que mais marcaram</p>
               <ol className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-5">
                 {highlights.map(({ item, reasons }, index) => (
-                  <li key={item.id} className="flex flex-col gap-2">
-                    <span className="relative block aspect-[2/3] overflow-hidden bg-white/[0.04] shadow-lg shadow-black/40">
-                      {item.cover && <img src={resizeTmdbImage(item.cover, "w342")} alt="" loading="lazy" onError={retryWithTmdbFallback} className="h-full w-full object-cover" />}
-                      <span className="absolute left-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 font-mono text-[10px] font-bold text-noir-champagne">{index + 1}</span>
-                    </span>
-                    <span className="line-clamp-2 text-xs font-semibold text-white">{item.title}</span>
-                    {Number.parseFloat(item.rating) > 0 && (
-                      <span className="flex items-center gap-1 font-mono text-[10px] text-noir-champagne"><Star size={10} className="fill-noir-gold text-noir-gold" />{item.rating}</span>
-                    )}
-                    {reasons.slice(0, 2).map((reason) => {
-                      const { icon, label } = describeReason(reason);
-                      return <span key={reason.kind} className="flex items-center gap-1 text-[10px] leading-tight text-neutral-400"><span className="shrink-0 text-noir-gold">{icon}</span>{label}</span>;
-                    })}
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => void mediaEditor.openMedia({ id: item.id })}
+                      className="group flex w-full flex-col gap-2 text-left transition-transform hover:-translate-y-0.5"
+                    >
+                      <span className="relative block aspect-[2/3] overflow-hidden bg-white/[0.04] shadow-lg shadow-black/40 ring-1 ring-white/5 transition group-hover:ring-noir-gold/50">
+                        {item.cover && <img src={resizeTmdbImage(item.cover, "w342")} alt="" loading="lazy" onError={retryWithTmdbFallback} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />}
+                        <span className="absolute left-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 font-mono text-[10px] font-bold text-noir-champagne">{index + 1}</span>
+                      </span>
+                      <span className="line-clamp-2 text-xs font-semibold text-white transition-colors group-hover:text-noir-champagne">{item.title}</span>
+                      {Number.parseFloat(item.rating) > 0 && (
+                        <span className="flex items-center gap-1 font-mono text-[10px] text-noir-champagne"><Star size={10} className="fill-noir-gold text-noir-gold" />{item.rating}</span>
+                      )}
+                      {reasons.slice(0, 2).map((reason) => {
+                        const { icon, label } = describeReason(reason);
+                        return <span key={reason.kind} className="flex items-center gap-1 text-[10px] leading-tight text-neutral-400"><span className="shrink-0 text-noir-gold">{icon}</span>{label}</span>;
+                      })}
+                    </button>
                   </li>
                 ))}
               </ol>
             </section>
           )}
         </div>
+      )}
+
+      {mediaEditor.selectedMedia && (
+        <MediaDossier
+          item={mediaEditor.selectedMedia}
+          onClose={mediaEditor.closeMedia}
+          onComplete={mediaEditor.handleCompleteMedia}
+          onDelete={setMediaToDelete}
+          onDetailsChange={mediaEditor.handleUpdateMediaDetails}
+          onMetaChange={mediaEditor.handleUpdateMediaMeta}
+          onRatingChange={mediaEditor.handleUpdateMediaRating}
+          onStatusChange={mediaEditor.handleUpdateMediaStatus}
+          onSaveAudiovisualCompletion={mediaEditor.handleSaveAudiovisualCompletion}
+          onSaveBookCompletion={mediaEditor.handleSaveBookCompletion}
+          onSaveGameCompletion={mediaEditor.handleSaveGameCompletion}
+        />
+      )}
+
+      {mediaToDelete && (
+        <DeleteMediaDialog
+          item={mediaToDelete}
+          isDeleting={isDeletingMedia}
+          onCancel={() => { if (!isDeletingMedia) setMediaToDelete(null); }}
+          onConfirm={handleDeleteMedia}
+        />
       )}
     </AppLayout>
   );

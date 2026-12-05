@@ -21,6 +21,7 @@ export interface SidebarProps {
   mainCategories: SidebarCategory[];
   secondaryCategories?: SidebarCategory[];
   onAddCategory?: () => void;
+  onLibraryClick?: () => void;
   isMobileMenuOpen?: boolean;
   onMobileMenuOpenChange?: (isOpen: boolean) => void;
 }
@@ -33,4 +34,5 @@ export interface SidebarItemProps {
   activeVariant?: 'primary' | 'secondary';
   badge?: number;
   collapsed?: boolean;
+  onClick?: () => void;
 }

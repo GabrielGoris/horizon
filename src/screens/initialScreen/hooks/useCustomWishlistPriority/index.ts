@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useToast } from "../../../../components/ToastProvider/hooks/useToast";
 import { fetchCustomWishlist, saveCustomWishlistPositions } from "../../../../services/customLibraryService";
-import { buildPriorityPreview, getPreviewUpdates, getRemovalUpdates } from "../../../../services/wishlistService";
+import { buildPriorityPreview, getPreviewUpdates, getRemovalUpdates, withRemovedUpdates } from "../../../../services/wishlistService";
 import type { CustomEntry, CustomLibraryCategory, CustomPriorityItem } from "../../../../types/customLibrary";
 import { toCustomPriorityItem } from "../../../../utils/customLibrary/priority";
 import type { UseCustomWishlistPriorityParams } from "../types";
@@ -48,13 +48,16 @@ export function useCustomWishlistPriority({ onChanged }: UseCustomWishlistPriori
     }
   }, [loadWishlist, notify]);
 
-  const confirmPosition = useCallback(async (position: number) => {
+  const confirmPosition = useCallback(async (position: number, removedIds: string[] = []) => {
     if (!entryToPrioritize) return;
 
     setIsSaving(true);
     try {
-      const preview = buildPriorityPreview(dialogCollection, entryToPrioritize, position);
-      await saveCustomWishlistPositions(getPreviewUpdates(preview));
+      const filteredCollection = removedIds.length
+        ? dialogCollection.filter((entry) => entry.id === entryToPrioritize.id || !removedIds.includes(entry.id))
+        : dialogCollection;
+      const preview = buildPriorityPreview(filteredCollection, entryToPrioritize, position);
+      await saveCustomWishlistPositions(withRemovedUpdates(preview, removedIds));
       await Promise.all([onChanged(), loadWishlist(entryToPrioritize.category)]);
     } catch (error) {
       console.error(error);
