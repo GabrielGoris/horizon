@@ -11,6 +11,7 @@ export function WishlistOverlays({ customWishlist, mediaWishlist }: WishlistOver
           isSaving={mediaWishlist.isSavingWishlist}
           onCancel={mediaWishlist.cancelWishlistPriority}
           onConfirm={mediaWishlist.confirmWishlistPosition}
+          onRemoveItem={mediaWishlist.removeWishlistItem}
         />
       )}
       {mediaWishlist.managedWishlistType && !mediaWishlist.mediaToPrioritize && (
@@ -29,6 +30,7 @@ export function WishlistOverlays({ customWishlist, mediaWishlist }: WishlistOver
           isSaving={customWishlist.isSaving}
           onCancel={customWishlist.cancel}
           onConfirm={customWishlist.confirmPosition}
+          onRemoveItem={customWishlist.removeItem}
         />
       )}
       {customWishlist.managedCategory && !customWishlist.entryToPrioritize && (

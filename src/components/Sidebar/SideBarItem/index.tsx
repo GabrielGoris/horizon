@@ -10,6 +10,7 @@ export function SidebarItem({
   activeVariant = 'secondary',
   badge = 0,
   collapsed = false,
+  onClick,
 }: SidebarItemProps) {
   const baseClass = `relative flex h-[44px] shrink-0 items-center rounded-lg text-[12px] font-semibold uppercase tracking-[0.07em] transition-colors duration-150 ${collapsed ? "mx-auto w-[44px] justify-center" : "w-full gap-3 px-[18px]"}`;
 
@@ -20,6 +21,7 @@ export function SidebarItem({
     <NavLink
       to={to}
       end={end}
+      onClick={onClick}
       title={collapsed ? label : undefined}
       aria-label={collapsed ? label : undefined}
       className={({ isActive }) => {

@@ -38,6 +38,7 @@ export function WishlistPriorityDialog<T extends PriorityItem>({
   onRemoveItem,
 }: WishlistPriorityDialogProps<T>) {
   const isManagingList = !item;
+  const [stagedRemovedIds, setStagedRemovedIds] = useState<string[]>([]);
   const [selectedPosition, setSelectedPosition] = useState(() => {
     if (!item) return 1;
 
@@ -47,10 +48,18 @@ export function WishlistPriorityDialog<T extends PriorityItem>({
 
     return Math.min(getPriorityItems(collection).length + 1, WISHLIST_LIMIT);
   });
-  const wishlistItems = getPriorityItems(collection);
-  const preview = item ? buildPriorityPreview(collection, item, selectedPosition) : null;
+  const effectiveCollection = isManagingList
+    ? collection
+    : collection.filter((entry) => !stagedRemovedIds.includes(entry.id));
+  const wishlistItems = getPriorityItems(effectiveCollection);
+  const preview = item ? buildPriorityPreview(effectiveCollection, item, selectedPosition) : null;
   const previewItems = preview?.items ?? wishlistItems;
   const previewPosition = preview?.targetPosition ?? selectedPosition;
+  const handleRemoveItem = isManagingList
+    ? onRemoveItem
+    : (target: T) => {
+        setStagedRemovedIds((current) => current.includes(target.id) ? current : [...current, target.id]);
+      };
 
   return (
     <div className="fixed inset-0 z-[75] flex items-center justify-center bg-black/75 px-5 backdrop-blur-[6px]">
@@ -115,7 +124,7 @@ export function WishlistPriorityDialog<T extends PriorityItem>({
             isSaving={isSaving}
             onPositionPreview={setSelectedPosition}
             onMoveItem={onMoveItem}
-            onRemoveItem={onRemoveItem}
+            onRemoveItem={handleRemoveItem}
           />
 
           {preview?.removedItem && (
@@ -138,7 +147,7 @@ export function WishlistPriorityDialog<T extends PriorityItem>({
             type="button"
             onClick={() => {
               if (item) {
-                void onConfirm?.(previewPosition);
+                void onConfirm?.(previewPosition, stagedRemovedIds);
                 return;
               }
 

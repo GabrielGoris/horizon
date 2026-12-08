@@ -103,15 +103,35 @@ export function getRemovalUpdates<T extends PriorityItem>(collection: T[], item:
   return updates;
 }
 
-export async function saveWishlistPreview(preview: WishlistPreview) {
-  await getCurrentUserId();
-  await saveWishlistPositions(getPreviewUpdates(preview));
+export function withRemovedUpdates<T extends PriorityItem>(
+  preview: PriorityPreview<T>,
+  removedIds: string[] = []
+): WishlistPositionUpdate[] {
+  const updates = getPreviewUpdates(preview);
+  const handled = new Set(updates.map((u) => u.id));
+
+  for (const id of removedIds) {
+    if (!handled.has(id)) {
+      updates.push({ id, position: null, added_at: null });
+      handled.add(id);
+    }
+  }
+
+  return updates;
 }
 
-export async function moveMediaToWishlist(collection: MediaItem[], item: MediaItem, position: number) {
-  const preview = buildWishlistPreview(collection, item, position);
+export async function saveWishlistPreview(preview: WishlistPreview, removedIds: string[] = []) {
+  await getCurrentUserId();
+  await saveWishlistPositions(withRemovedUpdates(preview, removedIds));
+}
 
-  await saveWishlistPreview(preview);
+export async function moveMediaToWishlist(collection: MediaItem[], item: MediaItem, position: number, removedIds: string[] = []) {
+  const filteredCollection = removedIds.length
+    ? collection.filter((entry) => entry.id === item.id || !removedIds.includes(entry.id))
+    : collection;
+  const preview = buildWishlistPreview(filteredCollection, item, position);
+
+  await saveWishlistPreview(preview, removedIds);
 
   return preview;
 }
