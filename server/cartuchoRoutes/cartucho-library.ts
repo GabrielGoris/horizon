@@ -1,8 +1,17 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { ServerResponse } from "node:http";
+import {
+  compactTitle,
+  durationToHours,
+  getTitleSearchVariants,
+  isRecompDescription,
+  pickIgdbMatch,
+  secondsToHours,
+  shouldRaisePlaytime,
+} from "../cartuchoMetadata.js";
+import { getHltbCampaignHoursByGames } from "../hltb.js";
 import type { ApiRequest } from "../http.js";
 import { readJsonBody, sendJson } from "../http.js";
-import { normalizeTitle } from "../steam.js";
 import { authenticateRequest, getSupabaseServerClients } from "../supabaseAdmin.js";
 
 if (!process.env.VERCEL) {
@@ -28,10 +37,12 @@ export type CartuchoSyncGame = {
 type ExistingGame = {
   added_at: string | null;
   backdrop: string | null;
+  campaign_hours: number | string | null;
   category: string | null;
   cover: string | null;
   creator: string | null;
   description: string | null;
+  enrichment_checked_at: string | null;
   external_id: string | null;
   hidden_at: string | null;
   id: string;
@@ -51,9 +62,15 @@ type CartuchoConnectionRow = {
 };
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const IGDB_PER_SYNC = 15;
+const HLTB_PER_SYNC = 6;
+const RECHECK_MS = 7 * 24 * 3600_000;
 
 let igdbToken = "";
 let igdbTokenExp = 0;
+let igdbLastCall = 0;
 
 async function getIgdbAuth(): Promise<{ clientId: string; token: string } | null> {
   const clientId = (process.env.IGDB_CLIENT_ID || process.env.VITE_IGDB_CLIENT_ID || "").trim();
@@ -77,7 +94,31 @@ async function getIgdbAuth(): Promise<{ clientId: string; token: string } | null
   }
 }
 
+async function igdbRequest<T>(endpoint: string, body: string, auth: { clientId: string; token: string }): Promise<T | null> {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const wait = igdbLastCall + 280 - Date.now();
+    if (wait > 0) await sleep(wait);
+    igdbLastCall = Date.now();
+    try {
+      const r = await fetch(`https://api.igdb.com/v4/${endpoint}`, {
+        method: "POST",
+        headers: { "Client-ID": auth.clientId, Authorization: `Bearer ${auth.token}`, Accept: "application/json" },
+        body,
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (r.ok) return await r.json() as T;
+      if (r.status !== 429 && r.status < 500) return null;
+    } catch {
+      if (attempt === 2) return null;
+    }
+    await sleep(700 * (attempt + 1));
+  }
+  return null;
+}
+
 type IgdbLookup = {
+  backdrop: string | null;
+  campaignHours: number | null;
   category: string | null;
   cover: string | null;
   description: string | null;
@@ -87,78 +128,102 @@ type IgdbLookup = {
 
 type IgdbGameRow = {
   alternative_names?: { name?: string }[];
+  artworks?: { image_id?: string }[];
   cover?: { image_id?: string };
   first_release_date?: number;
   genres?: { name?: string }[];
+  id?: number;
   involved_companies?: { developer?: boolean; publisher?: boolean; company?: { name?: string } }[];
   name?: string;
+  screenshots?: { image_id?: string }[];
   storyline?: string;
   summary?: string;
 };
 
-function pickBestIgdbRow(rows: IgdbGameRow[], title: string): IgdbGameRow | null {
-  const norm = normalizeTitle(title);
-  const tokens = norm.split(" ").filter(Boolean);
+const IGDB_FIELDS = "fields id,name,alternative_names.name,cover.image_id,artworks.image_id,screenshots.image_id,first_release_date,summary,storyline,genres.name,involved_companies.company.name,involved_companies.developer,involved_companies.publisher";
 
-  return rows
-    .map((row) => {
-      const names = [row.name, ...(row.alternative_names?.map((a) => a.name) ?? [])]
-        .filter((name): name is string => Boolean(name))
-        .map(normalizeTitle);
-      const exact = names.some((name) => name === norm);
-      const tokenMatches = tokens.filter((token) => names.some((name) => name.includes(token))).length;
-      const hasCover = row.cover?.image_id ? 1 : 0;
-
-      return { row, score: (exact ? 1_000 : 0) + tokenMatches * 100 + hasCover * 10 };
-    })
-    .sort((a, b) => b.score - a.score)[0]?.row ?? null;
+async function findIgdbGame(title: string, auth: { clientId: string; token: string }): Promise<IgdbGameRow | null> {
+  for (const variant of getTitleSearchVariants(title)) {
+    const q = variant.replace(/["\\]/g, " ").trim();
+    const rows = await igdbRequest<IgdbGameRow[]>("games", `search "${q}"; ${IGDB_FIELDS}; limit 10;`, auth);
+    const match = Array.isArray(rows) ? pickIgdbMatch(rows, title) ?? pickIgdbMatch(rows, variant) : null;
+    if (match) return match;
+  }
+  return null;
 }
 
-async function lookupIgdbMeta(title: string, auth: { clientId: string; token: string }): Promise<IgdbLookup | null> {
-  const q = title.replace(/["\\]/g, " ").trim();
-  if (!q) return null;
-  try {
-    const r = await fetch("https://api.igdb.com/v4/games", {
-      method: "POST",
-      headers: {
-        "Client-ID": auth.clientId,
-        Authorization: `Bearer ${auth.token}`,
-        Accept: "application/json",
-      },
-      body: `search "${q}"; fields name,alternative_names.name,cover.image_id,first_release_date,summary,storyline,genres.name,involved_companies.company.name,involved_companies.developer,involved_companies.publisher; limit 5;`,
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!r.ok) return null;
-    const rows = await r.json() as IgdbGameRow[];
-    if (!Array.isArray(rows) || !rows.length) return null;
-    const best = pickBestIgdbRow(rows, title);
-    if (!best) return null;
-    const imageId = best.cover?.image_id;
-    const developers = best.involved_companies
-      ?.filter((c) => c.developer && c.company?.name)
-      .map((c) => c.company!.name!)
-      .slice(0, 2) ?? [];
-    const publishers = best.involved_companies
-      ?.filter((c) => c.publisher && c.company?.name)
-      .map((c) => c.company!.name!)
-      .slice(0, 2) ?? [];
-    const dev = (developers.length ? developers : publishers).join(", ") || null;
-    const category = best.genres
-      ?.map((g) => g.name)
-      .filter((name): name is string => Boolean(name))
-      .slice(0, 3)
-      .join(", ") || null;
+function toIgdbLookup(best: IgdbGameRow): IgdbLookup {
+  const image = (size: string, id?: string) => (id ? `https://images.igdb.com/igdb/image/upload/${size}/${id}.jpg` : null);
+  const developers = best.involved_companies
+    ?.filter((c) => c.developer && c.company?.name)
+    .map((c) => c.company!.name!)
+    .slice(0, 2) ?? [];
+  const publishers = best.involved_companies
+    ?.filter((c) => c.publisher && c.company?.name)
+    .map((c) => c.company!.name!)
+    .slice(0, 2) ?? [];
+  const category = best.genres
+    ?.map((g) => g.name)
+    .filter((name): name is string => Boolean(name))
+    .slice(0, 3)
+    .join(", ") || null;
+  const art = best.artworks?.find((a) => a.image_id)?.image_id ?? best.screenshots?.find((s) => s.image_id)?.image_id;
 
-    return {
-      category,
-      cover: imageId ? `https://images.igdb.com/igdb/image/upload/t_cover_big/${imageId}.jpg` : null,
-      description: best.summary?.trim() || best.storyline?.trim() || null,
-      developer: dev,
-      year: best.first_release_date ? String(new Date(best.first_release_date * 1000).getUTCFullYear()) : null,
-    };
-  } catch {
-    return null;
+  return {
+    backdrop: image("t_1080p", art),
+    campaignHours: null,
+    category,
+    cover: image("t_cover_big", best.cover?.image_id),
+    description: best.summary?.trim() || best.storyline?.trim() || null,
+    developer: (developers.length ? developers : publishers).join(", ") || null,
+    year: best.first_release_date ? String(new Date(best.first_release_date * 1000).getUTCFullYear()) : null,
+  };
+}
+
+async function lookupIgdbMetaForGames(games: CartuchoSyncGame[]): Promise<Map<string, IgdbLookup>> {
+  const result = new Map<string, IgdbLookup>();
+  if (!games.length) return result;
+  const auth = await getIgdbAuth();
+  if (!auth) return result;
+
+  const igdbIdByGame = new Map<string, number>();
+  for (const game of games) {
+    const best = await findIgdbGame(game.title, auth);
+    if (!best) continue;
+    result.set(game.id, toIgdbLookup(best));
+    if (best.id) igdbIdByGame.set(game.id, best.id);
   }
+
+  const ids = [...new Set(igdbIdByGame.values())];
+  if (ids.length) {
+    const times = await igdbRequest<{ game_id?: number; hastily?: number; normally?: number }[]>(
+      "game_time_to_beats",
+      `fields game_id,hastily,normally; where game_id = (${ids.join(",")}); limit ${ids.length};`,
+      auth,
+    );
+    const byId = new Map((times ?? []).map((t) => [t.game_id, t]));
+    igdbIdByGame.forEach((igdbId, gameId) => {
+      const t = byId.get(igdbId);
+      const hours = secondsToHours(t?.normally || t?.hastily);
+      const meta = result.get(gameId);
+      if (meta && hours) meta.campaignHours = hours;
+    });
+  }
+
+  return result;
+}
+
+async function lookupHltbHours(games: { id: string; title: string; year: string | null }[]) {
+  const result = new Map<string, number>();
+  if (!games.length) return result;
+  const found = await getHltbCampaignHoursByGames(games.map((g, index) => ({ appId: index, title: g.title, releaseYear: g.year })))
+    .catch(() => new Map<number, string>());
+  found.forEach((duration, index) => {
+    const hours = durationToHours(duration);
+    const game = games[index];
+    if (game && hours) result.set(game.id, hours);
+  });
+  return result;
 }
 
 function getBearerToken(req: ApiRequest): string | null {
@@ -192,25 +257,53 @@ function getRecompMetadata(game: CartuchoSyncGame) {
   };
 }
 
+function keptDescription(game: CartuchoSyncGame, existing?: ExistingGame) {
+  const text = existing?.description?.trim();
+  if (!text || isRecompDescription(text)) return null;
+  if (text === getRecompMetadata(game).description) return null;
+  return text;
+}
+
+function hasCampaignHours(existing?: ExistingGame) {
+  const v = existing?.campaign_hours;
+  return v !== null && v !== undefined && String(v).trim() !== "";
+}
+
+function backdropIsCover(existing?: ExistingGame) {
+  return !existing?.backdrop || existing.backdrop === existing.cover || existing.backdrop.includes("/t_cover_big/");
+}
+
 function needsApiEnrichment(game: CartuchoSyncGame, existing?: ExistingGame) {
   if (!existing) return true;
+  const checkedAt = existing.enrichment_checked_at ? Date.parse(existing.enrichment_checked_at) : 0;
+  if (checkedAt && Date.now() - checkedAt < RECHECK_MS) return false;
   const recomp = getRecompMetadata(game);
   return (
     !existing.cover || existing.cover === recomp.cover ||
-    !existing.description || existing.description === recomp.description ||
+    !keptDescription(game, existing) ||
     !existing.creator || existing.creator === recomp.developer ||
     !existing.release_year || existing.release_year === recomp.year ||
-    !existing.category
+    !existing.category ||
+    !hasCampaignHours(existing) ||
+    backdropIsCover(existing)
   );
 }
 
-function toImportPayload(game: CartuchoSyncGame, userId: string, existing?: ExistingGame, igdb?: IgdbLookup) {
+function toImportPayload(
+  game: CartuchoSyncGame,
+  userId: string,
+  existing: ExistingGame | undefined,
+  igdb: IgdbLookup | undefined,
+  hltbHours: number | undefined,
+  checkedAt: string | null,
+) {
   const playMs = typeof game.playMs === "number" && Number.isFinite(game.playMs) ? Math.max(0, game.playMs) : 0;
   const addedAt = game.addedAt && Number.isFinite(game.addedAt)
     ? new Date(game.addedAt).toISOString().slice(0, 10)
     : new Date().toISOString().slice(0, 10);
   const recomp = getRecompMetadata(game);
   const cover = pickField(existing?.cover, igdb?.cover, recomp.cover);
+  const backdrop = !backdropIsCover(existing) ? existing!.backdrop : igdb?.backdrop ?? existing?.backdrop ?? igdb?.cover ?? null;
 
   return {
     user_id: userId,
@@ -221,11 +314,13 @@ function toImportPayload(game: CartuchoSyncGame, userId: string, existing?: Exis
     director: null,
     category: existing?.category || igdb?.category || null,
     cover,
-    backdrop: existing?.backdrop ?? igdb?.cover ?? null,
+    backdrop,
     release_year: pickField(existing?.release_year, igdb?.year, recomp.year),
+    campaign_hours: hasCampaignHours(existing) ? existing!.campaign_hours : igdb?.campaignHours ?? hltbHours ?? null,
     added_at: existing?.added_at ?? addedAt,
     meta: existing?.meta || game.platformName?.trim() || "Cartucho",
-    description: pickField(existing?.description, igdb?.description, recomp.description),
+    description: keptDescription(game, existing) || igdb?.description || null,
+    enrichment_checked_at: checkedAt ?? existing?.enrichment_checked_at ?? null,
     source: "cartucho",
     external_id: game.id,
   };
@@ -241,7 +336,7 @@ async function synchronizeCartuchoLibrary(
 
   const { data: existingRows, error: existingError } = await adminClient
     .from("media_items")
-    .select("id, title, status, creator, category, cover, backdrop, release_year, added_at, meta, description, source, external_id, hidden_at")
+    .select("id, title, status, creator, category, cover, backdrop, release_year, campaign_hours, added_at, meta, description, source, external_id, enrichment_checked_at, hidden_at")
     .eq("user_id", userId)
     .eq("type", "games");
 
@@ -253,53 +348,65 @@ async function synchronizeCartuchoLibrary(
       .filter((g) => g.source === "cartucho" && g.external_id)
       .map((g) => [g.external_id as string, g]),
   );
-  const existingByTitle = new Map(existingGames.map((g) => [normalizeTitle(g.title), g]));
-  const linkedManually = new Map<string, ExistingGame>();
-  const claimedManualIds = new Set<string>();
+  const otherByTitle = new Map<string, ExistingGame>();
+  for (const g of existingGames) {
+    if (g.source === "cartucho") continue;
+    const key = compactTitle(g.title);
+    if (key && !otherByTitle.has(key)) otherByTitle.set(key, g);
+  }
+
+  const linkedToExisting = new Map<string, ExistingGame>();
+  const duplicatesToRemove: string[] = [];
 
   for (const game of games) {
-    if (existingByExternalId.has(game.id)) continue;
-    const titleMatch = existingByTitle.get(normalizeTitle(game.title));
-    if (!titleMatch || titleMatch.source || titleMatch.external_id || claimedManualIds.has(titleMatch.id)) continue;
+    const titleMatch = otherByTitle.get(compactTitle(game.title));
+    if (!titleMatch || [...linkedToExisting.values()].some((row) => row.id === titleMatch.id)) continue;
+    const ownRow = existingByExternalId.get(game.id);
 
-    const { error } = await adminClient
-      .from("media_items")
-      .update({
-        source: "cartucho",
-        external_id: game.id,
-        cover: titleMatch.cover || getSafeImageUrl(game.coverUrl),
-        meta: titleMatch.meta || game.platformName?.trim() || "Cartucho",
-      })
-      .eq("id", titleMatch.id)
-      .eq("user_id", userId);
-
-    if (error) throw error;
-    linkedManually.set(game.id, { ...titleMatch, source: "cartucho", external_id: game.id });
-    claimedManualIds.add(titleMatch.id);
-  }
-
-  const discovered = games.filter((g) => !existingByExternalId.has(g.id) && !linkedManually.has(g.id));
-  const activeGames = games.filter((g) => !existingByExternalId.get(g.id)?.hidden_at);
-
-  const igdbMetaById = new Map<string, IgdbLookup>();
-  const needIgdb = activeGames
-    .filter((g) => !linkedManually.has(g.id) && needsApiEnrichment(g, existingByExternalId.get(g.id)))
-    .slice(0, 25);
-
-  if (needIgdb.length) {
-    const auth = await getIgdbAuth();
-    if (auth) {
-      for (let i = 0; i < needIgdb.length; i += 4) {
-        const batch = needIgdb.slice(i, i + 4);
-        const results = await Promise.all(batch.map(async (g) => [g.id, await lookupIgdbMeta(g.title, auth)] as const));
-        for (const [id, meta] of results) if (meta) igdbMetaById.set(id, meta);
-      }
+    if (!titleMatch.source && !titleMatch.external_id && !ownRow) {
+      const { error } = await adminClient
+        .from("media_items")
+        .update({
+          source: "cartucho",
+          external_id: game.id,
+          cover: titleMatch.cover || getSafeImageUrl(game.coverUrl),
+          meta: titleMatch.meta || game.platformName?.trim() || "Cartucho",
+        })
+        .eq("id", titleMatch.id)
+        .eq("user_id", userId);
+      if (error) throw error;
+    } else if (ownRow) {
+      if (ownRow.status === "complete" || ownRow.status === "dropped") continue;
+      duplicatesToRemove.push(ownRow.id);
     }
+
+    linkedToExisting.set(game.id, titleMatch);
   }
 
-  const payload = activeGames
-    .filter((g) => !linkedManually.has(g.id))
-    .map((g) => toImportPayload(g, userId, existingByExternalId.get(g.id), igdbMetaById.get(g.id)));
+  const discovered = games.filter((g) => !existingByExternalId.has(g.id) && !linkedToExisting.has(g.id));
+  const activeGames = games.filter((g) => !existingByExternalId.get(g.id)?.hidden_at);
+  const toImport = activeGames.filter((g) => !linkedToExisting.has(g.id));
+
+  const needIgdb = toImport
+    .filter((g) => needsApiEnrichment(g, existingByExternalId.get(g.id)))
+    .slice(0, IGDB_PER_SYNC);
+  const igdbMetaById = await lookupIgdbMetaForGames(needIgdb);
+  const needHltb = needIgdb
+    .filter((g) => !hasCampaignHours(existingByExternalId.get(g.id)) && !igdbMetaById.get(g.id)?.campaignHours)
+    .slice(0, HLTB_PER_SYNC)
+    .map((g) => ({ id: g.id, title: g.title, year: igdbMetaById.get(g.id)?.year ?? (g.year ? String(g.year) : null) }));
+  const hltbById = await lookupHltbHours(needHltb);
+  const checkedNow = new Date().toISOString();
+  const checkedIds = new Set(needIgdb.map((g) => g.id));
+
+  const payload = toImport.map((g) => toImportPayload(
+    g,
+    userId,
+    existingByExternalId.get(g.id),
+    igdbMetaById.get(g.id),
+    hltbById.get(g.id),
+    checkedIds.has(g.id) ? checkedNow : null,
+  ));
 
   const importedRows: { id: string; external_id: string }[] = [];
   for (let i = 0; i < payload.length; i += 200) {
@@ -312,20 +419,56 @@ async function synchronizeCartuchoLibrary(
   }
 
   const mediaIdByExternalId = new Map(importedRows.map((r) => [r.external_id, r.id]));
-  linkedManually.forEach((row, externalId) => mediaIdByExternalId.set(externalId, row.id));
+  linkedToExisting.forEach((row, externalId) => mediaIdByExternalId.set(externalId, row.id));
 
-  const completions = activeGames
-    .filter((g) => typeof g.playMs === "number" && g.playMs > 0 && mediaIdByExternalId.has(g.id))
-    .map((g) => ({
-      media_item_id: mediaIdByExternalId.get(g.id)!,
-      hours_played: Number(((g.playMs ?? 0) / 3_600_000).toFixed(2)),
-    }));
+  const playedHours = new Map<string, number>();
+  for (const g of activeGames) {
+    const mediaId = mediaIdByExternalId.get(g.id);
+    const hours = Number(((g.playMs ?? 0) / 3_600_000).toFixed(2));
+    if (mediaId && hours > 0) playedHours.set(mediaId, Math.max(hours, playedHours.get(mediaId) ?? 0));
+  }
+
+  const currentHours = new Map<string, number>();
+  const mediaIds = [...playedHours.keys()];
+  for (let i = 0; i < mediaIds.length; i += 200) {
+    const { data, error } = await adminClient
+      .from("game_completions")
+      .select("media_item_id, hours_played")
+      .in("media_item_id", mediaIds.slice(i, i + 200));
+    if (error) throw error;
+    for (const row of (data ?? []) as { media_item_id: string; hours_played: number | string | null }[]) {
+      currentHours.set(row.media_item_id, Number(row.hours_played) || 0);
+    }
+  }
+
+  const completions = [...playedHours]
+    .filter(([mediaId, hours]) => shouldRaisePlaytime(currentHours.get(mediaId), hours))
+    .map(([mediaId, hours]) => ({ media_item_id: mediaId, hours_played: hours }));
 
   for (let i = 0; i < completions.length; i += 200) {
     const { error } = await adminClient
       .from("game_completions")
       .upsert(completions.slice(i, i + 200), { onConflict: "media_item_id" });
     if (error) throw error;
+  }
+
+  if (duplicatesToRemove.length) {
+    await adminClient.from("game_completions").delete().in("media_item_id", duplicatesToRemove);
+    const { error } = await adminClient
+      .from("media_items")
+      .delete()
+      .in("id", duplicatesToRemove)
+      .eq("user_id", userId)
+      .eq("source", "cartucho");
+    if (error) {
+      console.warn("[cartucho-library] Could not remove duplicates, hiding them instead:", error);
+      await adminClient
+        .from("media_items")
+        .update({ hidden_at: new Date().toISOString() })
+        .in("id", duplicatesToRemove)
+        .eq("user_id", userId)
+        .eq("source", "cartucho");
+    }
   }
 
   const syncedAt = new Date().toISOString();
@@ -341,7 +484,7 @@ async function synchronizeCartuchoLibrary(
 
   return {
     added: discovered.length,
-    linked: linkedManually.size,
+    linked: linkedToExisting.size,
     syncedAt,
     total: games.length,
     updated: activeGames.filter((g) => existingByExternalId.has(g.id)).length,
