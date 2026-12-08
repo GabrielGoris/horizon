@@ -351,9 +351,11 @@ export async function findTmdbMovieForImport(title: string, year?: string): Prom
     .filter((candidate) => candidate.score > 0)
     .sort((first, second) => second.score - first.score)[0]?.item;
 
-  if (!best) return null;
+  return best ? findTmdbMovieById(best.id, title) : null;
+}
 
-  const details = await requestTmdb<TmdbDetails>(`movie/${best.id}`, new URLSearchParams({ language: "pt-BR", append_to_response: "credits" }));
+export async function findTmdbMovieById(id: number, fallbackTitle = ""): Promise<TmdbImportMatch | null> {
+  const details = await requestTmdb<TmdbDetails>(`movie/${id}`, new URLSearchParams({ language: "pt-BR", append_to_response: "credits" }));
   const mapped = mapTmdbDetails(details, "movie");
 
   return {
@@ -367,6 +369,6 @@ export async function findTmdbMovieForImport(title: string, year?: string): Prom
     meta: mapped.meta,
     releaseYear: mapped.releaseYear,
     runtimeMinutes: mapped.runtimeMinutes,
-    title: mapped.title || title,
+    title: mapped.title || fallbackTitle,
   };
 }

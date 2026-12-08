@@ -20,7 +20,7 @@ type ApiRequest = IncomingMessage & {
   body?: unknown;
 };
 type ApiResponse = ServerResponse;
-type CatalogProxyService = "books" | "brasil-api" | "google-books" | "hltb" | "igdb" | "itunes" | "steam" | "streaming-availability" | "tmdb" | "youtube";
+type CatalogProxyService = "books" | "brasil-api" | "goodreads" | "google-books" | "hltb" | "igdb" | "itunes" | "letterboxd" | "myanimelist" | "steam" | "streaming-availability" | "tmdb" | "youtube";
 
 type TwitchTokenResponse = {
   access_token: string;
@@ -109,7 +109,7 @@ async function pipeFetchResponse(res: ApiResponse, response: Response, cacheable
 }
 
 function isCatalogProxyService(value: string | null): value is CatalogProxyService {
-  return value === "books" || value === "brasil-api" || value === "google-books" || value === "hltb" || value === "igdb" || value === "itunes" || value === "steam" || value === "streaming-availability" || value === "tmdb" || value === "youtube";
+  return value === "books" || value === "brasil-api" || value === "goodreads" || value === "letterboxd" || value === "myanimelist" || value === "google-books" || value === "hltb" || value === "igdb" || value === "itunes" || value === "steam" || value === "streaming-availability" || value === "tmdb" || value === "youtube";
 }
 
 function getRequestParams(req: ApiRequest) {
@@ -166,6 +166,18 @@ function isAllowedEndpoint(service: CatalogProxyService, endpoint: string) {
 
   if (service === "brasil-api") {
     return /^isbn\/v1\/[0-9X]+$/i.test(path);
+  }
+
+  if (service === "letterboxd") {
+    return /^[A-Za-z0-9_]{1,40}\/rss\/$/.test(path);
+  }
+
+  if (service === "goodreads") {
+    return /^review\/list_rss\/\d{1,12}$/.test(path);
+  }
+
+  if (service === "myanimelist") {
+    return /^(animelist|mangalist)\/[A-Za-z0-9_-]{2,30}\/load\.json$/.test(path);
   }
 
   return path === "search.json"
@@ -412,6 +424,31 @@ async function fetchTmdb(req: ApiRequest, endpoint: string): Promise<ProxyFetchR
   return { response, error: "", statusCode: response.status };
 }
 
+const PUBLIC_FEED_HOSTS: Record<"goodreads" | "letterboxd" | "myanimelist", string> = {
+  goodreads: "https://www.goodreads.com/",
+  letterboxd: "https://letterboxd.com/",
+  myanimelist: "https://myanimelist.net/",
+};
+
+async function fetchPublicFeed(service: "goodreads" | "letterboxd" | "myanimelist", req: ApiRequest, endpoint: string): Promise<ProxyFetchResult> {
+  if (req.method !== "GET") {
+    return { response: null, error: `Metodo ${req.method} não permitido. Use GET.`, statusCode: 405 };
+  }
+
+  const response = await fetchWithRetry(new URL(endpoint, PUBLIC_FEED_HOSTS[service]), {
+    headers: {
+      Accept: service === "myanimelist" ? "application/json" : "application/rss+xml, application/xml, text/xml",
+      "User-Agent": "Mozilla/5.0 (compatible; Horizon/1.0; +https://horizon.app)",
+    },
+  });
+
+  if (response.status === 404) {
+    return { response: null, error: "Não encontramos esse perfil ou ele é privado.", statusCode: 404 };
+  }
+
+  return { response, error: "", statusCode: response.status };
+}
+
 async function fetchItunes(req: ApiRequest, endpoint: string): Promise<ProxyFetchResult> {
   if (req.method !== "GET") {
     return { response: null, error: `Metodo ${req.method} não permitido para iTunes. Use GET.`, statusCode: 405 };
@@ -555,6 +592,7 @@ async function fetchCatalogService(service: CatalogProxyService, req: ApiRequest
   if (service === "google-books") return fetchGoogleBooks(req, endpoint);
   if (service === "youtube") return fetchYoutube(req, endpoint);
   if (service === "brasil-api") return fetchBrasilApi(req, endpoint);
+  if (service === "goodreads" || service === "letterboxd" || service === "myanimelist") return fetchPublicFeed(service, req, endpoint);
 
   return fetchBooks(req, endpoint);
 }

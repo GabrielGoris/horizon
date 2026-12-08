@@ -3,7 +3,7 @@ import type { CreateMediaDTO } from "../../schemas/media";
 import { notifyLibraryUpdated } from "../../utils/libraryEvents";
 import { getFallbackBookCover } from "../bookCatalogService";
 import { bulkCreateMedia, fetchMedia, saveAudiovisualCompletion, saveBookCompletion, updateMediaRating, updateMediaStatus } from "../mediaService";
-import { findTmdbMovieForImport } from "../movieCatalogService";
+import { findTmdbMovieById, findTmdbMovieForImport } from "../movieCatalogService";
 import { fetchAniListLibrary, resolveMalEntries } from "./anilist";
 import { parseGoodreads } from "./parsers/goodreads";
 import { getLetterboxdFileKind, parseLetterboxd } from "./parsers/letterboxd";
@@ -59,7 +59,7 @@ export async function readGoodreadsFile(file: File) {
 }
 
 async function resolveLetterboxdEntry(entry: ImportEntry): Promise<ResolvedImportEntry> {
-  const match = await findTmdbMovieForImport(entry.title, entry.year).catch(() => null);
+  const match = await (entry.tmdbId ? findTmdbMovieById(entry.tmdbId, entry.title) : findTmdbMovieForImport(entry.title, entry.year)).catch(() => null);
   if (!match) return { ...entry, isMatched: false };
 
   return {
@@ -108,7 +108,7 @@ export async function resolveImportEntries(source: ImportSource, entries: Import
   report(total);
   return entries.map((entry) => ({
     ...entry,
-    cover: entry.isbn ? getFallbackBookCover(entry.isbn) : undefined,
+    cover: entry.cover || (entry.isbn ? getFallbackBookCover(entry.isbn) : undefined),
     creator: entry.author,
     isMatched: true,
   }));

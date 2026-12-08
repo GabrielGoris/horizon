@@ -1,7 +1,7 @@
 import { getApiUrl } from "../apiUrl";
 import { supabase } from "../../lib/supabase";
 
-export type CatalogProxyService = "books" | "brasil-api" | "google-books" | "hltb" | "igdb" | "itunes" | "steam" | "streaming-availability" | "tmdb" | "youtube";
+export type CatalogProxyService = "books" | "brasil-api" | "goodreads" | "google-books" | "hltb" | "igdb" | "itunes" | "letterboxd" | "myanimelist" | "steam" | "streaming-availability" | "tmdb" | "youtube";
 
 type CatalogRequestOptions = Omit<RequestInit, "signal"> & {
   searchParams?: URLSearchParams;
@@ -28,7 +28,25 @@ function getResponseMessage(content: string) {
   }
 }
 
-export async function requestCatalog<T>(
+export async function requestCatalogText(service: CatalogProxyService, endpoint: string, options: CatalogRequestOptions = {}) {
+  return requestCatalogRaw(service, endpoint, options);
+}
+
+export async function requestCatalog<T>(service: CatalogProxyService, endpoint: string, options: CatalogRequestOptions = {}) {
+  const content = await requestCatalogRaw(service, endpoint, options);
+
+  try {
+    return JSON.parse(content) as T;
+  } catch {
+    throw new Error(
+      content.trimStart().startsWith("<")
+        ? "O proxy local do catálogo retornou a aplicação em vez de dados."
+        : "O catálogo retornou uma resposta invalida."
+    );
+  }
+}
+
+async function requestCatalogRaw(
   service: CatalogProxyService,
   endpoint: string,
   options: CatalogRequestOptions = {}
@@ -73,15 +91,7 @@ export async function requestCatalog<T>(
       throw new Error(getResponseMessage(content) || "Não foi possivel consultar o catálogo agora.");
     }
 
-    try {
-      return JSON.parse(content) as T;
-    } catch {
-      throw new Error(
-        content.trimStart().startsWith("<")
-          ? "O proxy local do catálogo retornou a aplicação em vez de dados."
-          : "O catálogo retornou uma resposta invalida."
-      );
-    }
+    return content;
   } catch (error) {
     if (timedOut) {
       throw new Error("O catálogo demorou demais para responder.", { cause: error });

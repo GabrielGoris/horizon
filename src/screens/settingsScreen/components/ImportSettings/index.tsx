@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import type { ImportProgress } from "../../../../services/importService";
 import { ImportPreview } from "./components/ImportPreview";
 import { SourceCard } from "./components/SourceCard";
+import { SyncSection } from "./components/SyncSection";
 import { IMPORT_SOURCES } from "./consts";
 import { useImportFlow } from "./hooks/useImportFlow";
 
@@ -94,6 +95,8 @@ export function ImportSettings() {
           ))}
         </div>
       )}
+
+      <SyncSection />
     </div>
   );
 }

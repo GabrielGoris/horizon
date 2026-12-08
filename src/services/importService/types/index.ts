@@ -8,6 +8,7 @@ export type ImportEntry = {
   author?: string;
   bookFormat?: BookFormat;
   completedAt?: string;
+  cover?: string;
   isbn?: string;
   key: string;
   malId?: number;
@@ -16,6 +17,7 @@ export type ImportEntry = {
   rating?: number;
   status: MediaStatus;
   title: string;
+  tmdbId?: number;
   type: MediaType;
   volume?: number;
   year?: string;
