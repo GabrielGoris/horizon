@@ -1161,6 +1161,51 @@ export async function createMedia(data: CreateMediaDTO) {
   return createdMedia;
 }
 
+export type BulkMediaInput = {
+  completedAt?: string;
+  data: CreateMediaDTO;
+};
+
+export async function bulkCreateMedia(inputs: BulkMediaInput[]) {
+  const userId = await getCurrentUserId();
+  const rows = inputs.map(({ completedAt, data }) => ({
+    ...getCreateMediaPayload(data, userId),
+    completed_year: completedAt ? Number(completedAt.slice(0, 4)) : null,
+  }));
+  const { data: inserted, error } = await supabase.from("media_items").insert(rows).select("id");
+
+  if (error) throw error;
+
+  const ids = (inserted ?? []).map((row) => String((row as { id: string }).id));
+  const audiovisual: Array<Record<string, unknown>> = [];
+  const books: Array<Record<string, unknown>> = [];
+
+  inputs.forEach(({ completedAt, data }, index) => {
+    const mediaItemId = ids[index];
+    if (!mediaItemId || !completedAt || (data.status !== "complete" && data.status !== "dropped")) return;
+
+    const rating = toNullableNumber(data.rating);
+    if (data.type === "movies" || data.type === "animes") audiovisual.push({ media_item_id: mediaItemId, rating, watched_at: completedAt });
+    if (data.type === "books") books.push({ finished_at: completedAt, media_item_id: mediaItemId, pages: toNullableNumber(data.page_count), rating });
+  });
+
+  const completionErrors: string[] = [];
+
+  if (audiovisual.length) {
+    const { error: completionError } = await supabase.from("audiovisual_completions").upsert(audiovisual, { onConflict: "media_item_id" });
+    if (completionError) completionErrors.push(completionError.message);
+  }
+
+  if (books.length) {
+    const { error: completionError } = await supabase.from("book_completions").upsert(books, { onConflict: "media_item_id" });
+    if (completionError) completionErrors.push(completionError.message);
+  }
+
+  if (completionErrors.length) console.error("Não foi possível salvar as conclusões importadas.", completionErrors);
+
+  return { completionError: completionErrors[0] ?? null, created: ids.length };
+}
+
 export async function completeMedia(item: MediaItem) {
   const userId = await getCurrentUserId();
   const base = await captureOperationBase(userId, item.id, "complete");

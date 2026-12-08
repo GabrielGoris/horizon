@@ -141,7 +141,7 @@ function getAmazonCover(isbn: string) {
     : "";
 }
 
-function getFallbackBookCover(isbn: string) {
+export function getFallbackBookCover(isbn: string) {
   return getAmazonCover(isbn) || getIsbnCover(isbn);
 }
 

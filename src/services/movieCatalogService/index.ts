@@ -310,3 +310,63 @@ export function applyMovieCatalogDetails(movie: MovieCatalogDetails): Partial<Cr
     description: movie.description,
   };
 }
+
+export type TmdbImportMatch = {
+  backdrop: string;
+  category: string;
+  cover: string;
+  creator: string;
+  description: string;
+  director: string;
+  isAnime: boolean;
+  meta: string;
+  releaseYear: string;
+  runtimeMinutes: string;
+  title: string;
+};
+
+const MAKING_OF_PATTERN = /\b(making of|behind the scenes|bastidores)\b/i;
+
+function scoreImportCandidate(item: TmdbSearchItem, title: string, year?: string) {
+  const normalizedTitle = normalizeSearchText(title);
+  const candidateYear = Number((item.release_date ?? "").slice(0, 4));
+  const wantedYear = Number(year);
+  const sameTitle = [item.title, item.original_title].some((candidate) => candidate && normalizeSearchText(candidate) === normalizedTitle);
+  const yearGap = candidateYear && wantedYear ? Math.abs(candidateYear - wantedYear) : null;
+
+  if (!sameTitle && yearGap !== 0) return -1;
+  if (yearGap !== null && yearGap > 1) return -1;
+
+  return (sameTitle ? 100 : 0)
+    + (yearGap === 0 ? 40 : yearGap === 1 ? 20 : 0)
+    + Math.min(item.vote_count ?? 0, 5000) / 100
+    - (MAKING_OF_PATTERN.test(`${item.title ?? ""} ${item.original_title ?? ""}`) ? 200 : 0);
+}
+
+export async function findTmdbMovieForImport(title: string, year?: string): Promise<TmdbImportMatch | null> {
+  const data = await requestTmdb<TmdbSearchResponse>("search/multi", new URLSearchParams({ query: title, language: "en-US", include_adult: "false", page: "1" }));
+  const best = (data.results ?? [])
+    .filter((item) => item.media_type === "movie")
+    .map((item) => ({ item, score: scoreImportCandidate(item, title, year) }))
+    .filter((candidate) => candidate.score > 0)
+    .sort((first, second) => second.score - first.score)[0]?.item;
+
+  if (!best) return null;
+
+  const details = await requestTmdb<TmdbDetails>(`movie/${best.id}`, new URLSearchParams({ language: "pt-BR", append_to_response: "credits" }));
+  const mapped = mapTmdbDetails(details, "movie");
+
+  return {
+    backdrop: mapped.backdrop ?? "",
+    category: mapped.category,
+    cover: mapped.cover,
+    creator: mapped.creator,
+    description: mapped.description,
+    director: mapped.director,
+    isAnime: Boolean(details.genres?.some((genre) => genre.id === 16)) && details.original_language === "ja",
+    meta: mapped.meta,
+    releaseYear: mapped.releaseYear,
+    runtimeMinutes: mapped.runtimeMinutes,
+    title: mapped.title || title,
+  };
+}

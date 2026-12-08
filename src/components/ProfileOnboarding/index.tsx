@@ -20,6 +20,7 @@ export function ProfileOnboarding({ session }: { session: Session }) {
           <span className="font-serif text-[28px] font-extrabold italic leading-none text-noir-champagne lowercase">horizon<span className="text-noir-gold">.</span></span>
           <h1 id="profile-onboarding-title" className="mt-5 font-serif text-2xl font-extrabold text-white">Boas-vindas! Crie seu perfil</h1>
           <p className="mt-2 text-sm leading-6 text-neutral-400">Escolha seu @ e como quer aparecer. É assim que seus amigos encontram você, veem suas reviews e recebem suas recomendações. Dá para mudar tudo depois no seu perfil.</p>
+          <p className="mt-2 text-sm leading-6 text-neutral-500">Já usa Letterboxd, AniList, MyAnimeList ou Goodreads? Depois de criar o perfil, traga sua biblioteca em Configurações → Importar.</p>
         </div>
         <ProfileForm profile={null} initialDisplayName={getSuggestedName(session)} submitLabel="Começar" onSaved={() => undefined} />
       </section>

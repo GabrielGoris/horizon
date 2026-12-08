@@ -1,0 +1,45 @@
+import type { SourceDefinition } from "./types";
+
+export const IMPORT_SOURCES: SourceDefinition[] = [
+  {
+    accept: ".zip,.csv",
+    description: "Filmes assistidos, notas, datas do diário e watchlist.",
+    howTo: "No Letterboxd, abra Settings → Data → Export your data e envie o .zip baixado.",
+    id: "letterboxd",
+    kind: "file",
+    label: "Letterboxd",
+    link: "https://letterboxd.com/settings/data/",
+    multiple: true,
+    types: "Filmes",
+  },
+  {
+    description: "Animes e mangás com status, nota e data de conclusão.",
+    howTo: "Digite seu usuário do AniList. A lista precisa estar pública.",
+    id: "anilist",
+    kind: "username",
+    label: "AniList",
+    link: "https://anilist.co/settings/lists",
+    types: "Animes e mangás",
+  },
+  {
+    accept: ".xml,.gz",
+    description: "Animes e mangás com status, nota e data de conclusão.",
+    howTo: "No MyAnimeList, abra Export, exporte a lista de anime e a de mangá e envie os arquivos .xml.gz.",
+    id: "myanimelist",
+    kind: "file",
+    label: "MyAnimeList",
+    link: "https://myanimelist.net/panel.php?go=export",
+    multiple: true,
+    types: "Animes e mangás",
+  },
+  {
+    accept: ".csv",
+    description: "Livros lidos, lendo e quero ler, com nota e data de leitura.",
+    howTo: "No Goodreads, abra Import and export, clique em Export Library e envie o .csv.",
+    id: "goodreads",
+    kind: "file",
+    label: "Goodreads",
+    link: "https://www.goodreads.com/review/import",
+    types: "Livros",
+  },
+];

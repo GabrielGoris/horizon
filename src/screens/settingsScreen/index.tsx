@@ -1,10 +1,11 @@
-import { AlertTriangle, ArrowLeft, Bell, CreditCard, LayoutGrid, LogOut, Plug, Shield, Trash2, User, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Bell, CreditCard, Import, LayoutGrid, LogOut, Plug, Shield, Trash2, User, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useGoBack } from '../../hooks/useGoBack';
 import { getApiUrl } from '../../services/apiUrl';
 import { ConfirmationDialog } from '../../components/ConfirmationDialog';
 import { AccountMenu } from '../../components/Header/components/AccountMenu';
+import { ImportSettings } from './components/ImportSettings';
 import { LibrarySettings } from './components/LibrarySettings';
 import { PlanSettings } from './components/PlanSettings';
 import { SocialShortcuts } from './components/SocialShortcuts';
@@ -24,6 +25,7 @@ const settingsLinks = [
   { label: 'Biblioteca', icon: <LayoutGrid size={15} strokeWidth={2.3} />, to: '/settings/library' },
   { label: 'Segurança', icon: <Shield size={15} strokeWidth={2.3} />, to: '/settings/security' },
   { label: 'Integrações', icon: <Plug size={15} strokeWidth={2.3} />, to: '/settings/integrations' },
+  { label: 'Importar', icon: <Import size={15} strokeWidth={2.3} />, to: '/settings/import' },
   { label: 'Notificações', icon: <Bell size={15} strokeWidth={2.3} />, to: '/settings/notifications' },
   { label: 'Apoiador', icon: <CreditCard size={15} strokeWidth={2.3} />, to: '/settings/billing' },
 ];
@@ -40,7 +42,8 @@ export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
   const isIntegrationsSection = location.pathname === '/settings/integrations';
   const isNotificationsSection = location.pathname === '/settings/notifications';
   const isBillingSection = location.pathname === '/settings/billing';
-  const sectionTitle = isLibrarySection ? 'Biblioteca' : isSecuritySection ? 'Segurança' : isIntegrationsSection ? 'Integrações' : isNotificationsSection ? 'Notificações' : isBillingSection ? 'Apoiador' : 'Conta';
+  const isImportSection = location.pathname === '/settings/import';
+  const sectionTitle = isLibrarySection ? 'Biblioteca' : isSecuritySection ? 'Segurança' : isIntegrationsSection ? 'Integrações' : isImportSection ? 'Importar' : isNotificationsSection ? 'Notificações' : isBillingSection ? 'Apoiador' : 'Conta';
 
   const handleDeleteAccount = async (email: string, password: string) => {
     setIsDeletingAccount(true);
@@ -87,6 +90,8 @@ export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
                 ? 'Fortaleca sua senha e configure uma segunda etapa de verificação.'
                 : isIntegrationsSection
                   ? 'Conecte suas plataformas e mantenha sua biblioteca sincronizada.'
+                  : isImportSection
+                  ? 'Traga sua biblioteca do Letterboxd, AniList, MyAnimeList ou Goodreads. É grátis e não apaga nada do que você já tem.'
                   : isNotificationsSection
                     ? 'Defina como o Horizon deve avisar você sobre sua biblioteca.'
                     : isBillingSection
@@ -104,6 +109,8 @@ export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
               <SteamIntegrationSettings session={session} />
               <CartuchoIntegrationSettings session={session} />
             </div>
+          ) : isImportSection ? (
+            <ImportSettings />
           ) : isNotificationsSection ? (
             <NotificationSettings session={session} />
           ) : isBillingSection ? (
