@@ -28,6 +28,7 @@ import { toSupabaseDate } from "../../utils/date";
 import { notifyLibraryUpdated, notifyOfflineSyncIssues } from "../../utils/libraryEvents";
 import { isSameMedia } from "./helpers";
 import type { ExistingMediaIdentity, MediaPage, MediaPageCursor, MediaPageQuery } from "./types";
+import { t } from "../../i18n/index.ts";
 
 const MEDIA_PAGE_SIZE = 30;
 const MEDIA_SELECT = "*, audiovisual_completions(*), book_completions(*), game_completions(*)";
@@ -151,7 +152,7 @@ async function getCurrentUserId() {
   const { data, error } = await supabase.auth.getSession();
 
   if (error || !data.session?.user) {
-    throw new Error("Usuário não autenticado.");
+    throw new Error(t("errors.usuarioNaoAutenticado"));
   }
 
   return data.session.user.id;

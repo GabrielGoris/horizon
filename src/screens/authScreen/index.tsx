@@ -8,31 +8,32 @@ import { getAuthErrorMessage, getPasswordValidationMessage, MIN_PASSWORD_LENGTH 
 import { supabase } from '../../lib/supabase';
 import { getAuthRedirectUrl } from '../../lib/nativeAuth';
 import type { AuthMode } from './types';
+import { t } from '../../i18n/index.ts';
 
 const authCopy = {
   login: {
-    eyebrow: 'Acesso ao acervo',
-    title: 'Bem-vindo ao Horizon.',
-    description: 'Entre para organizar suas obras preferidas no seu acervo.',
-    submit: 'Entrar',
-    swapText: 'Ainda não tem conta?',
-    swapAction: 'Criar registro',
+    eyebrow: t("auth.acessoAoAcervo"),
+    title: t("auth.bemVindoAoHorizon"),
+    description: t("auth.entreParaOrganizarSuasObras"),
+    submit: t("auth.entrar"),
+    swapText: t("auth.aindaNaoTemConta"),
+    swapAction: t("auth.criarRegistro"),
   },
   register: {
-    eyebrow: 'Novo registro',
-    title: 'Bem-vindo ao Horizon.',
-    description: 'Crie sua conta para criar seu acervo e manter sua biblioteca sempre atualizada.',
-    submit: 'Registrar',
-    swapText: 'Já tem uma conta?',
-    swapAction: 'Fazer login',
+    eyebrow: t("auth.novoRegistro"),
+    title: t("auth.bemVindoAoHorizon"),
+    description: t("auth.crieSuaContaParaCriar"),
+    submit: t("auth.registrar"),
+    swapText: t("auth.jaTemUmaConta"),
+    swapAction: t("auth.fazerLogin"),
   },
   forgot: {
-    eyebrow: 'Recuperar acesso',
-    title: 'Redefina sua senha.',
-    description: 'Enviaremos um link seguro para o seu e-mail cadastrado.',
-    submit: 'Enviar link',
-    swapText: 'Lembrou sua senha?',
-    swapAction: 'Voltar ao login',
+    eyebrow: t("auth.recuperarAcesso"),
+    title: t("auth.redefinaSuaSenha"),
+    description: t("auth.enviaremosUmLinkSeguroPara"),
+    submit: t("auth.enviarLink"),
+    swapText: t("auth.lembrouSuaSenha"),
+    swapAction: t("auth.voltarAoLogin"),
   },
 } satisfies Record<AuthMode, Record<string, string>>;
 
@@ -83,7 +84,7 @@ export function AuthScreen() {
 
       if (password !== confirmPassword) {
         setIsSubmitting(false);
-        setErrorMessage('As senhas não coincidem.');
+        setErrorMessage(t("auth.asSenhasNaoCoincidem"));
         return;
       }
 
@@ -121,11 +122,11 @@ export function AuthScreen() {
     }
 
     if (mode === 'register') {
-      setFeedback('Se o cadastro for novo, enviaremos uma confirmação para o e-mail informado.');
+      setFeedback(t("auth.seOCadastroForNovo"));
     }
 
     if (mode === 'forgot') {
-      setFeedback('Se o e-mail estiver cadastrado, enviaremos um link de recuperação.');
+      setFeedback(t("auth.seOEMailEstiver"));
     }
   };
 
@@ -174,13 +175,13 @@ export function AuthScreen() {
 
         <div className="absolute bottom-14 left-12 right-12 max-w-[720px]">
           <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.32em] text-noir-gold">
-            Biblioteca pessoal
+            {t("auth.bibliotecaPessoal")}
           </p>
           <h1 className="max-w-[700px] font-serif text-[62px] font-black italic leading-[0.96] text-noir-champagne">
-            Seu backlog com memória e prioridade.
+            {t("auth.seuBacklogComMemoriaE")}
           </h1>
           <p className="mt-6 max-w-[620px] text-sm leading-7 text-neutral-400">
-            Um lugar para priorizar suas obras, sem deixar tudo virar uma lista solta.
+            {t("auth.umLugarParaPriorizarSuas")}
           </p>
         </div>
       </section>
@@ -204,14 +205,14 @@ export function AuthScreen() {
           <form noValidate onSubmit={handleSubmit} className="mt-9 flex flex-col gap-5">
             <label className="flex flex-col gap-2">
               <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-400">
-                E-mail
+                {t("auth.eMail")}
               </span>
               <input
                 autoFocus
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                placeholder="voce@horizon.app"
+                placeholder={t("auth.voceHorizonApp")}
                 required
                 autoComplete="email"
                 className="h-[52px] rounded-xl border border-white/10 bg-[#101012] px-4 text-[15px] font-semibold text-white outline-none transition-all placeholder:text-neutral-700 focus:border-noir-gold focus:ring-1 focus:ring-noir-gold"
@@ -222,14 +223,14 @@ export function AuthScreen() {
               <div className="flex flex-col gap-2">
                 <label className="flex flex-col gap-2">
                   <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-400">
-                    Senha
+                    {t("auth.senha")}
                   </span>
                   <span className="relative">
                     <input
                       type={showPassword ? 'text' : 'password'}
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
-                      placeholder={mode === 'register' ? `Minimo de ${MIN_PASSWORD_LENGTH} caracteres` : 'Sua senha'}
+                      placeholder={mode === 'register' ? t("auth.minChars", { min: MIN_PASSWORD_LENGTH }) : t("auth.suaSenha")}
                       required
                       minLength={mode === 'register' ? MIN_PASSWORD_LENGTH : 1}
                       autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
@@ -239,14 +240,14 @@ export function AuthScreen() {
                       type="button"
                       onClick={() => setShowPassword((isVisible) => !isVisible)}
                       className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-500 transition-colors hover:text-noir-champagne"
-                      aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                      aria-label={showPassword ? t("auth.ocultarSenha") : t("auth.mostrarSenha")}
                     >
                       {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
                   </span>
                   {mode === 'register' && (
                     <span className="text-xs leading-5 text-neutral-600">
-                      Use maiúscula, minúscula, número e símbolo.
+                      {t("auth.useMaiusculaMinusculaNumeroE")}
                     </span>
                   )}
                 </label>
@@ -256,7 +257,7 @@ export function AuthScreen() {
                     onClick={() => changeMode('forgot')}
                     className="self-end text-xs font-semibold text-noir-gold transition-colors hover:text-noir-champagne"
                   >
-                    Esqueci minha senha
+                    {t("auth.esqueciMinhaSenha")}
                   </button>
                 )}
               </div>
@@ -265,14 +266,14 @@ export function AuthScreen() {
             {mode === 'register' && (
               <label className="flex flex-col gap-2">
                 <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-400">
-                  Confirme sua senha
+                  {t("auth.confirmeSuaSenha")}
                 </span>
                 <span className="relative">
                   <input
                     type={showConfirmPassword ? 'text' : 'password'}
                     value={confirmPassword}
                     onChange={(event) => setConfirmPassword(event.target.value)}
-                    placeholder="Digite a senha novamente"
+                    placeholder={t("auth.digiteASenhaNovamente")}
                     required
                     minLength={MIN_PASSWORD_LENGTH}
                     autoComplete="new-password"
@@ -282,7 +283,7 @@ export function AuthScreen() {
                     type="button"
                     onClick={() => setShowConfirmPassword((isVisible) => !isVisible)}
                     className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-500 transition-colors hover:text-noir-champagne"
-                    aria-label={showConfirmPassword ? 'Ocultar confirmação de senha' : 'Mostrar confirmação de senha'}
+                    aria-label={showConfirmPassword ? t("auth.ocultarConfirmacaoDeSenha") : t("auth.mostrarConfirmacaoDeSenha")}
                   >
                     {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
@@ -295,7 +296,7 @@ export function AuthScreen() {
             {displayedError && (
               <div className="rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-200">
                 <p>{displayedError}</p>
-                {oauthError && Capacitor.isNativePlatform() && <p className="mt-2 break-words font-mono text-[10px] font-normal leading-4 text-red-100/75">Detalhe: {oauthError}</p>}
+                {oauthError && Capacitor.isNativePlatform() && <p className="mt-2 break-words font-mono text-[10px] font-normal leading-4 text-red-100/75">{t("auth.detail", { error: oauthError })}</p>}
               </div>
             )}
 
@@ -322,7 +323,7 @@ export function AuthScreen() {
                 className="flex h-[52px] items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-6 text-[11px] font-black uppercase tracking-[0.12em] text-noir-champagne transition-all hover:border-white/20 hover:bg-white/[0.045] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {isGoogleSubmitting ? <Loader2 size={17} className="animate-spin" /> : <FcGoogle size={18} />}
-                Entrar com Google
+                {t("auth.entrarComGoogle")}
               </button>
             )}
           </form>

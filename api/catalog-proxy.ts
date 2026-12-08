@@ -474,7 +474,8 @@ async function fetchStreamingAvailability(req: ApiRequest, endpoint: string): Pr
 
   const showId = getEndpointPath(endpoint).replace(/^shows\//, "");
   const url = new URL(`shows/${encodeURIComponent(showId)}`, "https://streaming-availability.p.rapidapi.com/");
-  url.searchParams.set("country", "br");
+  const requestedCountry = new URL(endpoint, "https://horizon.local").searchParams.get("country") ?? "br";
+  url.searchParams.set("country", /^[a-z]{2}$/i.test(requestedCountry) ? requestedCountry.toLowerCase() : "br");
   url.searchParams.set("series_granularity", "show");
   url.searchParams.set("output_language", "en");
 

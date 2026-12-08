@@ -1,54 +1,28 @@
+import { t } from "../../i18n/index.ts";
 import type { BaseMediaStatus, MediaFormat, MediaStatus, MediaType } from "../../types";
 
 const BASE_MEDIA_STATUS_OPTIONS: BaseMediaStatus[] = ["queue", "in_progress", "dropped", "complete"];
 
-export const mediaStatusLabels: Record<MediaStatus, string> = {
-  complete: "Finalizado",
-  dropped: "Dropado",
-  incomplete: "Incompleto",
-  in_progress: "Em andamento",
-  queue: "Na fila",
-  unplanned: "Não planejado",
-  want_to_buy: "Quero comprar",
-};
+function buildLabels(overrides: Partial<Record<MediaStatus, string>> = {}): Record<MediaStatus, string> {
+  return {
+    complete: t("status.complete"),
+    dropped: t("status.dropped"),
+    incomplete: t("status.incomplete"),
+    in_progress: t("status.in_progress"),
+    queue: t("status.queue"),
+    unplanned: t("status.unplanned"),
+    want_to_buy: t("status.want_to_buy"),
+    ...overrides,
+  };
+}
+
+export const mediaStatusLabels: Record<MediaStatus, string> = buildLabels();
 
 export const mediaStatusLabelsByType: Record<MediaType, Record<MediaStatus, string>> = {
-  animes: {
-    complete: "Assistido",
-    dropped: "Dropado",
-    incomplete: "Incompleto",
-    in_progress: "Assistindo",
-    queue: "Na fila",
-    unplanned: "Não planejado",
-    want_to_buy: "Quero comprar",
-  },
-  games: {
-    complete: "Finalizado",
-    dropped: "Dropado",
-    incomplete: "Incompleto",
-    in_progress: "Jogando",
-    queue: "Na fila",
-    unplanned: "Não planejado",
-    want_to_buy: "Quero comprar",
-  },
-  movies: {
-    complete: "Assistido",
-    dropped: "Dropado",
-    incomplete: "Incompleto",
-    in_progress: "Assistindo",
-    queue: "Na fila",
-    unplanned: "Não planejado",
-    want_to_buy: "Quero comprar",
-  },
-  books: {
-    complete: "Lido",
-    dropped: "Dropado",
-    incomplete: "Incompleto",
-    in_progress: "Lendo",
-    queue: "Na fila",
-    unplanned: "Não planejado",
-    want_to_buy: "Quero comprar",
-  },
+  animes: buildLabels({ complete: t("status.watched"), in_progress: t("status.watching") }),
+  games: buildLabels({ in_progress: t("status.playing") }),
+  movies: buildLabels({ complete: t("status.watched"), in_progress: t("status.watching") }),
+  books: buildLabels({ complete: t("status.read"), in_progress: t("status.reading") }),
 };
 
 export function getMediaStatusLabel(status: MediaStatus, type?: MediaType) {

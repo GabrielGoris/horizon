@@ -8,6 +8,7 @@ import { findInMyLibrary } from "../../services/libraryCopyService";
 import { fetchProfileLibrary } from "../../services/mediaService";
 import type { ReviewEntry } from "../../services/reviewService/types";
 import type { MediaItem } from "../../types";
+import { t } from "../../i18n/index.ts";
 
 type PreviewState = { authorName: string; isLoading: boolean; item: MediaItem; reviewId: string };
 
@@ -77,7 +78,7 @@ export function useReviewMediaOpener() {
   const sheet = preview ? (
     <MediaPreviewSheet
       actions={preview.isLoading
-        ? <span className="flex h-11 w-full animate-pulse items-center justify-center rounded-lg bg-white/[0.05] font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">Carregando</span>
+        ? <span className="flex h-11 w-full animate-pulse items-center justify-center rounded-lg bg-white/[0.05] font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">{t("social.carregando2")}</span>
         : <WantTooActions item={preview.item} />}
       context={<>{preview.authorName}: <strong className="text-noir-champagne">{getMediaStatusLabel(preview.item.status, preview.item.type)}</strong></>}
       isLoadingDetails={preview.isLoading}

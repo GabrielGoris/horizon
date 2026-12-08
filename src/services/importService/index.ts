@@ -11,6 +11,7 @@ import type { LetterboxdFiles } from "./parsers/letterboxd";
 import { parseMyAnimeList } from "./parsers/myanimelist";
 import { buildImportPlan } from "./plan";
 import type { ImportEntry, ImportPlan, ImportProgress, ImportResult, ImportSource, ResolvedImportEntry } from "./types";
+import { t } from "../../i18n/index.ts";
 
 const RESOLVE_CONCURRENCY = 4;
 const CREATE_CHUNK = 40;
@@ -40,7 +41,7 @@ export async function readLetterboxdFiles(files: File[]) {
   }
 
   if (!collected.watched && !collected.diary && !collected.ratings && !collected.watchlist) {
-    throw new Error("Não achamos watched.csv, diary.csv, ratings.csv ou watchlist.csv. Envie o .zip exportado do Letterboxd.");
+    throw new Error(t("errors.naoAchamosWatchedCsvDiary"));
   }
 
   return parseLetterboxd(collected);
@@ -48,13 +49,13 @@ export async function readLetterboxdFiles(files: File[]) {
 
 export async function readMyAnimeListFile(file: File) {
   const entries = parseMyAnimeList(await readText(file));
-  if (!entries.length) throw new Error("Esse arquivo não parece uma exportação do MyAnimeList (.xml ou .xml.gz).");
+  if (!entries.length) throw new Error(t("errors.esseArquivoNaoPareceUma"));
   return entries;
 }
 
 export async function readGoodreadsFile(file: File) {
   const entries = parseGoodreads(await readText(file));
-  if (!entries.length) throw new Error("Esse arquivo não parece uma exportação do Goodreads (.csv).");
+  if (!entries.length) throw new Error(t("errors.esseArquivoNaoPareceUma2"));
   return entries;
 }
 
@@ -181,11 +182,11 @@ export async function runImport(plan: ImportPlan, onProgress: ProgressHandler): 
       if (saved.completionError) {
         chunk
           .filter((entry) => entry.completedAt && (entry.status === "complete" || entry.status === "dropped"))
-          .forEach((entry) => result.failed.push({ message: `entrou, mas sem a data de conclusão (${saved.completionError})`, title: entry.title }));
+          .forEach((entry) => result.failed.push({ message: t("errors.importedWithoutDate", { error: saved.completionError }), title: entry.title }));
       }
     } catch (error) {
       console.error(error);
-      chunk.forEach((entry) => result.failed.push({ message: error instanceof Error ? error.message : "Erro ao salvar.", title: entry.title }));
+      chunk.forEach((entry) => result.failed.push({ message: error instanceof Error ? error.message : t("errors.erroAoSalvar"), title: entry.title }));
     }
 
     done += chunk.length;
@@ -198,7 +199,7 @@ export async function runImport(plan: ImportPlan, onProgress: ProgressHandler): 
       result.updated += 1;
     } catch (error) {
       console.error(error);
-      result.failed.push({ message: error instanceof Error ? error.message : "Erro ao atualizar.", title: update.entry.title });
+      result.failed.push({ message: error instanceof Error ? error.message : t("errors.erroAoAtualizar"), title: update.entry.title });
     }
 
     done += 1;

@@ -14,6 +14,7 @@ import { getUniqueCustomCategorySlug } from "./helpers";
 import { getCompletionDateValue } from "../../utils/customLibrary/completionDate";
 import { WISHLIST_LIMIT } from "../wishlistService";
 import type { WishlistPositionUpdate } from "../wishlistService/types";
+import { t } from "../../i18n/index.ts";
 
 const PHOTO_BUCKET = "custom-library-photos";
 const PHOTO_URL_TTL_SECONDS = 60 * 60;
@@ -37,7 +38,7 @@ type EntryRow = Omit<CustomEntry, "cover_url" | "description" | "photos" | "valu
 async function getCurrentUserId() {
   const { data, error } = await supabase.auth.getUser();
 
-  if (error || !data.user) throw new Error("Usuário não autenticado.");
+  if (error || !data.user) throw new Error(t("custom.usuarioNaoAutenticado"));
 
   return data.user.id;
 }
@@ -367,7 +368,7 @@ async function uploadEntryPhotos(entry: CustomEntry, files: File[]) {
   const uploadedPhotos: CustomEntryPhoto[] = [];
 
   for (const [offset, file] of files.entries()) {
-    if (!file.type.startsWith("image/")) throw new Error(`${file.name} não é uma imagem válida.`);
+    if (!file.type.startsWith("image/")) throw new Error(t("errors.invalidImage", { name: file.name }));
     if (file.size > 10 * 1024 * 1024) throw new Error(`${file.name} ultrapassa o limite de 10 MB.`);
 
     const storagePath = `${userId}/${entry.category_id}/${entry.id}/${sanitizeFileName(file.name)}`;

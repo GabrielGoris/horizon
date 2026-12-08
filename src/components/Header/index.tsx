@@ -1,21 +1,22 @@
 import { ArrowLeft, Menu } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 import { isRootPath, useGoBack } from '../../hooks/useGoBack'
+import { t } from '../../i18n/index.ts'
 import { AccountMenu } from './components/AccountMenu'
 import type { HeaderProps } from './types'
 
 const IconSearch = ({ className = 'w-4 h-4' }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
 const IconPlus = ({ className = 'w-4 h-4' }) => <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
 
-export function Header({ addLabel = 'Adicionar obra', searchPlaceholder = 'Buscar obras na biblioteca...', searchQuery = '', onSearchChange, onAddClick, onMobileMenuClick, title, userEmail }: HeaderProps) {
+export function Header({ addLabel = t('header.addMedia'), searchPlaceholder = t('header.searchLibrary'), searchQuery = '', onSearchChange, onAddClick, onMobileMenuClick, title, userEmail }: HeaderProps) {
   const { pathname } = useLocation()
   const goBack = useGoBack()
   const showBack = !isRootPath(pathname)
 
   return (
     <header className="sticky top-0 z-[45] flex h-16 shrink-0 items-center justify-start gap-3 border-b border-white/5 bg-[#131315] px-4 md:bg-[#131315]/90 md:backdrop-blur-md sm:h-20 sm:px-8 lg:px-10">
-      {showBack && <button type="button" aria-label="Voltar" title="Voltar" onClick={goBack} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-transparent text-neutral-400 transition hover:border-white/10 hover:bg-white/[0.04] hover:text-noir-champagne"><ArrowLeft size={20} /></button>}
-      {onMobileMenuClick && !showBack && <button type="button" aria-label="Abrir menu" onClick={onMobileMenuClick} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-transparent text-neutral-400 transition hover:border-white/10 hover:bg-white/[0.04] hover:text-noir-champagne md:hidden"><Menu size={20} /></button>}
+      {showBack && <button type="button" aria-label={t('common.back')} title={t('common.back')} onClick={goBack} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-transparent text-neutral-400 transition hover:border-white/10 hover:bg-white/[0.04] hover:text-noir-champagne"><ArrowLeft size={20} /></button>}
+      {onMobileMenuClick && !showBack && <button type="button" aria-label={t('nav.openMenu')} onClick={onMobileMenuClick} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-transparent text-neutral-400 transition hover:border-white/10 hover:bg-white/[0.04] hover:text-noir-champagne md:hidden"><Menu size={20} /></button>}
 
       {onSearchChange ? (
         <div className="relative min-w-0 flex-1 sm:w-96 sm:flex-none">

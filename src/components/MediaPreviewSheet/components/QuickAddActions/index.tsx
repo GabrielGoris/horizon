@@ -1,11 +1,12 @@
 import { Check, Loader2, Plus } from "lucide-react";
 import type { QuickAddActionsProps } from "../../types";
+import { t } from "../../../../i18n/index.ts";
 
 export function QuickAddActions({ onAdd, state }: QuickAddActionsProps) {
   if (state === "added" || state === "exists") {
     return (
       <span className="flex items-center gap-2 text-sm text-neutral-300">
-        <Check size={16} className="text-noir-gold" /> {state === "added" ? "Adicionada à sua fila" : "Já está na sua biblioteca"}
+        <Check size={16} className="text-noir-gold" /> {state === "added" ? t("dossier.adicionadaASuaFila") : t("dossier.jaEstaNaSuaBiblioteca")}
       </span>
     );
   }

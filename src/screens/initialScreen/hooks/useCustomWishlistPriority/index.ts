@@ -5,6 +5,7 @@ import { buildPriorityPreview, getPreviewUpdates, getRemovalUpdates, withRemoved
 import type { CustomEntry, CustomLibraryCategory, CustomPriorityItem } from "../../../../types/customLibrary";
 import { toCustomPriorityItem } from "../../../../utils/customLibrary/priority";
 import type { UseCustomWishlistPriorityParams } from "../types";
+import { t } from "../../../../i18n/index.ts";
 
 export function useCustomWishlistPriority({ onChanged }: UseCustomWishlistPriorityParams) {
   const { notify } = useToast();
@@ -33,7 +34,7 @@ export function useCustomWishlistPriority({ onChanged }: UseCustomWishlistPriori
       setManagedCategory(null);
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Lista indisponível", message: "Não foi possível carregar a lista de prioridade." });
+      notify({ tone: "error", title: t("custom.listaIndisponivel"), message: t("custom.naoFoiPossivelCarregarA") });
     }
   }, [loadWishlist, notify]);
 
@@ -44,7 +45,7 @@ export function useCustomWishlistPriority({ onChanged }: UseCustomWishlistPriori
       setEntryToPrioritize(null);
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Lista indisponível", message: "Não foi possível carregar a lista de prioridade." });
+      notify({ tone: "error", title: t("custom.listaIndisponivel"), message: t("custom.naoFoiPossivelCarregarA") });
     }
   }, [loadWishlist, notify]);
 
@@ -61,7 +62,7 @@ export function useCustomWishlistPriority({ onChanged }: UseCustomWishlistPriori
       await Promise.all([onChanged(), loadWishlist(entryToPrioritize.category)]);
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Prioridade não atualizada", message: "Não foi possível atualizar a lista de prioridade." });
+      notify({ tone: "error", title: t("custom.prioridadeNaoAtualizada"), message: t("custom.naoFoiPossivelAtualizarA2") });
       return;
     } finally {
       setIsSaving(false);
@@ -69,7 +70,7 @@ export function useCustomWishlistPriority({ onChanged }: UseCustomWishlistPriori
 
     setEntryToPrioritize(null);
     setManagedCategory(null);
-    notify({ tone: "success", title: "Prioridade atualizada", message: `“${entryToPrioritize.title}” agora ocupa a posição #${position}.` });
+    notify({ tone: "success", title: t("custom.prioridadeAtualizada"), message: t("custom.nowAtPosition", { position, title: entryToPrioritize.title }) });
   }, [dialogCollection, entryToPrioritize, loadWishlist, notify, onChanged]);
 
   const moveItem = useCallback(async (item: CustomPriorityItem, position: number) => {
@@ -78,10 +79,10 @@ export function useCustomWishlistPriority({ onChanged }: UseCustomWishlistPriori
       const preview = buildPriorityPreview(wishlistItems, item, position);
       await saveCustomWishlistPositions(getPreviewUpdates(preview));
       await Promise.all([onChanged(), loadWishlist(item.category)]);
-      notify({ tone: "success", title: "Prioridade atualizada", message: `“${item.title}” agora ocupa a posição #${position}.` });
+      notify({ tone: "success", title: t("custom.prioridadeAtualizada"), message: t("custom.nowAtPosition", { position, title: item.title }) });
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Prioridade não atualizada", message: "Não foi possível mover este item na lista." });
+      notify({ tone: "error", title: t("custom.prioridadeNaoAtualizada"), message: t("custom.naoFoiPossivelMoverEste") });
     } finally {
       setIsSaving(false);
     }
@@ -92,10 +93,10 @@ export function useCustomWishlistPriority({ onChanged }: UseCustomWishlistPriori
     try {
       await saveCustomWishlistPositions(getRemovalUpdates(wishlistItems, item));
       await Promise.all([onChanged(), loadWishlist(item.category)]);
-      notify({ tone: "success", title: "Prioridade removida", message: `“${item.title}” saiu da lista de prioridade.` });
+      notify({ tone: "success", title: t("custom.prioridadeRemovida"), message: t("library.priorityRemovedMessage", { title: item.title }) });
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Item não removido", message: "Não foi possível remover o item da lista de prioridade." });
+      notify({ tone: "error", title: t("custom.itemNaoRemovido"), message: t("custom.naoFoiPossivelRemoverO") });
     } finally {
       setIsSaving(false);
     }

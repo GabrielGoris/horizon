@@ -29,7 +29,7 @@ export function useInfiniteList<T>(items: T[], pageSize = DEFAULT_PAGE_SIZE, opt
           }
         }
       },
-      { root: scrollRoot, rootMargin: '360px 0px' },
+      { root: scrollRoot, rootMargin: "360px 0px" },
     )
 
     observer.observe(sentinel)

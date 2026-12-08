@@ -3,6 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { GamePlatformLogo } from "../../../GamePlatformLogo";
 import { GAME_PLATFORM_OPTIONS, getGamePlatformOption } from "../../../../consts/gamePlatforms";
 import type { GamePlatformFieldProps } from "../types";
+import { t } from "../../../../i18n/index.ts";
 
 export function GamePlatformField({ metaValue, onChange, setValue }: GamePlatformFieldProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -38,7 +39,7 @@ export function GamePlatformField({ metaValue, onChange, setValue }: GamePlatfor
   return (
     <div className="relative flex flex-col gap-2">
       <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-        Plataforma principal
+        {t("addMedia.plataformaPrincipal")}
       </span>
 
       <div className="relative">
@@ -49,7 +50,7 @@ export function GamePlatformField({ metaValue, onChange, setValue }: GamePlatfor
             <GamePlatformLogo platform={selectedPlatform} className="h-6 w-9 shrink-0 text-noir-champagne" />
           )}
           <input
-            aria-label="Plataforma principal"
+            aria-label={t("addMedia.plataformaPrincipal")}
             value={inputValue}
             onChange={(event) => {
               setSearchTerm(event.target.value);
@@ -62,7 +63,7 @@ export function GamePlatformField({ metaValue, onChange, setValue }: GamePlatfor
             onBlur={() => {
               window.setTimeout(() => setIsOpen(false), 120);
             }}
-            placeholder="Digite ou escolha uma plataforma..."
+            placeholder={t("addMedia.digiteOuEscolhaUmaPlataforma")}
             className="min-w-0 flex-1 bg-transparent text-sm font-bold text-white placeholder-neutral-600 outline-none"
           />
           <ChevronDown
@@ -107,7 +108,7 @@ export function GamePlatformField({ metaValue, onChange, setValue }: GamePlatfor
               </div>
             ) : (
               <div className="px-3 py-4 text-sm text-neutral-500">
-                Nenhuma plataforma encontrada.
+                {t("addMedia.nenhumaPlataformaEncontrada")}
               </div>
             )}
           </div>

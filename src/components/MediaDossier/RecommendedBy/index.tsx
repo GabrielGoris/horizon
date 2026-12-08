@@ -4,6 +4,7 @@ import { fetchRecommendationForMedia } from "../../../services/recommendationSer
 import type { RecommendationWithProfile } from "../../../services/recommendationService/types";
 import { ProfileAvatar } from "../../ProfileAvatar";
 import type { RecommendedByProps } from "../types";
+import { t } from "../../../i18n/index.ts";
 
 export function RecommendedBy({ mediaItemId }: RecommendedByProps) {
   const [result, setResult] = useState<{ mediaItemId: string; recommendation: RecommendationWithProfile | null } | null>(null);
@@ -32,7 +33,7 @@ export function RecommendedBy({ mediaItemId }: RecommendedByProps) {
       <Link to={`/u/${recommendation.profile.username}`} className="flex items-center gap-3 transition hover:opacity-85">
         <ProfileAvatar avatarUrl={recommendation.profile.avatar_url} name={name} />
         <span className="min-w-0">
-          <span className="block font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-noir-gold">Recomendação de</span>
+          <span className="block font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-noir-gold">{t("dossier.recomendacaoDe")}</span>
           <strong className="block truncate text-sm text-white">{name}</strong>
         </span>
       </Link>

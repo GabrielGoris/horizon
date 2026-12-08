@@ -9,6 +9,7 @@ import type {
   SecuritySettingsProps,
   TotpEnrollment,
 } from './types';
+import { t } from '../../../../i18n/index.ts';
 
 export function SecuritySettings({ session }: SecuritySettingsProps) {
   const [currentPassword, setCurrentPassword] = useState('');
@@ -73,12 +74,12 @@ export function SecuritySettings({ session }: SecuritySettingsProps) {
     }
 
     if (newPassword !== passwordConfirmation) {
-      setPasswordError('As senhas informadas não coincidem.');
+      setPasswordError(t("settings.asSenhasInformadasNaoCoincidem"));
       return;
     }
 
     if (!session.user.email) {
-      setPasswordError('Sua conta não possui um e-mail confirmado.');
+      setPasswordError(t("settings.suaContaNaoPossuiUm"));
       return;
     }
 
@@ -97,7 +98,7 @@ export function SecuritySettings({ session }: SecuritySettingsProps) {
     setCurrentPassword('');
     setNewPassword('');
     setPasswordConfirmation('');
-    setPasswordFeedback('Senha atualizada com sucesso.');
+    setPasswordFeedback(t("settings.senhaAtualizadaComSucesso"));
   };
 
   const handleSendPasswordLink = async () => {
@@ -118,7 +119,7 @@ export function SecuritySettings({ session }: SecuritySettingsProps) {
       return;
     }
 
-    setPasswordFeedback('Enviamos o link de definicao de senha para o seu e-mail.');
+    setPasswordFeedback(t("settings.enviamosOLinkDeDefinicao"));
   };
 
   const handleStartMfaEnrollment = async () => {
@@ -132,7 +133,7 @@ export function SecuritySettings({ session }: SecuritySettingsProps) {
 
     const { data, error } = await supabase.auth.mfa.enroll({
       factorType: 'totp',
-      friendlyName: 'Horizon Authenticator',
+      friendlyName: t("settings.horizonAuthenticator"),
       issuer: 'Horizon',
     });
     setIsUpdatingMfa(false);
@@ -169,7 +170,7 @@ export function SecuritySettings({ session }: SecuritySettingsProps) {
 
     setEnrollment(null);
     setTotpCode('');
-    setMfaFeedback('Verificacao em duas etapas ativada. As outras sessoes foram encerradas.');
+    setMfaFeedback(t("settings.verificacaoEmDuasEtapasAtivada"));
     await refreshFactors();
   };
 
@@ -188,7 +189,7 @@ export function SecuritySettings({ session }: SecuritySettingsProps) {
     }
 
     setVerifiedFactorId(null);
-    setMfaFeedback('Verificacao em duas etapas desativada.');
+    setMfaFeedback(t("settings.verificacaoEmDuasEtapasDesativada"));
   };
 
   return (
@@ -199,18 +200,18 @@ export function SecuritySettings({ session }: SecuritySettingsProps) {
             <KeyRound size={18} />
           </span>
           <div>
-            <h2 className="font-bold text-white">Senha</h2>
-            <p className="mt-1 text-sm leading-6 text-neutral-500">Use uma senha exclusiva e atualize-a com confirmacao da credencial atual.</p>
+            <h2 className="font-bold text-white">{t("settings.senha")}</h2>
+            <p className="mt-1 text-sm leading-6 text-neutral-500">{t("settings.useUmaSenhaExclusivaE")}</p>
           </div>
         </div>
 
         {canUsePassword ? (
           <form noValidate onSubmit={handleChangePassword} className="mt-6 grid gap-4 md:grid-cols-3">
-            <SecurityPasswordInput label="Senha atual" value={currentPassword} onChange={setCurrentPassword} autoComplete="current-password" />
-            <SecurityPasswordInput label="Nova senha" value={newPassword} onChange={setNewPassword} autoComplete="new-password" />
-            <SecurityPasswordInput label="Confirmar senha" value={passwordConfirmation} onChange={setPasswordConfirmation} autoComplete="new-password" />
+            <SecurityPasswordInput label={t("settings.senhaAtual")} value={currentPassword} onChange={setCurrentPassword} autoComplete="current-password" />
+            <SecurityPasswordInput label={t("settings.novaSenha")} value={newPassword} onChange={setNewPassword} autoComplete="new-password" />
+            <SecurityPasswordInput label={t("settings.confirmarSenha")} value={passwordConfirmation} onChange={setPasswordConfirmation} autoComplete="new-password" />
             <p className="text-xs leading-5 text-neutral-500 md:col-span-3">
-              ínimo de {MIN_PASSWORD_LENGTH} caracteres, com maiúscula, minúscula, número e símbolo.
+              {t("settings.passwordRules", { min: MIN_PASSWORD_LENGTH })}
             </p>
             <SecurityFeedback error={passwordError} feedback={passwordFeedback} />
             <button
@@ -219,12 +220,12 @@ export function SecuritySettings({ session }: SecuritySettingsProps) {
               className="flex h-11 items-center justify-center gap-2 rounded-lg bg-noir-gold px-5 font-mono text-xs font-black uppercase tracking-wider text-black disabled:opacity-60 md:col-start-3"
             >
               {isChangingPassword && <Loader2 size={16} className="animate-spin" />}
-              Atualizar senha
+              {t("settings.atualizarSenha")}
             </button>
           </form>
         ) : (
           <div className="mt-6">
-            <p className="text-sm text-neutral-400">Sua conta usa login social. Você pode definir uma senha por um link enviado ao e-mail confirmado.</p>
+            <p className="text-sm text-neutral-400">{t("settings.suaContaUsaLoginSocial")}</p>
             <div className="mt-4">
               <CaptchaField onTokenChange={setCaptchaToken} resetKey={captchaResetKey} />
             </div>
@@ -236,7 +237,7 @@ export function SecuritySettings({ session }: SecuritySettingsProps) {
               className="mt-4 flex h-11 items-center gap-2 rounded-lg border border-white/10 px-5 font-mono text-xs font-bold uppercase tracking-wider text-white disabled:opacity-60"
             >
               {isChangingPassword && <Loader2 size={16} className="animate-spin" />}
-              Enviar link seguro
+              {t("settings.enviarLinkSeguro")}
             </button>
           </div>
         )}
@@ -250,8 +251,8 @@ export function SecuritySettings({ session }: SecuritySettingsProps) {
           <div className="flex-1">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-bold text-white">Verificação em duas etapas</h2>
-                <p className="mt-1 text-sm leading-6 text-neutral-500">Proteja sua conta com código de um aplicativo autenticador.</p>
+                <h2 className="font-bold text-white">{t("settings.verificacaoEmDuasEtapas")}</h2>
+                <p className="mt-1 text-sm leading-6 text-neutral-500">{t("settings.protejaSuaContaComCodigo")}</p>
               </div>
               {verifiedFactorId && (
                 <span className="flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-200">
@@ -262,9 +263,9 @@ export function SecuritySettings({ session }: SecuritySettingsProps) {
 
             {enrollment && (
               <form noValidate onSubmit={handleVerifyMfa} className="mt-6 grid gap-6 md:grid-cols-[190px_1fr] md:items-center">
-                <img src={enrollment.qrCode} alt="QR code para configurar o aplicativo autenticador" className="h-[190px] w-[190px] rounded-xl bg-white p-3" />
+                <img src={enrollment.qrCode} alt={t("settings.qrCodeParaConfigurarO")} className="h-[190px] w-[190px] rounded-xl bg-white p-3" />
                 <div>
-                  <p className="text-sm leading-6 text-neutral-300">Escaneie o QR code e confirme o codigo gerado. Se preferir, use a chave:</p>
+                  <p className="text-sm leading-6 text-neutral-300">{t("settings.escaneieOQrCodeE")}</p>
                   <code className="mt-2 block break-all rounded-lg border border-white/10 bg-black/20 p-3 text-xs text-noir-champagne">{enrollment.secret}</code>
                   <input
                     value={totpCode}
@@ -283,7 +284,7 @@ export function SecuritySettings({ session }: SecuritySettingsProps) {
                     className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-noir-gold font-mono text-xs font-black uppercase tracking-wider text-black disabled:opacity-60"
                   >
                     {isUpdatingMfa && <Loader2 size={16} className="animate-spin" />}
-                    Confirmar ativacao
+                    {t("settings.confirmarAtivacao")}
                   </button>
                 </div>
               </form>
@@ -299,7 +300,7 @@ export function SecuritySettings({ session }: SecuritySettingsProps) {
                 className={`mt-5 flex h-11 items-center gap-2 rounded-lg border px-5 font-mono text-xs font-bold uppercase tracking-wider disabled:opacity-60 ${verifiedFactorId ? 'border-red-400/25 text-red-200' : 'border-noir-gold/30 text-noir-gold'}`}
               >
                 {isUpdatingMfa && <Loader2 size={16} className="animate-spin" />}
-                {verifiedFactorId ? 'Desativar 2FA' : 'Ativar 2FA'}
+                {verifiedFactorId ? t("settings.desativar2fa") : t("settings.ativar2fa")}
               </button>
             )}
           </div>

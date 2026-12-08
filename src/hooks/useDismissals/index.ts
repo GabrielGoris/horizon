@@ -3,6 +3,7 @@ import { useToast } from "../../components/ToastProvider/hooks/useToast";
 import { attachSimilarTitles, createDismissal, deleteDismissal, fetchDismissals } from "../../services/dismissalService";
 import type { DismissableMedia, MediaDismissal } from "../../services/dismissalService/types";
 import type { MediaType } from "../../types";
+import { t } from "../../i18n/index.ts";
 
 const cache = new Map<MediaType, MediaDismissal[]>();
 const loading = new Set<MediaType>();
@@ -52,7 +53,7 @@ export function useDismissals(type: MediaType) {
       setDismissals(dismissal.media_type, (cache.get(dismissal.media_type) ?? []).filter((item) => item.id !== dismissal.id));
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Não foi possível desfazer", message: "Tente novamente." });
+      notify({ tone: "error", title: t("app.naoFoiPossivelDesfazer"), message: t("app.tenteNovamente") });
     }
   }, [notify]);
 
@@ -62,9 +63,9 @@ export function useDismissals(type: MediaType) {
       setDismissals(media.type, [dismissal, ...(cache.get(media.type) ?? []).filter((item) => item.id !== dismissal.id)]);
       notify({
         tone: "info",
-        title: "Sem interesse",
-        message: `Vamos sugerir menos obras parecidas com “${media.title}”.`,
-        action: { label: "Desfazer", onAction: () => void undo(dismissal) },
+        title: t("app.semInteresse"),
+        message: t("app.lessLike", { title: media.title }),
+        action: { label: t("app.desfazer"), onAction: () => void undo(dismissal) },
       });
       attachSimilarTitles(dismissal, media)
         .then((updated) => {
@@ -74,7 +75,7 @@ export function useDismissals(type: MediaType) {
         .catch((error) => console.warn("Não foi possível buscar obras parecidas.", error));
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Não foi possível salvar", message: error instanceof Error ? error.message : "Tente novamente." });
+      notify({ tone: "error", title: t("app.naoFoiPossivelSalvar"), message: error instanceof Error ? error.message : t("app.tenteNovamente") });
     }
   }, [notify, undo]);
 

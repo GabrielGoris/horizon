@@ -4,6 +4,7 @@ import { CustomEntryCard } from "../CustomEntryCard";
 import { Carousel } from "../../../../../../components/Carousel";
 import { PrioritySectionHeader } from "../PrioritySectionHeader";
 import type { CustomPrioritySectionProps } from "../types";
+import { t } from "../../../../../../i18n/index.ts";
 
 export function CustomPrioritySection({ category, entries, onManageCustomWishlist, onPrioritizeCustomEntry, onSelectCustomEntry }: CustomPrioritySectionProps) {
   if (entries.length === 0) return null;
@@ -13,7 +14,7 @@ export function CustomPrioritySection({ category, entries, onManageCustomWishlis
       <PrioritySectionHeader
         libraryPath={`/c/${category.slug}`}
         onManage={() => onManageCustomWishlist(category)}
-        title={<><CustomCategoryIcon name={category.icon} size={18} />Top 10 {category.name_plural}</>}
+        title={<><CustomCategoryIcon name={category.icon} size={18} />{t("library.top10", { name: category.name_plural })}</>}
         titleColor={category.accent_color}
       />
 

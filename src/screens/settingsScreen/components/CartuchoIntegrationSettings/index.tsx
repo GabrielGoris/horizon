@@ -1,3 +1,4 @@
+import { getIntlLocale, t } from "../../../../i18n/index.ts";
 import { useCallback, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { CheckCircle2, Copy, ExternalLink, Gamepad2, LoaderCircle, RefreshCw, Unlink } from "lucide-react";
@@ -9,10 +10,10 @@ import {
 } from "../../../../services/cartuchoIntegrationService";
 
 function formatSyncDate(value: string | null) {
-  if (!value) return "Aguardando primeira sincronização do Cartucho";
+  if (!value) return t("settings.aguardandoPrimeiraSincronizacaoDoCartucho");
   const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return "Ainda não sincronizado";
-  return parsed.toLocaleString("pt-BR", {
+  if (Number.isNaN(parsed.getTime())) return t("settings.aindaNaoSincronizado");
+  return parsed.toLocaleString(getIntlLocale(), {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -35,7 +36,7 @@ export function CartuchoIntegrationSettings({ session }: { session: Session }) {
       const data = await getCartuchoConnection(session);
       setConnection(data);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Não foi possível carregar o status do Cartucho.");
+      setError(e instanceof Error ? e.message : t("settings.naoFoiPossivelCarregarO"));
     } finally {
       setLoading(false);
     }
@@ -61,7 +62,7 @@ export function CartuchoIntegrationSettings({ session }: { session: Session }) {
       window.location.href = fullLink.deepLink;
     } catch (e) {
       console.error("[Cartucho] Erro ao conectar:", e);
-      setError(e instanceof Error ? e.message : "Não foi possível gerar o código do Cartucho.");
+      setError(e instanceof Error ? e.message : t("settings.naoFoiPossivelGerarO"));
     } finally {
       setAction(null);
     }
@@ -75,7 +76,7 @@ export function CartuchoIntegrationSettings({ session }: { session: Session }) {
       setConnection(null);
       setPendingLink(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Não foi possível desconectar o Cartucho.");
+      setError(e instanceof Error ? e.message : t("settings.naoFoiPossivelDesconectarO"));
     } finally {
       setAction(null);
     }
@@ -103,18 +104,18 @@ export function CartuchoIntegrationSettings({ session }: { session: Session }) {
                 {connection && <CheckCircle2 size={15} className="text-emerald-400" />}
               </div>
               {loading ? (
-                <p className="mt-1 text-xs text-neutral-500">Verificando conexão…</p>
+                <p className="mt-1 text-xs text-neutral-500">{t("settings.verificandoConexao")}</p>
               ) : connection ? (
                 <>
                   <p className="mt-1 truncate text-sm font-semibold text-neutral-300">
-                    {connection.device_name || "PC conectado"}
+                    {connection.device_name || t("settings.pcConectado")}
                     {connection.game_count > 0 ? ` · ${connection.game_count} jogos` : ""}
                   </p>
-                  <p className="mt-1 text-xs text-neutral-500">Última sincronização: {formatSyncDate(connection.last_synced_at)}</p>
+                  <p className="mt-1 text-xs text-neutral-500">{t("settings.lastSync", { date: formatSyncDate(connection.last_synced_at) })}</p>
                 </>
               ) : (
                 <p className="mt-1 max-w-xl text-sm leading-6 text-neutral-400">
-                  Vincule o Cartucho do PC para enviar automaticamente seus recomps, capas e horas jogadas para o Horizon.
+                  {t("settings.vinculeOCartuchoDoPc")}
                 </p>
               )}
             </div>
@@ -132,7 +133,7 @@ export function CartuchoIntegrationSettings({ session }: { session: Session }) {
                 className="flex h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-neutral-300 hover:bg-white/[0.04] hover:text-white disabled:opacity-50"
               >
                 {action === "refresh" ? <LoaderCircle className="animate-spin" size={14} /> : <RefreshCw size={14} />}
-                Atualizar
+                {t("settings.atualizar")}
               </button>
             )}
             <button
@@ -142,7 +143,7 @@ export function CartuchoIntegrationSettings({ session }: { session: Session }) {
               className="flex h-10 items-center justify-center gap-2 rounded-lg bg-fuchsia-400 px-5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#140a1e] hover:bg-white disabled:opacity-50"
             >
               {action === "connect" ? <LoaderCircle className="animate-spin" size={15} /> : <ExternalLink size={15} />}
-              {connection ? "Gerar novo link" : "Conectar Cartucho"}
+              {connection ? t("settings.gerarNovoLink") : t("settings.conectarCartucho")}
             </button>
           </div>
         </div>
@@ -150,7 +151,7 @@ export function CartuchoIntegrationSettings({ session }: { session: Session }) {
         {pendingLink && (
           <div className="flex flex-col gap-3 border-t border-white/5 bg-fuchsia-500/5 px-6 py-4">
             <p className="text-xs leading-5 text-neutral-300">
-              Se o Cartucho não abriu sozinho, clique em <b>Abrir Cartucho</b> ou copie o código e cole em <i>Perfil → Conectar ao Horizon</i>.
+              Se o Cartucho não abriu sozinho, clique em <b>{t("settings.abrirCartucho")}</b> {t("settings.ouCopieOCodigoE")} <i>{t("settings.perfilConectarAoHorizon")}</i>.
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <a
@@ -165,7 +166,7 @@ export function CartuchoIntegrationSettings({ session }: { session: Session }) {
                 onClick={() => void handleCopy()}
                 className="flex h-9 items-center gap-2 rounded-lg border border-white/15 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-neutral-200 hover:bg-white/[0.06]"
               >
-                <Copy size={14} /> {copied ? "Copiado!" : "Copiar código"}
+                <Copy size={14} /> {copied ? t("settings.copied") : t("settings.copiarCodigo")}
               </button>
             </div>
           </div>
@@ -174,7 +175,7 @@ export function CartuchoIntegrationSettings({ session }: { session: Session }) {
         {connection && (
           <div className="flex flex-col gap-4 border-t border-white/5 bg-black/10 px-6 py-5 md:flex-row md:items-center md:justify-between">
             <p className="max-w-2xl text-xs leading-5 text-neutral-500">
-              O Cartucho envia atualizações da sua biblioteca e horas jogadas automaticamente em segundo plano.
+              {t("settings.oCartuchoEnviaAtualizacoesDa")}
             </p>
             <button
               type="button"
@@ -183,7 +184,7 @@ export function CartuchoIntegrationSettings({ session }: { session: Session }) {
               className="flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-red-400/20 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-red-200 hover:bg-red-500/10 disabled:opacity-50"
             >
               {action === "disconnect" ? <LoaderCircle className="animate-spin" size={14} /> : <Unlink size={14} />}
-              Desconectar
+              {t("settings.desconectar")}
             </button>
           </div>
         )}

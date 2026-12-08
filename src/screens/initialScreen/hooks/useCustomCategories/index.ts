@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchCustomCategories } from "../../../../services/customLibraryService";
 import type { CustomLibraryCategory } from "../../../../types/customLibrary";
+import { t } from "../../../../i18n/index.ts";
 
 export function useCustomCategories() {
   const [categories, setCategories] = useState<CustomLibraryCategory[]>([]);
@@ -15,7 +16,7 @@ export function useCustomCategories() {
       setCategories(await fetchCustomCategories());
     } catch (loadError) {
       console.error(loadError);
-      setError(loadError instanceof Error ? loadError.message : "Não foi possível carregar as categorias personalizadas.");
+      setError(loadError instanceof Error ? loadError.message : t("custom.naoFoiPossivelCarregarAs"));
     } finally {
       setIsLoading(false);
     }
@@ -33,7 +34,7 @@ export function useCustomCategories() {
       .catch((loadError) => {
         if (!isMounted) return;
         console.error(loadError);
-        setError(loadError instanceof Error ? loadError.message : "Não foi possível carregar as categorias personalizadas.");
+        setError(loadError instanceof Error ? loadError.message : t("custom.naoFoiPossivelCarregarAs"));
       })
       .finally(() => {
         if (isMounted) setIsLoading(false);

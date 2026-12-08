@@ -4,6 +4,7 @@ import { fetchCompleteWatchAvailability, fetchWatchAvailability, getCachedWatchA
 import type { WatchAvailability } from "../../services/watchProvidersService/types";
 import type { WatchProvidersProps } from "./types";
 import { ProviderGroup } from "./components/ProviderGroup";
+import { t } from "../../i18n/index.ts";
 
 type LoadState = { availability: WatchAvailability | null; key: string; status: "ready" | "error" };
 
@@ -43,23 +44,23 @@ export function WatchProviders({ className = "", source }: WatchProvidersProps) 
 
   return (
     <section className={`rounded-xl border border-white/10 bg-white/[0.025] p-5 ${className}`}>
-      <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-neutral-500">Onde assistir no Brasil</p>
+      <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-neutral-500">{t("dossier.ondeAssistirNoBrasil")}</p>
 
       {!current ? (
         <div className="flex gap-2">{Array.from({ length: 4 }, (_, index) => <span key={index} className="h-10 w-10 animate-pulse rounded-lg bg-white/[0.06]" />)}</div>
       ) : current.status === "error" ? (
-        <p className="text-sm text-neutral-500">Não foi possível consultar agora.</p>
+        <p className="text-sm text-neutral-500">{t("dossier.naoFoiPossivelConsultarAgora")}</p>
       ) : !hasProviders && !hasOfficialLinks ? (
-        <p className="text-sm text-neutral-500">Nenhuma plataforma encontrada no momento.</p>
+        <p className="text-sm text-neutral-500">{t("dossier.nenhumaPlataformaEncontradaNoMomento")}</p>
       ) : (
         <div className="flex flex-wrap gap-x-7 gap-y-4">
-          <ProviderGroup label="Assinatura" offers={availability?.subscription ?? []} />
-          <ProviderGroup label="Grátis" offers={availability?.free ?? []} />
-          <ProviderGroup label="Alugar" offers={availability?.rent ?? []} />
-          <ProviderGroup label="Comprar" offers={availability?.buy ?? []} />
+          <ProviderGroup label={t("dossier.assinatura")} offers={availability?.subscription ?? []} />
+          <ProviderGroup label={t("dossier.gratis")} offers={availability?.free ?? []} />
+          <ProviderGroup label={t("dossier.alugar")} offers={availability?.rent ?? []} />
+          <ProviderGroup label={t("dossier.comprar")} offers={availability?.buy ?? []} />
           {hasOfficialLinks && (
             <div className="flex basis-full flex-col gap-2">
-              <span className="font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-neutral-500">Links oficiais</span>
+              <span className="font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-neutral-500">{t("dossier.linksOficiais")}</span>
               <div className="flex flex-wrap gap-2">
                 {availability?.officialLinks.map((link) => (
                   <a key={link.url} href={link.url} target="_blank" rel="noreferrer" className="flex h-9 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs font-semibold text-neutral-200 transition hover:border-white/25 hover:text-white">
@@ -74,7 +75,7 @@ export function WatchProviders({ className = "", source }: WatchProvidersProps) 
         </div>
       )}
 
-      {hasProviders && <p className="mt-4 text-[10px] text-neutral-600">Disponibilidade por JustWatch, via TMDB.</p>}
+      {hasProviders && <p className="mt-4 text-[10px] text-neutral-600">{t("dossier.disponibilidadePorJustwatchViaTmdb")}</p>}
     </section>
   );
 }

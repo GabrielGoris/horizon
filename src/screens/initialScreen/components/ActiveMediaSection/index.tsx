@@ -2,12 +2,13 @@ import { MediaCard } from "../../../../components/MediaCard";
 import { VirtualMediaGrid } from "../../../../components/VirtualMediaGrid";
 import { useInfiniteList } from "../../../../hooks/useInfiniteList";
 import type { ActiveMediaSectionProps } from "../types";
+import { t } from "../../../../i18n/index.ts";
 
 const ACTIVE_SECTION_LABELS = {
-  animes: "Assistindo",
-  games: "Jogando",
-  movies: "Assistindo",
-  books: "Lendo",
+  animes: t("library.assistindo"),
+  games: t("library.jogando"),
+  movies: t("library.assistindo"),
+  books: t("library.lendo"),
 };
 
 export function ActiveMediaSection({ items, mediaType, onPrioritizeMedia, onQuickActions, onSelectMedia }: ActiveMediaSectionProps) {
@@ -36,7 +37,7 @@ export function ActiveMediaSection({ items, mediaType, onPrioritizeMedia, onQuic
           />
         )}
       />
-      {hasMore && <div ref={sentinelRef} className="h-10" aria-label="Carregando mais obras em andamento" />}
+      {hasMore && <div ref={sentinelRef} className="h-10" aria-label={t("library.carregandoMaisObrasEmAndamento")} />}
     </section>
   );
 }

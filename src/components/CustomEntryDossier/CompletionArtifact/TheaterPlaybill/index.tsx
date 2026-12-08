@@ -2,6 +2,7 @@ import { Check, Drama } from "lucide-react";
 import { ArtifactFields } from "../ArtifactFields";
 import { CompletionDateInput } from "../CompletionDateInput";
 import type { CompletionArtifactLayoutProps } from "../types";
+import { t } from "../../../../i18n/index.ts";
 
 export function TheaterPlaybill({ entry, ...props }: CompletionArtifactLayoutProps) {
   return (
@@ -14,7 +15,7 @@ export function TheaterPlaybill({ entry, ...props }: CompletionArtifactLayoutPro
           <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-amber-200/30 bg-red-900/60 shadow-inner">
             <Drama className="text-amber-200" size={23} strokeWidth={1.5} />
           </span>
-          <p className="mt-3 font-mono text-[8px] font-black uppercase tracking-[0.32em] text-amber-200/70">Programa de espetáculo</p>
+          <p className="mt-3 font-mono text-[8px] font-black uppercase tracking-[0.32em] text-amber-200/70">{t("custom.programaDeEspetaculo")}</p>
           <h3 className="mt-3 font-serif text-3xl font-extrabold leading-tight text-[#fff5df]">{entry.title}</h3>
           <div className="mx-auto my-4 flex items-center gap-3">
             <span className="h-px flex-1 bg-amber-200/30" />
@@ -23,7 +24,7 @@ export function TheaterPlaybill({ entry, ...props }: CompletionArtifactLayoutPro
             </span>
             <span className="h-px flex-1 bg-amber-200/30" />
           </div>
-          <p className="font-serif text-base font-bold italic text-amber-200">Espetáculo encerrado</p>
+          <p className="font-serif text-base font-bold italic text-amber-200">{t("custom.espetaculoEncerrado")}</p>
           <CompletionDateInput value={props.completedAt} onChange={props.onCompletedAtChange} onCommit={props.onCompletedAtCommit} className="mx-auto mt-1 block text-center text-[#f7ead1]/55 [color-scheme:dark]" />
         </div>
 

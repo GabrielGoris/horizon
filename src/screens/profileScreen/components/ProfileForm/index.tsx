@@ -15,6 +15,7 @@ import { AvatarPicker } from './components/AvatarPicker';
 import { ProfileField } from './components/ProfileField';
 import { PublicListsPicker } from './components/PublicListsPicker';
 import { UsernameStatus } from './components/UsernameStatus';
+import { t } from '../../../../i18n/index.ts';
 
 const INPUT_CLASS = 'h-11 rounded-lg border border-white/10 bg-[#101012] px-4 text-sm outline-none focus:border-noir-gold';
 
@@ -45,7 +46,7 @@ export function ProfileForm({ initialDisplayName = '', onCancel, onSaved, profil
 
   const onSubmit = handleSubmit(async (values) => {
     if (availability === 'taken' || availability === 'checking') {
-      setErrorMessage(availability === 'taken' ? 'Esse @ já está em uso.' : 'Aguarde a verificação do @.');
+      setErrorMessage(availability === 'taken' ? t("social.esseJaEstaEmUso2") : t("social.aguardeAVerificacaoDo"));
       return;
     }
 
@@ -68,7 +69,7 @@ export function ProfileForm({ initialDisplayName = '', onCancel, onSaved, profil
       setMyProfile(savedProfile);
       onSaved(savedProfile);
     } catch (saveError) {
-      setErrorMessage(saveError instanceof Error ? saveError.message : 'Não foi possível salvar o perfil.');
+      setErrorMessage(saveError instanceof Error ? saveError.message : t("social.naoFoiPossivelSalvarO"));
     }
   });
 
@@ -91,17 +92,17 @@ export function ProfileForm({ initialDisplayName = '', onCancel, onSaved, profil
             }}
           />
         </div>
-        <ProfileField label="Nome de usuário" error={errors.username?.message} hint={<UsernameStatus availability={availability} />}>
+        <ProfileField label={t("social.nomeDeUsuario")} error={errors.username?.message} hint={<UsernameStatus availability={availability} />}>
           <div className="relative">
             <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-neutral-600">@</span>
             <input {...register('username')} autoComplete="off" autoCapitalize="none" className={`${INPUT_CLASS} w-full pl-8`} />
           </div>
         </ProfileField>
-        <ProfileField label="Nome de exibição" error={errors.displayName?.message}>
+        <ProfileField label={t("social.nomeDeExibicao")} error={errors.displayName?.message}>
           <input {...register('displayName')} autoComplete="name" className={INPUT_CLASS} />
         </ProfileField>
         <div className="md:col-span-2">
-          <ProfileField label="Bio" error={errors.bio?.message} hint={`${bio.length}/160`}>
+          <ProfileField label={t("social.bio")} error={errors.bio?.message} hint={`${bio.length}/160`}>
             <textarea {...register('bio')} rows={3} className="resize-none rounded-lg border border-white/10 bg-[#101012] px-4 py-3 text-sm outline-none focus:border-noir-gold" />
           </ProfileField>
         </div>
@@ -116,8 +117,8 @@ export function ProfileForm({ initialDisplayName = '', onCancel, onSaved, profil
         <label className="flex items-start gap-3 md:col-span-2">
           <HorizonCheckbox {...register('isPublic')} className="mt-0.5" />
           <span>
-            <span className="block text-sm font-semibold text-white">Biblioteca pública</span>
-            <span className="block text-xs text-neutral-500">Qualquer pessoa do Horizon pode ver sua biblioteca. Desativado, só seus amigos veem.</span>
+            <span className="block text-sm font-semibold text-white">{t("social.bibliotecaPublica")}</span>
+            <span className="block text-xs text-neutral-500">{t("social.qualquerPessoaDoHorizonPode")}</span>
           </span>
         </label>
       </div>
@@ -125,13 +126,13 @@ export function ProfileForm({ initialDisplayName = '', onCancel, onSaved, profil
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/5 px-6 py-4">
         <p className="text-xs text-red-200" aria-live="polite">{errorMessage ?? ''}</p>
         <div className="flex items-center gap-3">
-          {onCancel && <button type="button" onClick={onCancel} disabled={isSubmitting} className="px-3 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-400 hover:text-white disabled:opacity-50">Cancelar</button>}
+          {onCancel && <button type="button" onClick={onCancel} disabled={isSubmitting} className="px-3 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-400 hover:text-white disabled:opacity-50">{t("social.cancelar")}</button>}
           <button
             type="submit"
             disabled={isSubmitting || availability === 'taken'}
             className="flex h-10 items-center justify-center rounded-lg bg-noir-gold px-5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-black transition hover:bg-noir-champagne disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isSubmitting ? 'Salvando...' : submitLabel}
+            {isSubmitting ? t("social.salvando") : submitLabel}
           </button>
         </div>
       </div>

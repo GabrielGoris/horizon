@@ -1,9 +1,10 @@
 import { useCallback, useContext, useEffect, useId, useState } from "react";
 import { UnsavedChangesContext } from "../contexts/UnsavedChangesContext";
+import { t } from "../i18n/index.ts";
 
 function useUnsavedChangesContext() {
   const context = useContext(UnsavedChangesContext);
-  if (!context) throw new Error("useUnsavedChanges precisa estar dentro de UnsavedChangesProvider.");
+  if (!context) throw new Error(t("app.useunsavedchangesPrecisaEstarDentroDe"));
   return context;
 }
 

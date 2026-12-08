@@ -4,6 +4,7 @@ import { addToMyQueue, findInMyLibrary, removeFromMyLibrary } from "../../servic
 import type { MediaItem } from "../../types";
 import { notifyLibraryUpdated } from "../../utils/libraryEvents";
 import type { WantTooState } from "./types";
+import { t } from "../../i18n/index.ts";
 
 export function useWantToo(item: MediaItem) {
   const { notify } = useToast();
@@ -32,10 +33,10 @@ export function useWantToo(item: MediaItem) {
       await removeFromMyLibrary(created);
       notifyLibraryUpdated();
       setState({ itemId: item.id, ownedId: null });
-      notify({ tone: "info", title: "Adição desfeita", message: `“${item.title}” saiu da sua lista.` });
+      notify({ tone: "info", title: t("social.adicaoDesfeita"), message: t("social.removedFromList", { title: item.title }) });
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Não foi possível desfazer", message: "Remova a obra pelo dossiê." });
+      notify({ tone: "error", title: t("social.naoFoiPossivelDesfazer"), message: t("social.removaAObraPeloDossie") });
     }
   }, [item, notify]);
 
@@ -48,13 +49,13 @@ export function useWantToo(item: MediaItem) {
       setState({ itemId: item.id, ownedId: created.id });
       notify({
         tone: "success",
-        title: "Adicionada à sua fila",
-        message: `“${item.title}” entrou na sua lista como Na fila.`,
-        action: { label: "Desfazer", onAction: () => void undo(created) },
+        title: t("social.adicionadaASuaFila"),
+        message: t("social.addedToQueue", { title: item.title }),
+        action: { label: t("social.undo"), onAction: () => void undo(created) },
       });
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Não foi possível adicionar", message: error instanceof Error ? error.message : "Tente novamente." });
+      notify({ tone: "error", title: t("social.naoFoiPossivelAdicionar"), message: error instanceof Error ? error.message : t("social.tenteNovamente") });
     } finally {
       setIsBusy(false);
     }

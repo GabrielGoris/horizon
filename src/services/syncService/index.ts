@@ -5,6 +5,7 @@ import type { ImportEntry, ImportResult, ResolvedImportEntry } from "../importSe
 import { parseGoodreadsRss, parseLetterboxdRss, parseMalListRows } from "../importService/parsers/feeds";
 import type { MalListRow } from "../importService/parsers/feeds";
 import type { SyncConnection, SyncSource } from "./types";
+import { t } from "../../i18n/index.ts";
 
 const MAL_PAGE_SIZE = 300;
 const MAL_MAX_PAGES = 8;
@@ -15,7 +16,7 @@ const noProgress = () => undefined;
 async function getUserId() {
   const { data } = await supabase.auth.getSession();
   const userId = data.session?.user.id;
-  if (!userId) throw new Error("Usuário não autenticado.");
+  if (!userId) throw new Error(t("errors.usuarioNaoAutenticado"));
   return userId;
 }
 
@@ -96,7 +97,7 @@ export async function runSourceSync(connection: SyncConnection): Promise<{ conne
     return { connection: saved, result };
   } catch (error) {
     console.warn(`Sincronização com ${connection.source} falhou.`, error);
-    const message = error instanceof Error ? error.message : "Não foi possível sincronizar.";
+    const message = error instanceof Error ? error.message : t("errors.naoFoiPossivelSincronizar");
     const saved = await recordSync(connection.source, { last_added: 0, last_error: message.slice(0, 300), last_status: "error", last_updated: 0 }).catch(() => null);
     return { connection: saved, result: null };
   }

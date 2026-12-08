@@ -10,17 +10,18 @@ import type {
   CustomFieldType,
   CustomLibraryCategory,
 } from "../../types/customLibrary";
+import { t } from "../../i18n/index.ts";
 
 const FIELD_TYPES: Array<{ value: CustomFieldType; label: string }> = [
-  { value: "text", label: "Texto curto" },
-  { value: "textarea", label: "Texto longo" },
-  { value: "number", label: "Número" },
-  { value: "currency", label: "Preço" },
-  { value: "date", label: "Data" },
-  { value: "url", label: "Link" },
-  { value: "boolean", label: "Sim ou não" },
-  { value: "select", label: "Escolha única" },
-  { value: "multiselect", label: "Múltiplas escolhas" },
+  { value: "text", label: t("custom.textoCurto") },
+  { value: "textarea", label: t("custom.textoLongo") },
+  { value: "number", label: t("custom.numero") },
+  { value: "currency", label: t("custom.preco") },
+  { value: "date", label: t("custom.data") },
+  { value: "url", label: t("custom.link") },
+  { value: "boolean", label: t("custom.simOuNao") },
+  { value: "select", label: t("custom.escolhaUnica") },
+  { value: "multiselect", label: t("custom.multiplasEscolhas") },
 ];
 
 const ACCENT_COLORS = ["#d4af37", "#d66a5b", "#b76bd1", "#5f9ee8", "#49b58b", "#d99845", "#d75d86", "#f0f0e8"];
@@ -60,8 +61,8 @@ export function CustomCategoryDialog({
   const [description, setDescription] = useState(category?.description ?? "");
   const [icon, setIcon] = useState(category?.icon ?? "folder");
   const [accentColor, setAccentColor] = useState(category?.accent_color ?? "#d4af37");
-  const [plannedLabel, setPlannedLabel] = useState(category?.planned_label ?? "Planejado");
-  const [completedLabel, setCompletedLabel] = useState(category?.completed_label ?? "Concluído");
+  const [plannedLabel, setPlannedLabel] = useState(category?.planned_label ?? t("custom.planejado"));
+  const [completedLabel, setCompletedLabel] = useState(category?.completed_label ?? t("custom.concluido"));
   const [isPublic, setIsPublic] = useState(category?.is_public ?? false);
   const [fields, setFields] = useState<DraftField[]>(() => getInitialFields(category));
   const [error, setError] = useState("");
@@ -92,17 +93,17 @@ export function CustomCategoryDialog({
     const validFields = fields.filter((field) => field.label.trim());
 
     if (!nameSingular.trim() || !namePlural.trim()) {
-      setError("Informe os nomes singular e plural da categoria.");
+      setError(t("custom.informeOsNomesSingularE"));
       return;
     }
 
     if (!plannedLabel.trim() || !completedLabel.trim()) {
-      setError("Informe os nomes dos dois estados da categoria.");
+      setError(t("custom.informeOsNomesDosDois"));
       return;
     }
 
     if (!/^#[0-9a-f]{6}$/i.test(accentColor)) {
-      setError("Use uma cor hexadecimal válida, como #d4af37.");
+      setError(t("custom.useUmaCorHexadecimalValida"));
       return;
     }
 
@@ -116,7 +117,7 @@ export function CustomCategoryDialog({
 
         const normalizedName = name.normalize("NFC").toLocaleLowerCase("pt-BR");
         if (optionNames.has(normalizedName)) {
-          setError(`A opção “${name}” está repetida no campo “${field.label.trim()}”. Use nomes diferentes para cada opção.`);
+          setError(t("custom.duplicateOption", { field: field.label.trim(), name }));
           return;
         }
         optionNames.add(normalizedName);
@@ -138,7 +139,7 @@ export function CustomCategoryDialog({
         fields: validFields.map((field) => ({ ...field, options: field.options.map((option) => option.trim()).filter(Boolean) })),
       });
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Não foi possível salvar a categoria.");
+      setError(saveError instanceof Error ? saveError.message : t("custom.naoFoiPossivelSalvarA"));
     }
   };
 
@@ -150,9 +151,9 @@ export function CustomCategoryDialog({
       <section className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#19191c] shadow-[0_30px_100px_rgba(0,0,0,0.8)]">
         <header className="flex items-start justify-between border-b border-white/10 px-7 py-6">
           <div>
-            <span className="font-mono text-[9px] uppercase tracking-[0.25em] text-noir-gold">Biblioteca personalizada</span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.25em] text-noir-gold">{t("custom.bibliotecaPersonalizada")}</span>
             <h2 className="mt-2 font-serif text-3xl font-bold italic text-noir-champagne">
-              {category ? "Editar categoria" : "Nova categoria"}
+              {category ? t("custom.editarCategoria") : t("custom.novaCategoria")}
             </h2>
           </div>
           <button type="button" onClick={onClose} disabled={isSaving} className="rounded-full bg-white/5 p-2 text-neutral-500 hover:text-white">
@@ -163,34 +164,34 @@ export function CustomCategoryDialog({
         <div className="overflow-y-auto px-7 py-6">
           <div className="grid gap-5 md:grid-cols-2">
             <label className={labelClass}>
-              Nome no singular
-              <input className={inputClass} value={nameSingular} onChange={(event) => setNameSingular(event.target.value)} placeholder="Ex.: Restaurante" />
+              {t("custom.nomeNoSingular")}
+              <input className={inputClass} value={nameSingular} onChange={(event) => setNameSingular(event.target.value)} placeholder={t("custom.exRestaurante")} />
             </label>
             <label className={labelClass}>
-              Nome no plural
-              <input className={inputClass} value={namePlural} onChange={(event) => setNamePlural(event.target.value)} placeholder="Ex.: Restaurantes" />
+              {t("custom.nomeNoPlural")}
+              <input className={inputClass} value={namePlural} onChange={(event) => setNamePlural(event.target.value)} placeholder={t("custom.exRestaurantes")} />
             </label>
             <label className={labelClass}>
-              Estado inicial
-              <input className={inputClass} value={plannedLabel} onChange={(event) => setPlannedLabel(event.target.value)} placeholder="Ex.: Quero visitar" />
+              {t("custom.estadoInicial")}
+              <input className={inputClass} value={plannedLabel} onChange={(event) => setPlannedLabel(event.target.value)} placeholder={t("custom.exQueroVisitar")} />
             </label>
             <label className={labelClass}>
-              Estado concluído
-              <input className={inputClass} value={completedLabel} onChange={(event) => setCompletedLabel(event.target.value)} placeholder="Ex.: Já visitei" />
+              {t("custom.estadoConcluido")}
+              <input className={inputClass} value={completedLabel} onChange={(event) => setCompletedLabel(event.target.value)} placeholder={t("custom.exJaVisitei")} />
             </label>
             <label className={labelClass}>
-              Ícone
+              {t("custom.icone")}
               <CustomCategoryIconSelect value={icon} onChange={setIcon} />
             </label>
             <label className={labelClass}>
-              Cor de destaque
+              {t("custom.corDeDestaque")}
               <span className="rounded-lg border border-white/10 bg-[#111114] p-2">
                 <span className="grid grid-cols-8 gap-2">
                   {ACCENT_COLORS.map((color) => (
                     <button
                       key={color}
                       type="button"
-                      aria-label={`Usar a cor ${color}`}
+                      aria-label={t("custom.useColor", { color })}
                       aria-pressed={accentColor.toLowerCase() === color}
                       onClick={() => setAccentColor(color)}
                       className={`aspect-square rounded-full border-2 transition ${accentColor.toLowerCase() === color ? "scale-110 border-white" : "border-transparent hover:scale-105"}`}
@@ -204,22 +205,22 @@ export function CustomCategoryDialog({
           </div>
 
           <label className={`${labelClass} mt-5`}>
-            Descrição
-            <textarea className="min-h-24 rounded-lg border border-white/10 bg-[#111114] p-3 text-sm normal-case tracking-normal text-white outline-none focus:border-noir-gold/70" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="O que você quer guardar nesta categoria?" />
+            {t("custom.descricao")}
+            <textarea className="min-h-24 rounded-lg border border-white/10 bg-[#111114] p-3 text-sm normal-case tracking-normal text-white outline-none focus:border-noir-gold/70" value={description} onChange={(event) => setDescription(event.target.value)} placeholder={t("custom.oQueVoceQuerGuardar")} />
           </label>
 
           <label className="mt-5 flex items-start gap-3 rounded-lg border border-white/10 bg-[#111114] p-4">
             <HorizonCheckbox checked={isPublic} onChange={(event) => setIsPublic(event.target.checked)} className="mt-0.5" />
             <span>
-              <span className="block text-sm font-semibold text-white">Mostrar no meu perfil</span>
-              <span className="mt-1 block text-xs text-neutral-500">A lista e os itens dela aparecem no seu perfil para quem pode ver sua biblioteca. As fotos enviadas continuam privadas; só a capa por link aparece.</span>
+              <span className="block text-sm font-semibold text-white">{t("custom.mostrarNoMeuPerfil")}</span>
+              <span className="mt-1 block text-xs text-neutral-500">{t("custom.aListaEOsItens")}</span>
             </span>
           </label>
 
           <div className="mt-8 flex items-center justify-between border-b border-white/10 pb-4">
             <div>
-              <h3 className="font-serif text-xl font-bold text-white">Campos personalizados</h3>
-              <p className="mt-1 text-xs text-neutral-500">Campos de planejamento aparecem antes; os de conclusão registram a experiência depois.</p>
+              <h3 className="font-serif text-xl font-bold text-white">{t("custom.camposPersonalizados")}</h3>
+              <p className="mt-1 text-xs text-neutral-500">{t("custom.camposDePlanejamentoAparecemAntes")}</p>
             </div>
             <button type="button" onClick={addField} className="flex items-center gap-2 rounded-lg border border-noir-gold/25 bg-noir-gold/10 px-3 py-2 font-mono text-[9px] font-bold uppercase tracking-widest text-noir-gold hover:bg-noir-gold/15">
               <Plus size={14} /> Campo
@@ -229,47 +230,47 @@ export function CustomCategoryDialog({
           <div className="mt-4 flex flex-col gap-3">
             {fields.length === 0 && (
               <div className="rounded-xl border border-dashed border-white/10 px-5 py-8 text-center text-sm text-neutral-600">
-                A categoria pode começar sem campos. Você poderá adicioná-los depois.
+                {t("custom.aCategoriaPodeComecarSem")}
               </div>
             )}
             {fields.map((field, index) => (
               <div key={field.id} className="grid gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-4 md:grid-cols-[1.4fr_1fr_1fr_auto]">
                 <label className={labelClass}>
-                  Nome do campo
-                  <input className={inputClass} value={field.label} onChange={(event) => updateField(field.id, { label: event.target.value })} placeholder={index === 0 ? "Ex.: Média de preço" : "Nome do campo"} />
+                  {t("custom.nomeDoCampo")}
+                  <input className={inputClass} value={field.label} onChange={(event) => updateField(field.id, { label: event.target.value })} placeholder={index === 0 ? t("custom.exMediaDePreco") : t("custom.nomeDoCampo")} />
                 </label>
                 <label className={labelClass}>
-                  Tipo
+                  {t("custom.tipo")}
                   <select className={inputClass} value={field.field_type} onChange={(event) => updateField(field.id, { field_type: event.target.value as CustomFieldType })}>
                     {FIELD_TYPES.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}
                   </select>
                 </label>
                 <label className={labelClass}>
-                  Momento
+                  {t("custom.momento")}
                   <select className={inputClass} value={field.phase} onChange={(event) => updateField(field.id, { phase: event.target.value as CustomFieldPhase })}>
-                    <option value="planning">Planejamento</option>
-                    <option value="completion">Conclusão</option>
+                    <option value="planning">{t("custom.planejamento")}</option>
+                    <option value="completion">{t("custom.conclusao")}</option>
                   </select>
                 </label>
-                <button type="button" aria-label="Remover campo" onClick={() => setFields((current) => current.filter((item) => item.id !== field.id))} className="mt-5 flex h-10 w-10 items-center justify-center rounded-lg text-neutral-600 hover:bg-red-500/10 hover:text-red-300">
+                <button type="button" aria-label={t("custom.removerCampo")} onClick={() => setFields((current) => current.filter((item) => item.id !== field.id))} className="mt-5 flex h-10 w-10 items-center justify-center rounded-lg text-neutral-600 hover:bg-red-500/10 hover:text-red-300">
                   <Trash2 size={16} />
                 </button>
 
                 {(field.field_type === "select" || field.field_type === "multiselect") && (
                   <fieldset className="flex flex-col gap-2 md:col-span-3">
-                    <legend className={labelClass}>Opções</legend>
+                    <legend className={labelClass}>{t("custom.opcoes")}</legend>
                     {field.options.map((option, optionIndex) => (
                       <div key={optionIndex} className="flex items-center gap-2">
-                        <input aria-label={`Opção ${optionIndex + 1} de ${field.label || 'campo'}`} className={inputClass} value={option} onChange={(event) => updateField(field.id, { options: field.options.map((item, index) => index === optionIndex ? event.target.value : item) })} placeholder={`Opção ${optionIndex + 1}`} />
-                        <button type="button" aria-label={`Remover opção ${optionIndex + 1}`} onClick={() => updateField(field.id, { options: field.options.filter((_, index) => index !== optionIndex) })} className="p-2 text-neutral-500 hover:text-red-300"><Trash2 size={16} /></button>
+                        <input aria-label={t("custom.optionOf", { field: field.label || t("custom.fieldFallback"), index: optionIndex + 1 })} className={inputClass} value={option} onChange={(event) => updateField(field.id, { options: field.options.map((item, index) => index === optionIndex ? event.target.value : item) })} placeholder={t("custom.optionPlaceholder", { index: optionIndex + 1 })} />
+                        <button type="button" aria-label={t("custom.removeOption", { index: optionIndex + 1 })} onClick={() => updateField(field.id, { options: field.options.filter((_, index) => index !== optionIndex) })} className="p-2 text-neutral-500 hover:text-red-300"><Trash2 size={16} /></button>
                       </div>
                     ))}
-                    <button type="button" onClick={() => updateField(field.id, { options: [...field.options, ""] })} className="flex items-center gap-2 self-start py-2 text-xs text-noir-gold"><Plus size={14} /> Adicionar opção</button>
+                    <button type="button" onClick={() => updateField(field.id, { options: [...field.options, ""] })} className="flex items-center gap-2 self-start py-2 text-xs text-noir-gold"><Plus size={14} /> {t("custom.adicionarOpcao")}</button>
                   </fieldset>
                 )}
                 <label className="flex items-center gap-2 self-end pb-3 text-xs text-neutral-400">
                   <input type="checkbox" checked={field.required} onChange={(event) => updateField(field.id, { required: event.target.checked })} className="accent-noir-gold" />
-                  Obrigatório
+                  {t("custom.obrigatorio")}
                 </label>
               </div>
             ))}
@@ -284,9 +285,9 @@ export function CustomCategoryDialog({
               <Trash2 size={14} /> Excluir categoria
             </button>
           )}
-          <button type="button" onClick={onClose} disabled={isSaving} className="rounded-lg border border-white/10 px-5 py-2.5 text-xs font-bold text-neutral-400 hover:text-white disabled:opacity-50">Cancelar</button>
+          <button type="button" onClick={onClose} disabled={isSaving} className="rounded-lg border border-white/10 px-5 py-2.5 text-xs font-bold text-neutral-400 hover:text-white disabled:opacity-50">{t("custom.cancelar")}</button>
           <button type="button" onClick={() => void handleSubmit()} disabled={isSaving} className="rounded-lg bg-noir-gold px-6 py-2.5 text-xs font-black uppercase text-black hover:bg-noir-champagne disabled:opacity-50">
-            {isSaving ? "Salvando..." : "Salvar categoria"}
+            {isSaving ? t("custom.salvando") : t("custom.salvarCategoria")}
           </button>
         </footer>
       </section>

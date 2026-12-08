@@ -1,6 +1,7 @@
 import { supabase } from "../../lib/supabase";
 import type { Review, ReviewEntry, ReviewInput } from "./types";
 import { parseReviewVideo } from "./utils";
+import { t } from "../../i18n/index.ts";
 
 const REVIEW_COLUMNS = "id, user_id, media_item_id, body, has_spoiler, video_url, created_at, updated_at";
 const PAGE_SIZE = 20;
@@ -57,8 +58,8 @@ export async function saveReview(input: ReviewInput): Promise<Review> {
   const body = input.body.trim();
   const videoUrl = input.videoUrl.trim();
 
-  if (!body) throw new Error("Escreva alguma coisa na review.");
-  if (videoUrl && !parseReviewVideo(videoUrl)) throw new Error("Use um link do YouTube, TikTok ou Instagram.");
+  if (!body) throw new Error(t("errors.escrevaAlgumaCoisaNaReview"));
+  if (videoUrl && !parseReviewVideo(videoUrl)) throw new Error(t("errors.useUmLinkDoYoutube"));
 
   const { data, error } = await supabase
     .from("reviews")

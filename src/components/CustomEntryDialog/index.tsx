@@ -16,6 +16,7 @@ import type {
   CustomFieldValue,
   CustomLibraryCategory,
 } from "../../types/customLibrary";
+import { t } from "../../i18n/index.ts";
 
 interface CustomEntryDialogProps {
   entries: CustomEntry[];
@@ -148,7 +149,7 @@ export function CustomEntryDialog({
 
   const handleSubmit = async (allowDuplicate = false) => {
     if (!title.trim()) {
-      setError(`Informe o nome do ${category.name_singular.toLowerCase()}.`);
+      setError(t("custom.nameRequired", { name: category.name_singular.toLowerCase() }));
       return;
     }
 
@@ -160,7 +161,7 @@ export function CustomEntryDialog({
 
         if (!['http:', 'https:'].includes(parsedCoverUrl.protocol)) throw new Error();
       } catch {
-        setError("Informe um link de imagem válido, começando com http:// ou https://.");
+        setError(t("custom.informeUmLinkDeImagem"));
         return;
       }
     }
@@ -173,7 +174,7 @@ export function CustomEntryDialog({
     });
 
     if (missingRequiredField) {
-      setError(`Preencha o campo obrigatório “${missingRequiredField.label}”.`);
+      setError(t("custom.requiredField", { field: missingRequiredField.label }));
       return;
     }
 
@@ -192,7 +193,7 @@ export function CustomEntryDialog({
         completedAt: status === "completed" ? getCompletionDateValue(category, values) : undefined,
       }, photos);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Não foi possível salvar o item.");
+      setError(saveError instanceof Error ? saveError.message : t("custom.naoFoiPossivelSalvarO"));
     }
   };
 
@@ -202,10 +203,10 @@ export function CustomEntryDialog({
     try {
       await onDeletePhoto(photo);
       setExistingPhotos((current) => current.filter((item) => item.id !== photo.id));
-      notify({ tone: "success", title: "Foto removida", message: "A foto foi removida da galeria." });
+      notify({ tone: "success", title: t("custom.fotoRemovida"), message: t("custom.aFotoFoiRemovidaDa") });
     } catch (photoError) {
-      setError(photoError instanceof Error ? photoError.message : "Não foi possível remover a foto.");
-      notify({ tone: "error", title: "Foto não removida", message: "Não foi possível remover a foto da galeria." });
+      setError(photoError instanceof Error ? photoError.message : t("custom.naoFoiPossivelRemoverA"));
+      notify({ tone: "error", title: t("custom.fotoNaoRemovida"), message: t("custom.naoFoiPossivelRemoverA2") });
     }
   };
 
@@ -214,22 +215,22 @@ export function CustomEntryDialog({
 
   return (
     <div className={`fixed inset-0 z-[120] flex bg-black/80 backdrop-blur-sm ${isEditing ? "animate-dossier-overlay-in justify-end" : "items-center justify-center p-4"}`}>
-      {duplicate && <DuplicateMediaDialog cover={duplicate.cover_url} title={duplicate.title} heading="Salvar mesmo assim?" description={<>Já existe <strong className="font-semibold text-white">{duplicate.title}</strong> nesta categoria. Confira se é o mesmo item antes de continuar.</>} confirmLabel="Salvar mesmo assim" isConfirming={isSaving} onCancel={() => !isSaving && setDuplicate(null)} onConfirm={() => { setDuplicate(null); void handleSubmit(true); }} />}
-      {isEditing && <button type="button" aria-label="Fechar edição" className="absolute inset-0 cursor-default" onMouseDown={onClose} />}
+      {duplicate && <DuplicateMediaDialog cover={duplicate.cover_url} title={duplicate.title} heading={t("custom.salvarMesmoAssim")} description={<>{t("custom.jaExiste")} <strong className="font-semibold text-white">{duplicate.title}</strong> {t("custom.nestaCategoriaConfiraSeE")}</>} confirmLabel={t("custom.salvarMesmoAssim2")} isConfirming={isSaving} onCancel={() => !isSaving && setDuplicate(null)} onConfirm={() => { setDuplicate(null); void handleSubmit(true); }} />}
+      {isEditing && <button type="button" aria-label={t("custom.fecharEdicao")} className="absolute inset-0 cursor-default" onMouseDown={onClose} />}
       <section className={`relative z-10 flex w-full flex-col overflow-hidden border-white/10 bg-[#19191c] ${isEditing ? "animate-dossier-panel-in h-full max-w-[430px] border-l shadow-[-28px_0_80px_rgba(0,0,0,0.65)]" : "max-h-[92vh] max-w-3xl rounded-2xl border shadow-[0_30px_100px_rgba(0,0,0,0.8)]"}`}>
         <header className={`flex justify-between border-b border-white/10 px-7 ${isEditing ? "h-[70px] items-center" : "items-start py-6"}`}>
           <div className={isEditing ? "flex min-w-0 items-center gap-2 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-noir-gold" : ""}>
             {isEditing ? (
               <>
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
-                <span>Dossiê</span>
+                <span>{t("custom.dossie")}</span>
                 <span className="text-neutral-600">-</span>
                 <span className="truncate">{category.name_singular}</span>
               </>
             ) : (
               <>
                 <span className="font-mono text-[9px] uppercase tracking-[0.25em] text-noir-gold">{category.name_plural}</span>
-                <h2 className="mt-2 font-serif text-3xl font-bold italic text-noir-champagne">Adicionar {category.name_singular}</h2>
+                <h2 className="mt-2 font-serif text-3xl font-bold italic text-noir-champagne">{t("custom.addEntry", { name: category.name_singular })}</h2>
               </>
             )}
           </div>
@@ -239,18 +240,18 @@ export function CustomEntryDialog({
         <div className="overflow-y-auto px-7 py-6">
           {isEditing && (
             <div className="mb-7 border-b border-white/10 pb-5">
-              <p className="font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-noir-gold">Editar informações</p>
+              <p className="font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-noir-gold">{t("custom.editarInformacoes")}</p>
               <h2 className="mt-2 font-serif text-2xl font-extrabold text-white">{entry?.title}</h2>
             </div>
           )}
           <div className="grid gap-5 md:grid-cols-2">
             <label className={labelClass}>
-              Nome *
+              {t("custom.nome")}
               <input autoFocus className={inputClass} value={title} onChange={(event) => { automaticTitleRef.current = ""; setTitle(event.target.value); }} />
-              {isFetchingYouTubeTitle && <span className="text-[9px] font-normal normal-case tracking-normal text-noir-gold">Buscando título do YouTube...</span>}
+              {isFetchingYouTubeTitle && <span className="text-[9px] font-normal normal-case tracking-normal text-noir-gold">{t("custom.buscandoTituloDoYoutube")}</span>}
             </label>
             <label className={labelClass}>
-              Estado
+              {t("custom.estado")}
               <select className={inputClass} value={status} onChange={(event) => setStatus(event.target.value as CustomEntryStatus)}>
                 <option value="planned">{category.planned_label}</option>
                 <option value="completed">{category.completed_label}</option>
@@ -265,19 +266,19 @@ export function CustomEntryDialog({
           )}
 
           <label className={`${labelClass} mt-5`}>
-            Imagem de capa
+            {t("custom.imagemDeCapa")}
             <input type="url" className={inputClass} value={coverUrl} onChange={(event) => { const automaticCover = getYouTubeThumbnailUrl(event.target.value); automaticCoverRef.current = automaticCover ?? ""; setCoverUrl(automaticCover ?? event.target.value); }} placeholder="https://..." />
-            <span className="text-[9px] font-normal normal-case tracking-normal text-neutral-600">Usada no card e no topo do dossiê.</span>
+            <span className="text-[9px] font-normal normal-case tracking-normal text-neutral-600">{t("custom.usadaNoCardENo")}</span>
           </label>
 
           <label className={`${labelClass} mt-5`}>
-            Observações
+            {t("custom.observacoes")}
             <textarea className="min-h-24 rounded-lg border border-white/10 bg-[#111114] p-3 text-sm normal-case tracking-normal text-white outline-none focus:border-noir-gold/70" value={description} onChange={(event) => setDescription(event.target.value)} />
           </label>
 
           {remainingPlanningFields.length > 0 && (
             <section className="mt-7">
-              <h3 className="mb-4 border-b border-white/10 pb-3 font-serif text-lg font-bold text-white">Planejamento</h3>
+              <h3 className="mb-4 border-b border-white/10 pb-3 font-serif text-lg font-bold text-white">{t("custom.planejamento")}</h3>
               <div className="grid gap-4 md:grid-cols-2">
                 {remainingPlanningFields.map((field) => <CustomFieldInput key={field.id} field={field} value={values[field.id]} onChange={(value) => handleFieldChange(field, value)} />)}
               </div>
@@ -286,7 +287,7 @@ export function CustomEntryDialog({
 
           {status === "completed" && completionFields.length > 0 && (
             <section className="mt-7">
-              <h3 className="mb-4 border-b border-white/10 pb-3 font-serif text-lg font-bold text-white">Depois de concluir</h3>
+              <h3 className="mb-4 border-b border-white/10 pb-3 font-serif text-lg font-bold text-white">{t("custom.depoisDeConcluir")}</h3>
               <div className="grid gap-4 md:grid-cols-2">
                 {completionFields.map((field) => <CustomFieldInput key={field.id} field={field} value={values[field.id]} onChange={(value) => handleFieldChange(field, value)} />)}
               </div>
@@ -294,7 +295,7 @@ export function CustomEntryDialog({
           )}
 
           <section className="mt-7">
-            <h3 className="mb-4 border-b border-white/10 pb-3 font-serif text-lg font-bold text-white">Fotos</h3>
+            <h3 className="mb-4 border-b border-white/10 pb-3 font-serif text-lg font-bold text-white">{t("custom.fotos")}</h3>
             {(existingPhotos.length > 0 || photos.length > 0) && (
               <div className="mb-4 grid grid-cols-3 gap-3 sm:grid-cols-5">
                 {existingPhotos.map((photo) => (
@@ -315,19 +316,19 @@ export function CustomEntryDialog({
             )}
             <label className="flex cursor-pointer items-center justify-center gap-3 rounded-xl border border-dashed border-white/15 bg-white/[0.02] px-5 py-6 text-sm text-neutral-500 transition hover:border-noir-gold/35 hover:text-noir-champagne">
               <ImagePlus size={20} />
-              Adicionar uma ou várias fotos
+              {t("custom.adicionarUmaOuVariasFotos")}
               <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="hidden" onChange={(event) => setPhotos((current) => [...current, ...Array.from(event.target.files ?? [])])} />
             </label>
-            <p className="mt-2 text-[10px] text-neutral-600">JPEG, PNG, WebP ou AVIF. Até 10 MB por foto.</p>
+            <p className="mt-2 text-[10px] text-neutral-600">{t("custom.jpegPngWebpOuAvif")}</p>
           </section>
 
           {error && <p role="alert" className="mt-5 rounded-lg border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">{error}</p>}
         </div>
 
         <footer className="flex items-center gap-3 border-t border-white/10 px-7 py-5">
-          <button type="button" onClick={onClose} disabled={isSaving} className="flex h-11 flex-1 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] px-4 font-mono text-xs font-bold uppercase tracking-wide text-neutral-300 transition-colors hover:bg-white/[0.06] disabled:opacity-50">Cancelar</button>
+          <button type="button" onClick={onClose} disabled={isSaving} className="flex h-11 flex-1 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] px-4 font-mono text-xs font-bold uppercase tracking-wide text-neutral-300 transition-colors hover:bg-white/[0.06] disabled:opacity-50">{t("custom.cancelar")}</button>
           <button type="button" onClick={() => void handleSubmit()} disabled={isSaving} className="flex h-11 flex-1 items-center justify-center rounded-lg bg-noir-gold px-4 font-mono text-xs font-bold uppercase tracking-wide text-black transition-colors hover:bg-noir-champagne disabled:opacity-50">
-            {isSaving ? "Salvando..." : "Salvar"}
+            {isSaving ? t("custom.salvando") : t("custom.salvar")}
           </button>
         </footer>
       </section>

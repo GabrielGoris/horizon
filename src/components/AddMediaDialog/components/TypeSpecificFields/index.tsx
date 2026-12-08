@@ -5,12 +5,13 @@ import { formatDateInput } from "../../../../utils/date";
 import { CompletionRatingField } from "../CompletionRatingField";
 import { GamePlatformField } from "../GamePlatformField";
 import type { TypeSpecificFieldsProps } from "../../types";
+import { t } from "../../../../i18n/index.ts";
 
 function getCompletionLabel(selectedType: TypeSpecificFieldsProps["selectedType"], statusValue: string) {
-  if (selectedType === "games") return statusValue === "complete" ? "Data em que zerou" : "Data em que jogou";
-  if (selectedType === "movies" || selectedType === "animes") return "Data assistida";
+  if (selectedType === "games") return statusValue === "complete" ? t("addMedia.dataEmQueZerou") : t("addMedia.dataEmQueJogou");
+  if (selectedType === "movies" || selectedType === "animes") return t("addMedia.dataAssistida");
 
-  return "Data em que leu";
+  return t("addMedia.dataEmQueLeu");
 }
 
 export function TypeSpecificFields({
@@ -52,12 +53,12 @@ export function TypeSpecificFields({
           <>
             <div className="flex flex-col gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-                Tipo
+                {t("addMedia.tipo")}
               </span>
               <div className="grid grid-cols-2 gap-2 rounded-lg border border-white/10 bg-[#131315] p-1">
                 {[
-                  { label: "Filme", value: "movie" },
-                  { label: "Serie", value: "series" },
+                  { label: t("mediaType.movie"), value: "movie" },
+                  { label: t("addMedia.serie3"), value: "series" },
                 ].map((option) => (
                   <button
                     key={option.value}
@@ -78,9 +79,9 @@ export function TypeSpecificFields({
             {mediaFormat === "series" && (
               <div className="grid grid-cols-2 gap-3">
                 <label className={labelClass}>
-                  Temporadas
+                  {t("addMedia.temporadas")}
                   <input
-                    placeholder="Ex: 5"
+                    placeholder={t("addMedia.ex5")}
                     inputMode="numeric"
                     {...register("season_count")}
                     className={inputClass}
@@ -88,9 +89,9 @@ export function TypeSpecificFields({
                 </label>
 
                 <label className={labelClass}>
-                  Episódios
+                  {t("addMedia.episodios")}
                   <input
-                    placeholder="Ex: 62"
+                    placeholder={t("addMedia.ex62")}
                     inputMode="numeric"
                     {...register("episode_count")}
                     className={inputClass}
@@ -103,9 +104,9 @@ export function TypeSpecificFields({
 
         {selectedType === "books" && (
           <label className={labelClass}>
-            Páginas da edição
+            {t("addMedia.paginasDaEdicao")}
             <input
-              placeholder="Ex: 416"
+              placeholder={t("addMedia.ex416")}
               inputMode="numeric"
               {...register("page_count")}
               className={inputClass}
@@ -116,16 +117,16 @@ export function TypeSpecificFields({
         {selectedType === "games" && (
           <label className={labelClass}>
             <span className="flex items-center justify-between gap-3">
-              Tempo da campanha
+              {t("addMedia.tempoDaCampanha")}
               {isCampaignHoursLoading && (
                 <span className="animate-pulse font-mono text-[10px] font-normal normal-case tracking-normal text-noir-gold">
-                  Buscando campanha...
+                  {t("addMedia.buscandoCampanha")}
                 </span>
               )}
             </span>
             <input
               aria-busy={isCampaignHoursLoading}
-              placeholder={isCampaignHoursLoading ? "Buscando tempo da campanha..." : "Ex: 48h 30 min"}
+              placeholder={isCampaignHoursLoading ? t("addMedia.buscandoTempoDaCampanha") : t("addMedia.ex48h30Min")}
               {...register("campaign_hours")}
               className={inputClass}
             />
@@ -137,9 +138,9 @@ export function TypeSpecificFields({
       {(selectedType === "movies" || selectedType === "animes") && mediaFormat === "movie" ? (
         <div className="grid gap-4 md:grid-cols-2">
           <label className={labelClass}>
-            Duração
+            {t("addMedia.duracao")}
             <input
-              placeholder="Ex: 2h 28 min"
+              placeholder={t("addMedia.ex2h28Min")}
               {...register("runtime_minutes")}
               className={inputClass}
             />
@@ -167,10 +168,10 @@ export function TypeSpecificFields({
       )}
 
       <div className={labelClass}>
-        <span>Estado na Biblioteca *</span>
+        <span>{t("addMedia.estadoNaBiblioteca")}</span>
         <div className="relative">
           <button type="button" aria-haspopup="listbox" aria-expanded={isStatusSelectOpen} onClick={() => setIsStatusSelectOpen((current) => !current)} className={`${inputClass} flex items-center justify-between text-left`}>
-            <span>{statusValue ? getStatusLabel(statusValue) : "Selecione um estado"}</span>
+            <span>{statusValue ? getStatusLabel(statusValue) : t("addMedia.selecioneUmEstado")}</span>
             <ChevronDown size={16} className={`text-neutral-500 transition-transform ${isStatusSelectOpen ? "rotate-180" : ""}`} />
           </button>
           {isStatusSelectOpen && (
@@ -195,7 +196,7 @@ export function TypeSpecificFields({
             <label className={labelClass}>
               {getCompletionLabel(selectedType, statusValue)}
               <input
-                placeholder="Ex: 2026 ou 06/07/2026"
+                placeholder={t("addMedia.ex2026Ou0607")}
                 inputMode="numeric"
                 {...register(selectedType === "movies" || selectedType === "animes" ? "watched_at" : "completed_year", {
                   onChange: (event) => {
@@ -209,9 +210,9 @@ export function TypeSpecificFields({
 
           {isFinished && selectedType === "games" && (
             <label className={labelClass}>
-              Tempo jogado
+              {t("addMedia.tempoJogado")}
               <input
-                placeholder="Ex: 42"
+                placeholder={t("addMedia.ex42")}
                 inputMode="decimal"
                 {...register("hours_played")}
                 className={inputClass}

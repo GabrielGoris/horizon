@@ -1,5 +1,6 @@
 import { RatingStars } from "../../../RatingStars";
 import type { CompletionRatingFieldProps } from "../types";
+import { t } from "../../../../i18n/index.ts";
 
 export function CompletionRatingField({ ratingValue, setValue }: CompletionRatingFieldProps) {
   const rating = Number.parseFloat(ratingValue || "0") || 0;
@@ -8,10 +9,10 @@ export function CompletionRatingField({ ratingValue, setValue }: CompletionRatin
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
         <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-          Nota
+          {t("addMedia.nota")}
         </span>
         <span className="font-mono text-[10px] uppercase tracking-widest text-neutral-500">
-          {rating > 0 ? rating.toFixed(1) : "0 estrelas"}
+          {rating > 0 ? rating.toFixed(1) : t("addMedia.k0Estrelas")}
         </span>
       </div>
 

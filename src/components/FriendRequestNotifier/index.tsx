@@ -5,6 +5,7 @@ import { supabase } from "../../lib/supabase";
 import { fetchProfilesByIds } from "../../services/profileService";
 import { useToast } from "../ToastProvider/hooks/useToast";
 import type { FriendRequestNotifierProps, FriendshipChange } from "./types";
+import { t } from "../../i18n/index.ts";
 
 async function getProfileName(userId: string) {
   const [profile] = await fetchProfilesByIds([userId]).catch(() => []);
@@ -30,9 +31,9 @@ export function FriendRequestNotifier({ session }: FriendRequestNotifierProps) {
         void refreshPendingFriendRequests();
         void getProfileName(friendship.requester_id).then((sender) => notify({
           tone: "info",
-          title: "Novo pedido de amizade",
-          message: `${sender?.label ?? "Alguém"} quer ser seu amigo no Horizon.`,
-          action: { label: "Ver pedido", onAction: () => navigate("/friends") },
+          title: t("social.novoPedidoDeAmizade"),
+          message: t("social.friendRequestMessage", { name: sender?.label ?? t("social.alguem") }),
+          action: { label: t("social.verPedido"), onAction: () => navigate("/friends") },
         }));
       })
       .on("postgres_changes", { event: "DELETE", schema: "public", table: "friendships" }, () => {
@@ -45,9 +46,9 @@ export function FriendRequestNotifier({ session }: FriendRequestNotifierProps) {
 
         void getProfileName(friendship.addressee_id).then((friend) => notify({
           tone: "success",
-          title: "Pedido aceito",
-          message: `${friend?.label ?? "Seu amigo"} aceitou seu pedido de amizade.`,
-          action: friend ? { label: "Ver perfil", onAction: () => navigate(`/u/${friend.username}`) } : undefined,
+          title: t("social.pedidoAceito"),
+          message: t("social.friendAcceptedMessage", { name: friend?.label ?? t("social.seuAmigo") }),
+          action: friend ? { label: t("social.verPerfil"), onAction: () => navigate(`/u/${friend.username}`) } : undefined,
         }));
       })
       .subscribe();

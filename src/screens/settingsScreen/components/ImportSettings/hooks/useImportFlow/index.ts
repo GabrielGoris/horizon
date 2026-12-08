@@ -9,6 +9,7 @@ import {
   runImport,
 } from "../../../../../../services/importService";
 import type { ImportEntry, ImportPlan, ImportSource, ResolvedImportEntry } from "../../../../../../services/importService";
+import { t } from "../../../../../../i18n/index.ts";
 import type { ImportFlowState } from "../../types";
 
 async function readEntries(source: ImportSource, files: File[]) {
@@ -63,13 +64,13 @@ export function useImportFlow() {
       }
 
       if (runId.current !== id) return;
-      if (!resolved.length) throw new Error("Não encontramos nenhuma obra para importar.");
+      if (!resolved.length) throw new Error(t("importer.errors.noEntries"));
 
       await finishPreparing(source, id, resolved);
     } catch (startError) {
       if (runId.current !== id) return;
       console.error(startError);
-      setError(startError instanceof Error ? startError.message : "Não foi possível ler a importação.");
+      setError(startError instanceof Error ? startError.message : t("importer.errors.generic"));
       setState({ step: "idle" });
     }
   }, [finishPreparing]);

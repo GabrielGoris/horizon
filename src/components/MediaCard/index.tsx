@@ -8,6 +8,7 @@ import type { MediaCardProps } from "./types";
 import { preloadDossierBackdrop, retryWithTmdbFallback } from "../../utils/mediaImages";
 import { useMangaHint } from "../../hooks/useMediaTypeTag";
 import { getMediaTypeTag } from "../../utils/mediaTypeLabel";
+import { t } from "../../i18n/index.ts";
 
 export const MediaCard = memo(function MediaCard({ item, onClick, onPrioritize, onQuickActions, rank }: MediaCardProps) {
   const isBook = item.type === 'books';
@@ -29,7 +30,7 @@ export const MediaCard = memo(function MediaCard({ item, onClick, onPrioritize, 
       {...hold}
       role="button"
       tabIndex={0}
-      aria-label={`Abrir ${item.title}`}
+      aria-label={t("library.openTitle", { title: item.title })}
       onClick={() => onClick && onClick(item)}
       onDragStart={(event) => event.preventDefault()}
       onPointerDown={(event) => { hold.onPointerDown(event); preloadDossierBackdrop(backdropUrl); }}
@@ -53,7 +54,7 @@ export const MediaCard = memo(function MediaCard({ item, onClick, onPrioritize, 
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center rounded-[inherit] bg-white/[0.04] font-mono text-[10px] uppercase tracking-widest text-neutral-600">
-          Sem capa
+          {t("library.semCapa")}
         </div>
       )}
 
@@ -70,7 +71,7 @@ export const MediaCard = memo(function MediaCard({ item, onClick, onPrioritize, 
             {item.recommended_by && (
               <span className="inline-flex items-center gap-1 rounded border border-noir-gold/40 bg-noir-gold/90 px-2 py-1 font-mono text-[8px] font-bold uppercase tracking-widest text-black">
                 <Gift size={10} strokeWidth={2.6} />
-                Recomendado
+                {t("library.recomendado")}
               </span>
             )}
             {platform && (
@@ -85,7 +86,7 @@ export const MediaCard = memo(function MediaCard({ item, onClick, onPrioritize, 
 
       {onPrioritize && <PriorityButton onClick={() => onPrioritize(item)} />}
 
-      {onQuickActions && <button type="button" data-card-action aria-label={`Ações rápidas: ${item.title}`} onClick={(event) => { event.stopPropagation(); openActions(); }} className="absolute bottom-2 right-2 z-30 hidden rounded-lg border border-white/20 bg-black/80 p-2 text-white transition md:block md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"><MoreHorizontal size={16} /></button>}
+      {onQuickActions && <button type="button" data-card-action aria-label={t("library.quickActionsFor", { title: item.title })} onClick={(event) => { event.stopPropagation(); openActions(); }} className="absolute bottom-2 right-2 z-30 hidden rounded-lg border border-white/20 bg-black/80 p-2 text-white transition md:block md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"><MoreHorizontal size={16} /></button>}
 
       <div className="absolute inset-0 z-20 flex flex-col justify-end rounded-[inherit] bg-gradient-to-t from-[#0a0a0c] via-black/50 to-transparent p-5 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
         <span className="text-[9px] font-bold uppercase tracking-widest text-noir-gold mb-1 drop-shadow-md">

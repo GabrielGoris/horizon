@@ -1,5 +1,6 @@
 import { AlertTriangle, CheckCircle2, LoaderCircle } from "lucide-react";
 import { Link } from "react-router-dom";
+import { getIntlLocale, t } from "../../../../i18n/index.ts";
 import type { ImportProgress } from "../../../../services/importService";
 import { ImportPreview } from "./components/ImportPreview";
 import { SourceCard } from "./components/SourceCard";
@@ -8,9 +9,9 @@ import { IMPORT_SOURCES } from "./consts";
 import { useImportFlow } from "./hooks/useImportFlow";
 
 const PHASE_LABELS: Record<ImportProgress["phase"], string> = {
-  importing: "Salvando na sua biblioteca",
-  reading: "Lendo seus dados",
-  resolving: "Encontrando capas e informações",
+  importing: t("importer.phases.importing"),
+  reading: t("importer.phases.reading"),
+  resolving: t("importer.phases.resolving"),
 };
 
 function ProgressPanel({ progress, sourceLabel }: { progress: ImportProgress; sourceLabel: string }) {
@@ -22,13 +23,13 @@ function ProgressPanel({ progress, sourceLabel }: { progress: ImportProgress; so
         <LoaderCircle size={18} className="animate-spin text-noir-gold" />
         <div>
           <p className="text-sm font-bold text-white">{PHASE_LABELS[progress.phase]}</p>
-          <p className="text-xs text-neutral-500">{sourceLabel}{progress.total ? ` · ${progress.done.toLocaleString("pt-BR")} de ${progress.total.toLocaleString("pt-BR")}` : ""}</p>
+          <p className="text-xs text-neutral-500">{sourceLabel}{progress.total ? ` · ${t("importer.progressOf", { done: progress.done.toLocaleString(getIntlLocale()), total: progress.total.toLocaleString(getIntlLocale()) })}` : ""}</p>
         </div>
       </div>
       <div className="h-2 overflow-hidden rounded-full bg-white/[0.06]">
         <div className="h-full rounded-full bg-noir-gold transition-[width] duration-300" style={{ width: `${progress.total ? percent : 8}%` }} />
       </div>
-      <p className="text-xs text-neutral-500">Deixe esta tela aberta até terminar.</p>
+      <p className="text-xs text-neutral-500">{t("importer.keepOpen")}</p>
     </section>
   );
 }
@@ -62,22 +63,22 @@ export function ImportSettings() {
         <section className="flex flex-col gap-4 rounded-xl border border-emerald-300/20 bg-emerald-400/[0.04] p-6">
           <div className="flex items-center gap-3">
             <CheckCircle2 size={20} className="text-emerald-300" />
-            <h2 className="text-lg font-bold text-white">Importação do {sourceLabel} concluída</h2>
+            <h2 className="text-lg font-bold text-white">{t("importer.doneTitle", { source: sourceLabel })}</h2>
           </div>
           <p className="text-sm text-neutral-300">
-            {state.result.created.toLocaleString("pt-BR")} obras adicionadas e {state.result.updated.toLocaleString("pt-BR")} completadas.
+            {t("importer.doneSummary", { created: state.result.created.toLocaleString(getIntlLocale()), updated: state.result.updated.toLocaleString(getIntlLocale()) })}
           </p>
           {state.result.failed.length > 0 && (
             <details className="text-sm text-neutral-400">
-              <summary className="cursor-pointer text-red-200">{state.result.failed.length} não entraram</summary>
+              <summary className="cursor-pointer text-red-200">{t("importer.failedCount", { count: state.result.failed.length })}</summary>
               <ul className="mt-2 max-h-48 list-disc overflow-y-auto pl-5">
                 {state.result.failed.map((failure, index) => <li key={`${failure.title}-${index}`}>{failure.title}: {failure.message}</li>)}
               </ul>
             </details>
           )}
           <div className="flex flex-wrap gap-3">
-            <Link to="/" className="flex h-10 items-center rounded-lg bg-noir-gold px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-black hover:bg-noir-champagne">Ver minha estante</Link>
-            <button type="button" onClick={flow.reset} className="flex h-10 items-center rounded-lg border border-white/10 px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-300 hover:border-white/25">Importar outra</button>
+            <Link to="/" className="flex h-10 items-center rounded-lg bg-noir-gold px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-black hover:bg-noir-champagne">{t("importer.seeShelf")}</Link>
+            <button type="button" onClick={flow.reset} className="flex h-10 items-center rounded-lg border border-white/10 px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-300 hover:border-white/25">{t("importer.importAnother")}</button>
           </div>
         </section>
       )}

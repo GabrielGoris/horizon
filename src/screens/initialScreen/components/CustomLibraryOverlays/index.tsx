@@ -5,6 +5,7 @@ import { ConfirmationDialog } from "../../../../components/ConfirmationDialog";
 import { deleteCustomEntryPhoto } from "../../../../services/customLibraryService";
 import type { CustomLibraryCategory } from "../../../../types/customLibrary";
 import type { CustomLibraryWorkspace } from "../../hooks/useCustomLibraryWorkspace";
+import { t } from "../../../../i18n/index.ts";
 
 interface CustomLibraryOverlaysProps {
   category?: CustomLibraryCategory;
@@ -58,8 +59,8 @@ export function CustomLibraryOverlays({ category, workspace }: CustomLibraryOver
       <ConfirmationDialog
         isOpen={Boolean(workspace.entryToDelete)}
         isLoading={workspace.isSavingEntry}
-        title="Excluir este item?"
-        description={`“${workspace.entryToDelete?.title ?? "Este item"}” e todas as suas fotos serão removidos permanentemente.`}
+        title={t("custom.excluirEsteItem")}
+        description={t("custom.deleteEntryWarning", { title: workspace.entryToDelete?.title ?? t("custom.esteItem") })}
         onCancel={workspace.cancelRemoveEntry}
         onConfirm={() => void workspace.confirmRemoveEntry()}
       />
@@ -67,8 +68,8 @@ export function CustomLibraryOverlays({ category, workspace }: CustomLibraryOver
       <ConfirmationDialog
         isOpen={Boolean(workspace.categoryToDelete)}
         isLoading={workspace.isSavingCategory}
-        title="Excluir esta categoria?"
-        description={`“${workspace.categoryToDelete?.name_plural ?? "Esta categoria"}”, todos os seus itens e fotos serão removidos permanentemente.`}
+        title={t("custom.excluirEstaCategoria")}
+        description={t("custom.deleteCategoryWarning", { name: workspace.categoryToDelete?.name_plural ?? t("custom.estaCategoria") })}
         onCancel={workspace.cancelRemoveCategory}
         onConfirm={() => void workspace.confirmRemoveCategory()}
       />

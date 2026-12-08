@@ -1,6 +1,7 @@
 import type { MouseEvent } from "react";
 import { useState } from "react";
 import { Star } from "lucide-react";
+import { t } from "../../i18n/index.ts";
 
 type RatingStarsProps = {
   value: number;
@@ -52,7 +53,7 @@ export function RatingStars({
               void onCommit?.(nextRating);
             }}
             onMouseMove={(event) => setPreviewRating(getRatingFromMouse(event, star))}
-            aria-label={`Dar nota ate ${star}`}
+            aria-label={t("addMedia.rateUpTo", { star })}
           >
             <span className="relative inline-flex">
               <Star size={size} className={emptyClassName} />

@@ -5,6 +5,7 @@ import { supabase } from "../../lib/supabase";
 import { fetchProfilesByIds } from "../../services/profileService";
 import { useToast } from "../ToastProvider/hooks/useToast";
 import type { RecommendationChange, RecommendationNotifierProps } from "./types";
+import { t } from "../../i18n/index.ts";
 
 async function getProfileName(userId: string) {
   const [profile] = await fetchProfilesByIds([userId]).catch(() => []);
@@ -30,9 +31,9 @@ export function RecommendationNotifier({ session }: RecommendationNotifierProps)
         void refreshPendingRecommendations();
         void getProfileName(recommendation.sender_id).then((senderName) => notify({
           tone: "info",
-          title: "Nova recomendação",
-          message: `${senderName ?? "Um amigo"} recomendou “${recommendation.media?.title ?? "uma obra"}” para você.`,
-          action: { label: "Ver", onAction: () => navigate(`/${recommendation.media_type}`) },
+          title: t("social.novaRecomendacao"),
+          message: t("social.recommendedMessage", { name: senderName ?? t("social.umAmigo"), title: recommendation.media?.title ?? t("social.umaObra") }),
+          action: { label: t("social.see"), onAction: () => navigate(`/${recommendation.media_type}`) },
         }));
       })
       .on("postgres_changes", { event: "DELETE", schema: "public", table: "recommendations" }, () => {
@@ -45,8 +46,8 @@ export function RecommendationNotifier({ session }: RecommendationNotifierProps)
 
         void getProfileName(recommendation.recipient_id).then((recipientName) => notify({
           tone: "success",
-          title: "Recomendação aceita",
-          message: `${recipientName ?? "Seu amigo"} adicionou “${recommendation.media?.title ?? "sua recomendação"}” à lista.`,
+          title: t("social.recomendacaoAceita"),
+          message: t("social.recommendationAddedMessage", { name: recipientName ?? t("social.seuAmigo"), title: recommendation.media?.title ?? t("social.suaRecomendacao") }),
         }));
       })
       .subscribe();

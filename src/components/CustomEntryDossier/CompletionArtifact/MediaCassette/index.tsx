@@ -2,6 +2,7 @@ import { Check, Video } from "lucide-react";
 import { ArtifactFields } from "../ArtifactFields";
 import { CompletionDateInput } from "../CompletionDateInput";
 import type { CompletionArtifactLayoutProps } from "../types";
+import { t } from "../../../../i18n/index.ts";
 
 function VhsReel() {
   return (
@@ -30,15 +31,15 @@ export function MediaCassette({ entry, ...props }: CompletionArtifactLayoutProps
 
             <div className="flex min-w-0 flex-1 flex-col rounded-md border border-black/50 bg-[#2b2e2f] p-[3.5%] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]">
               <div className="flex items-center justify-between gap-2 font-mono text-[clamp(5px,1.3vw,8px)] font-black uppercase tracking-[0.12em] text-white/75">
-                <span>Horizon Video</span>
+                <span>{t("custom.horizonVideo")}</span>
                 <Video size={12} className="shrink-0" />
               </div>
               <div className="mt-[5%] flex flex-1 items-center justify-center border-y border-[#b6b3a9]/50 bg-[#e3e0d3] px-[7%] text-center shadow-inner">
                 <h3 className="line-clamp-3 font-serif text-[clamp(12px,3.4vw,23px)] font-extrabold leading-tight text-[#25282a]">{entry.title}</h3>
               </div>
               <div className="mt-[5%] flex items-center justify-between gap-2 font-mono text-[clamp(5px,1.2vw,7px)] font-bold uppercase tracking-wider text-white/45">
-                <span>VHS</span>
-                <span>Concluído</span>
+                <span>{t("custom.vhs")}</span>
+                <span>{t("custom.concluido")}</span>
               </div>
             </div>
 
@@ -48,7 +49,7 @@ export function MediaCassette({ entry, ...props }: CompletionArtifactLayoutProps
           </div>
 
           <div className="relative mt-[3%] flex items-center justify-between gap-3 px-[4%] font-mono text-[clamp(5px,1.25vw,8px)] uppercase tracking-[0.16em] text-white/35">
-            <span className="flex items-center gap-1 text-white/65"><Check size={10} /> Arquivado</span>
+            <span className="flex items-center gap-1 text-white/65"><Check size={10} /> {t("custom.arquivado")}</span>
             <CompletionDateInput
               value={props.completedAt}
               onChange={props.onCompletedAtChange}

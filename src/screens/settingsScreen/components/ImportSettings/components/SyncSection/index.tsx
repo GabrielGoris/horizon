@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useToast } from "../../../../../../components/ToastProvider/hooks/useToast";
 import { useSupporter } from "../../../../../../hooks/useSupporter";
+import { getIntlLocale, t } from "../../../../../../i18n/index.ts";
 import {
   fetchSyncConnections,
   normalizeSyncAccount,
@@ -13,18 +14,18 @@ import {
 import type { SyncConnection, SyncSource } from "../../../../../../services/syncService";
 
 const SYNC_SOURCES: Array<{ hint: string; id: SyncSource; label: string; placeholder: string }> = [
-  { hint: "Seu @ do Letterboxd. Puxa os filmes mais recentes do seu diário.", id: "letterboxd", label: "Letterboxd", placeholder: "@usuario" },
-  { hint: "Seu @ do AniList, com a lista pública.", id: "anilist", label: "AniList", placeholder: "@usuario" },
-  { hint: "Seu @ do MyAnimeList, com a lista pública.", id: "myanimelist", label: "MyAnimeList", placeholder: "@usuario" },
-  { hint: "O link do seu perfil no Goodreads (goodreads.com/user/show/…).", id: "goodreads", label: "Goodreads", placeholder: "Link do perfil" },
+  { hint: t("sync.hints.letterboxd"), id: "letterboxd", label: "Letterboxd", placeholder: t("sync.userPlaceholder") },
+  { hint: t("sync.hints.anilist"), id: "anilist", label: "AniList", placeholder: t("sync.userPlaceholder") },
+  { hint: t("sync.hints.myanimelist"), id: "myanimelist", label: "MyAnimeList", placeholder: t("sync.userPlaceholder") },
+  { hint: t("sync.hints.goodreads"), id: "goodreads", label: "Goodreads", placeholder: t("sync.profileLink") },
 ];
 
 function formatSync(connection: SyncConnection) {
-  if (!connection.last_synced_at) return "Aguardando a primeira sincronização";
-  const when = new Date(connection.last_synced_at).toLocaleString("pt-BR", { day: "2-digit", hour: "2-digit", minute: "2-digit", month: "2-digit" });
-  if (connection.last_status === "error") return `Falhou em ${when}: ${connection.last_error ?? "erro desconhecido"}`;
+  if (!connection.last_synced_at) return t("sync.waiting");
+  const when = new Date(connection.last_synced_at).toLocaleString(getIntlLocale(), { day: "2-digit", hour: "2-digit", minute: "2-digit", month: "2-digit" });
+  if (connection.last_status === "error") return t("sync.failed", { error: connection.last_error ?? t("sync.unknownError"), when });
   const changes = connection.last_added + connection.last_updated;
-  return `Sincronizado em ${when}${changes ? ` · ${connection.last_added} novas, ${connection.last_updated} atualizadas` : " · nada novo"}`;
+  return `${t("sync.synced", { when })} · ${changes ? t("sync.syncedChanges", { added: connection.last_added, updated: connection.last_updated }) : t("sync.nothingNew")}`;
 }
 
 export function SyncSection() {
@@ -47,7 +48,7 @@ export function SyncSection() {
         console.warn(loadError);
         if (isMounted) {
           setConnections([]);
-          setError("Não foi possível carregar suas sincronizações.");
+          setError(t("sync.loadError"));
         }
       });
 
@@ -69,14 +70,14 @@ export function SyncSection() {
     replace(saved ?? connection, connection.source);
     setBusy(null);
     if (result && result.created + result.updated > 0) {
-      notify({ tone: "success", title: "Biblioteca sincronizada", message: `${result.created} novas e ${result.updated} atualizadas.` });
+      notify({ tone: "success", title: t("sync.toastManualTitle"), message: t("sync.toastMessage", { created: result.created, updated: result.updated }) });
     }
   };
 
   const connect = async (source: SyncSource) => {
     const account = normalizeSyncAccount(source, drafts[source] ?? "");
     if (!account) {
-      setError(source === "goodreads" ? "Cole o link do seu perfil no Goodreads (com o número)." : "Esse usuário não parece válido.");
+      setError(source === "goodreads" ? t("sync.invalidGoodreads") : t("sync.invalidUser"));
       return;
     }
 
@@ -90,7 +91,7 @@ export function SyncSection() {
       await sync(saved);
     } catch (connectError) {
       console.error(connectError);
-      setError("Não foi possível salvar a conexão.");
+      setError(t("sync.saveError"));
       setBusy(null);
     }
   };
@@ -102,7 +103,7 @@ export function SyncSection() {
       replace(null, source);
     } catch (removeError) {
       console.error(removeError);
-      setError("Não foi possível desconectar.");
+      setError(t("sync.disconnectError"));
     } finally {
       setBusy(null);
     }
@@ -114,17 +115,17 @@ export function SyncSection() {
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-noir-gold/40 bg-noir-gold/15 text-noir-gold"><RefreshCw size={16} /></span>
         <div>
           <h2 className="flex flex-wrap items-center gap-2 text-base font-bold text-white">
-            Sincronização automática
-            <span className="flex items-center gap-1 rounded-full border border-noir-gold/35 bg-noir-gold/10 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-noir-champagne"><Sparkles size={10} /> Apoiador</span>
+            {t("sync.title")}
+            <span className="flex items-center gap-1 rounded-full border border-noir-gold/35 bg-noir-gold/10 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-noir-champagne"><Sparkles size={10} /> {t("common.supporter")}</span>
           </h2>
-          <p className="mt-1 text-sm leading-6 text-neutral-400">Conecte seus perfis e o Horizon traz sozinho o que você registrar por lá, a cada 6 horas quando o app abre. Nada que você já tem é sobrescrito.</p>
+          <p className="mt-1 text-sm leading-6 text-neutral-400">{t("sync.description")}</p>
         </div>
       </div>
 
       {!isLoaded ? null : !isSupporter ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/20 p-4">
-          <p className="text-sm text-neutral-400">A importação acima é grátis. Manter tudo sincronizado é um benefício de apoiador.</p>
-          <Link to="/settings/billing" className="flex h-10 items-center rounded-lg bg-noir-gold px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-black hover:bg-noir-champagne">Ver planos</Link>
+          <p className="text-sm text-neutral-400">{t("sync.notSupporter")}</p>
+          <Link to="/settings/billing" className="flex h-10 items-center rounded-lg bg-noir-gold px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-black hover:bg-noir-champagne">{t("common.seePlans")}</Link>
         </div>
       ) : connections === null ? (
         <div className="h-24 animate-pulse rounded-lg bg-white/[0.03]" />
@@ -148,9 +149,9 @@ export function SyncSection() {
                 {connection ? (
                   <div className="flex shrink-0 gap-2">
                     <button type="button" disabled={Boolean(busy)} onClick={() => void sync(connection)} className="flex h-9 items-center gap-2 rounded-lg border border-white/10 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-300 hover:border-white/25 disabled:opacity-45">
-                      {isBusy ? <LoaderCircle size={13} className="animate-spin" /> : <RefreshCw size={13} />} Agora
+                      {isBusy ? <LoaderCircle size={13} className="animate-spin" /> : <RefreshCw size={13} />} {t("common.now")}
                     </button>
-                    <button type="button" disabled={Boolean(busy)} onClick={() => void disconnect(source.id)} aria-label={`Desconectar ${source.label}`} className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 text-neutral-500 hover:border-red-400/30 hover:text-red-200 disabled:opacity-45">
+                    <button type="button" disabled={Boolean(busy)} onClick={() => void disconnect(source.id)} aria-label={t("sync.disconnect", { name: source.label })} className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 text-neutral-500 hover:border-red-400/30 hover:text-red-200 disabled:opacity-45">
                       <Unlink size={13} />
                     </button>
                   </div>
@@ -171,7 +172,7 @@ export function SyncSection() {
                       className="h-9 w-40 rounded-lg border border-white/10 bg-[#101012] px-3 text-sm outline-none focus:border-noir-gold sm:w-48"
                     />
                     <button type="submit" disabled={Boolean(busy) || !(drafts[source.id] ?? "").trim()} className="flex h-9 items-center rounded-lg border border-noir-gold/35 bg-noir-gold/10 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-noir-champagne hover:bg-noir-gold/20 disabled:opacity-45">
-                      {isBusy ? <LoaderCircle size={13} className="animate-spin" /> : "Conectar"}
+                      {isBusy ? <LoaderCircle size={13} className="animate-spin" /> : t("common.connect")}
                     </button>
                   </form>
                 )}

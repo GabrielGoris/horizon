@@ -1,6 +1,7 @@
 import type { MediaItem } from "../../../types";
 import { useEffect, useState } from "react";
 import { getDossierBackdropUrl, retryWithTmdbFallback } from "../../../utils/mediaImages";
+import { t } from "../../../i18n/index.ts";
 
 interface MediaObjectPreviewProps {
   item: MediaItem;
@@ -87,7 +88,7 @@ export function MediaObjectPreview({ item }: MediaObjectPreviewProps) {
             {coverUrl ? (
               <img
                 src={coverUrl}
-                alt={`Capa de ${item.title}`}
+                alt={t("dossier.coverOf", { title: item.title })}
                 decoding="async"
                 onLoad={() => setIsCoverReady(true)}
                 onError={(event) => {
@@ -97,7 +98,7 @@ export function MediaObjectPreview({ item }: MediaObjectPreviewProps) {
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-white/[0.04] px-4 text-center font-mono text-[10px] uppercase tracking-widest text-neutral-500">
-                Sem capa
+                {t("dossier.semCapa")}
               </div>
             )}
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-black/35" />

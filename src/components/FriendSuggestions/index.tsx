@@ -3,8 +3,9 @@ import { useFriendSuggestions } from "../../hooks/useFriendSuggestions";
 import { FriendshipActions } from "../FriendshipActions";
 import { ProfileAvatar } from "../ProfileAvatar";
 import type { FriendSuggestionsProps } from "./types";
+import { t } from "../../i18n/index.ts";
 
-export function FriendSuggestions({ friendships, title = "Sugestões para você" }: FriendSuggestionsProps) {
+export function FriendSuggestions({ friendships, title = t("social.suggestionsForYou") }: FriendSuggestionsProps) {
   const { isLoading, suggestions } = useFriendSuggestions();
 
   if (isLoading || suggestions.length === 0) return null;
@@ -26,7 +27,7 @@ export function FriendSuggestions({ friendships, title = "Sugestões para você"
                 </span>
               </Link>
               <span className="text-[11px] text-neutral-500">
-                {suggestion.mutual_count > 0 ? `${suggestion.mutual_count} ${suggestion.mutual_count === 1 ? "amigo" : "amigos"} em comum` : "Novo no Horizon"}
+                {suggestion.mutual_count > 0 ? (suggestion.mutual_count === 1 ? t("social.mutualFriendOne") : t("social.mutualFriends", { count: suggestion.mutual_count })) : t("social.novoNoHorizon")}
               </span>
               <div className="flex flex-wrap justify-center gap-2">
                 <FriendshipActions

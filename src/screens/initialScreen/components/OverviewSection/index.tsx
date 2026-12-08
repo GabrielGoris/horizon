@@ -3,6 +3,7 @@ import { CustomPrioritySection } from "./components/CustomPrioritySection";
 import { GlobalSearchResults } from "./components/GlobalSearchResults";
 import { MediaPrioritySection } from "./components/MediaPrioritySection";
 import type { OverviewSectionProps } from "../types";
+import { t } from "../../../../i18n/index.ts";
 
 export function OverviewSection({ customCategories, customPriorityEntries, customSearchResults, isSearching, mainCategories, priorityItemsByCategory, onAddClick, onManageCustomWishlist, onManageWishlist, onPrioritizeCustomEntry, onPrioritizeMedia, onQuickActions, onSelectCustomEntry, onSelectMedia, searchCategories, searchQuery, searchResults }: OverviewSectionProps) {
   const hasPriorityItems = mainCategories.some((layoutCategory) => layoutCategory.kind === "media"
@@ -14,10 +15,10 @@ export function OverviewSection({ customCategories, customPriorityEntries, custo
     <div className="flex flex-col gap-12">
       <div className="border-b border-white/5 pb-4">
         <div className="flex items-center gap-2">
-          <h2 className="font-serif text-3xl font-extrabold text-white">Sua estante</h2>
-          <button type="button" onClick={onAddClick} aria-label="Adicionar obra" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white/[0.04] text-noir-gold transition hover:bg-noir-gold/15 hover:text-noir-champagne md:hidden"><Plus size={17} /></button>
+          <h2 className="font-serif text-3xl font-extrabold text-white">{t("library.suaEstante")}</h2>
+          <button type="button" onClick={onAddClick} aria-label={t("library.adicionarObra")} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white/[0.04] text-noir-gold transition hover:bg-noir-gold/15 hover:text-noir-champagne md:hidden"><Plus size={17} /></button>
         </div>
-        <p className="mt-1 text-sm text-neutral-500">O que está no seu radar no momento.</p>
+        <p className="mt-1 text-sm text-neutral-500">{t("library.oQueEstaNoSeu")}</p>
       </div>
 
       {normalizedSearchQuery ? (
@@ -38,7 +39,7 @@ export function OverviewSection({ customCategories, customPriorityEntries, custo
         <>
           {!hasPriorityItems && (
             <div className="flex flex-col items-center justify-center py-20 text-neutral-500">
-              <p>Nenhuma obra na lista de prioridade.</p>
+              <p>{t("library.nenhumaObraNaListaDe")}</p>
             </div>
           )}
 

@@ -7,13 +7,14 @@ import { sendSocialNotification } from "../pushNotificationService";
 import { getRecommendationKey } from "../../utils/libraryStats";
 import { toMediaSnapshot } from "../../utils/mediaSnapshot";
 import type { AcceptRecommendationResult, PendingRecommendationCounts, Recommendation, RecommendationWithProfile } from "./types";
+import { t } from "../../i18n/index.ts";
 
 const RECOMMENDATION_LIMIT = 100;
 
 async function getCurrentUserId() {
   const { data, error } = await supabase.auth.getUser();
 
-  if (error || !data.user) throw new Error("Usuário não autenticado.");
+  if (error || !data.user) throw new Error(t("errors.usuarioNaoAutenticado"));
 
   return data.user.id;
 }
@@ -127,7 +128,7 @@ export async function fetchRecommendationForMedia(mediaItemId: string) {
 
 export async function acceptRecommendation(recommendation: Recommendation, status: MediaStatus): Promise<AcceptRecommendationResult> {
   if (typeof navigator !== "undefined" && !navigator.onLine) {
-    throw new Error("Conecte-se à internet para aceitar a recomendação.");
+    throw new Error(t("errors.conecteSeAInternetPara"));
   }
 
   const media: CreateMediaDTO = {
@@ -138,7 +139,7 @@ export async function acceptRecommendation(recommendation: Recommendation, statu
   const existingId = await findExistingMediaId(media);
   const mediaItemId = existingId ?? (await createMedia(media))?.id;
 
-  if (!mediaItemId) throw new Error("Não foi possível adicionar a obra à sua lista.");
+  if (!mediaItemId) throw new Error(t("errors.naoFoiPossivelAdicionarA"));
 
   const { error } = await supabase.rpc("accept_recommendation", {
     p_media_item_id: mediaItemId,

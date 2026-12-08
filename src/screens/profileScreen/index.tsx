@@ -21,6 +21,7 @@ import { useProfileLibrary } from "./hooks/useProfileLibrary";
 import { useProfilePage } from "./hooks/useProfilePage";
 import type { MediaItem } from "../../types";
 import type { ProfileScreenProps } from "./types";
+import { t } from "../../i18n/index.ts";
 
 export function ProfileScreen({ username }: ProfileScreenProps) {
   const { profile, replaceProfile, status } = useProfilePage(username);
@@ -42,16 +43,16 @@ export function ProfileScreen({ username }: ProfileScreenProps) {
     : null;
 
   return (
-    <AppLayout title={profile ? `@${profile.username}` : "Meu perfil"}>
-      {status === "loading" && <div className="flex min-h-80 items-center justify-center font-mono text-[10px] uppercase tracking-widest text-neutral-600">Carregando perfil</div>}
+    <AppLayout title={profile ? `@${profile.username}` : t("social.meuPerfil")}>
+      {status === "loading" && <div className="flex min-h-80 items-center justify-center font-mono text-[10px] uppercase tracking-widest text-neutral-600">{t("social.carregandoPerfil")}</div>}
 
       {status === "needs_setup" && <ProfileSetup onSaved={replaceProfile} />}
 
       {(status === "not_found" || status === "error") && (
         <div className="flex min-h-80 flex-col items-center justify-center text-center">
-          <h1 className="font-serif text-2xl font-bold text-white">{status === "not_found" ? "Perfil não encontrado" : "Não foi possível carregar o perfil"}</h1>
-          <p className="mt-2 max-w-lg text-sm text-neutral-500">Confira o nome de usuário ou procure a pessoa em Amigos.</p>
-          <Link to="/friends" className="mt-5 rounded-lg border border-white/10 px-4 py-2 text-xs text-neutral-300">Ir para Amigos</Link>
+          <h1 className="font-serif text-2xl font-bold text-white">{status === "not_found" ? t("social.perfilNaoEncontrado") : t("social.naoFoiPossivelCarregarO2")}</h1>
+          <p className="mt-2 max-w-lg text-sm text-neutral-500">{t("social.confiraONomeDeUsuario")}</p>
+          <Link to="/friends" className="mt-5 rounded-lg border border-white/10 px-4 py-2 text-xs text-neutral-300">{t("social.irParaAmigos")}</Link>
         </div>
       )}
 
@@ -89,7 +90,7 @@ export function ProfileScreen({ username }: ProfileScreenProps) {
           ) : (
             <div className="flex min-h-60 flex-col items-center justify-center gap-3 text-center text-neutral-500">
               <Lock size={22} />
-              <p className="max-w-md text-sm">A biblioteca deste perfil é privada. Ela aparece quando vocês forem amigos.</p>
+              <p className="max-w-md text-sm">{t("social.aBibliotecaDestePerfilE")}</p>
             </div>
           )}
           {selectedItem && relation !== "self" && (

@@ -1,5 +1,6 @@
 import { ExternalLink, Upload } from "lucide-react";
 import { useRef, useState } from "react";
+import { t } from "../../../../../../i18n/index.ts";
 import type { SourceDefinition } from "../../types";
 
 type SourceCardProps = {
@@ -20,7 +21,7 @@ export function SourceCard({ disabled, onFiles, onUserName, source }: SourceCard
           <h2 className="text-base font-bold text-white">{source.label}</h2>
           <p className="mt-1 font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-noir-gold">{source.types}</p>
         </div>
-        <a href={source.link} target="_blank" rel="noreferrer" aria-label={`Abrir ${source.label}`} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-neutral-500 transition hover:bg-white/[0.04] hover:text-noir-champagne">
+        <a href={source.link} target="_blank" rel="noreferrer" aria-label={t("importer.open", { name: source.label })} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-neutral-500 transition hover:bg-white/[0.04] hover:text-noir-champagne">
           <ExternalLink size={14} />
         </a>
       </div>
@@ -48,7 +49,7 @@ export function SourceCard({ disabled, onFiles, onUserName, source }: SourceCard
             onClick={() => inputRef.current?.click()}
             className="mt-auto flex h-10 items-center justify-center gap-2 rounded-lg border border-noir-gold/35 bg-noir-gold/10 px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-noir-champagne transition hover:bg-noir-gold/20 disabled:cursor-not-allowed disabled:opacity-45"
           >
-            <Upload size={14} /> Escolher arquivo{source.multiple ? "s" : ""}
+            <Upload size={14} /> {source.multiple ? t("importer.chooseFiles") : t("importer.chooseFile")}
           </button>
         </>
       ) : (
@@ -62,7 +63,7 @@ export function SourceCard({ disabled, onFiles, onUserName, source }: SourceCard
           <input
             value={userName}
             onChange={(event) => setUserName(event.target.value)}
-            placeholder="Seu usuário"
+            placeholder={t("importer.yourUser")}
             autoCapitalize="none"
             autoCorrect="off"
             className="h-10 min-w-0 flex-1 rounded-lg border border-white/10 bg-[#101012] px-3 text-sm outline-none focus:border-noir-gold"
@@ -72,7 +73,7 @@ export function SourceCard({ disabled, onFiles, onUserName, source }: SourceCard
             disabled={disabled || !userName.trim()}
             className="flex h-10 shrink-0 items-center justify-center rounded-lg border border-noir-gold/35 bg-noir-gold/10 px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-noir-champagne transition hover:bg-noir-gold/20 disabled:cursor-not-allowed disabled:opacity-45"
           >
-            Buscar
+            {t("common.search")}
           </button>
         </form>
       )}

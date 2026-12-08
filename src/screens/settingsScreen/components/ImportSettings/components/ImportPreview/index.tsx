@@ -2,6 +2,7 @@ import { Image } from "lucide-react";
 import { useMemo, useState } from "react";
 import { getMediaStatusLabel } from "../../../../../../consts/mediaStatus";
 import type { ImportPlan, ImportUpdate } from "../../../../../../services/importService";
+import { getIntlLocale, t } from "../../../../../../i18n/index.ts";
 import { formatReleaseDate } from "../../../../../../services/releaseInfoService/utils";
 import { resizeTmdbImage, retryWithTmdbFallback } from "../../../../../../utils/mediaImages";
 import { CATEGORIES } from "../../../../../initialScreen/consts";
@@ -18,16 +19,16 @@ const PREVIEW_LIMIT = 30;
 
 const QUEUE_LIST_NAMES: Record<string, string> = {
   AniList: "Planning",
-  Goodreads: "Want to Read",
+  Goodreads: t("settings.wantToRead"),
   Letterboxd: "Watchlist",
-  MyAnimeList: "Plan to Watch / Plan to Read",
+  MyAnimeList: t("settings.planToWatchPlanTo"),
 };
 
 function describeUpdate(update: ImportUpdate) {
   const changes: string[] = [];
-  if (update.status) changes.push(`status vira “${getMediaStatusLabel(update.status, update.entry.type)}”`);
-  if (update.rating) changes.push(`nota ${update.rating.toLocaleString("pt-BR")}★`);
-  if (update.completedAt) changes.push(`concluído em ${formatReleaseDate(update.completedAt)}`);
+  if (update.status) changes.push(t("importer.preview.statusChange", { status: getMediaStatusLabel(update.status, update.entry.type) }));
+  if (update.rating) changes.push(t("importer.preview.ratingChange", { rating: update.rating.toLocaleString(getIntlLocale()) }));
+  if (update.completedAt) changes.push(t("importer.preview.dateChange", { date: formatReleaseDate(update.completedAt) }));
   return changes.join(" · ");
 }
 
@@ -41,20 +42,20 @@ export function ImportPreview({ onCancel, onConfirm, plan, sourceLabel, unmatche
   return (
     <section className="flex flex-col gap-6 rounded-xl border border-noir-gold/25 bg-[#1a1a1e] p-6">
       <div>
-        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-noir-gold">Prévia · {sourceLabel}</p>
-        <h2 className="mt-2 text-xl font-bold text-white">Confira antes de importar</h2>
-        <p className="mt-1 text-sm text-neutral-400">Obras que você já tem não são sobrescritas: só completamos nota, data e status mais avançado.</p>
+        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-noir-gold">{t("importer.preview.eyebrow", { source: sourceLabel })}</p>
+        <h2 className="mt-2 text-xl font-bold text-white">{t("importer.preview.title")}</h2>
+        <p className="mt-1 text-sm text-neutral-400">{t("importer.preview.description")}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { label: "Novas", value: finalPlan.creates.length },
-          { label: "Vão ser completadas", value: finalPlan.updates.length },
-          { label: "Já estão iguais", value: plan.unchanged.length },
-          { label: "Sem capa encontrada", value: unmatched },
+          { label: t("importer.preview.new"), value: finalPlan.creates.length },
+          { label: t("importer.preview.updates"), value: finalPlan.updates.length },
+          { label: t("importer.preview.unchanged"), value: plan.unchanged.length },
+          { label: t("importer.preview.unmatched"), value: unmatched },
         ].map((stat) => (
           <div key={stat.label} className="rounded-lg border border-white/10 bg-black/20 p-4">
-            <p className="font-serif text-3xl font-extrabold text-white">{stat.value.toLocaleString("pt-BR")}</p>
+            <p className="font-serif text-3xl font-extrabold text-white">{stat.value.toLocaleString(getIntlLocale())}</p>
             <p className="mt-1 text-xs text-neutral-500">{stat.label}</p>
           </div>
         ))}
@@ -72,7 +73,7 @@ export function ImportPreview({ onCancel, onConfirm, plan, sourceLabel, unmatche
 
       {finalPlan.updates.length > 0 && (
         <details className="rounded-lg border border-white/10 bg-black/20 p-4 text-sm">
-          <summary className="cursor-pointer font-semibold text-neutral-200">O que muda nas {finalPlan.updates.length.toLocaleString("pt-BR")} obras que você já tem</summary>
+          <summary className="cursor-pointer font-semibold text-neutral-200">{t("importer.preview.whatChanges", { count: finalPlan.updates.length })}</summary>
           <ul className="mt-3 flex max-h-64 flex-col gap-2 overflow-y-auto">
             {finalPlan.updates.map((update) => (
               <li key={update.itemId} className="flex flex-col">
@@ -89,10 +90,10 @@ export function ImportPreview({ onCancel, onConfirm, plan, sourceLabel, unmatche
           <input type="checkbox" checked={includeQueue} onChange={(event) => setIncludeQueue(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-noir-gold" />
           <span>
             <span className="block text-sm font-semibold text-neutral-200">
-              Trazer também {queued === 1 ? "a obra" : `as ${queued.toLocaleString("pt-BR")} obras`} que você ainda quer ver ou ler
+              {queued === 1 ? t("importer.preview.queueOne") : t("importer.preview.queueMany", { count: queued })}
             </span>
             <span className="mt-1 block text-xs leading-5 text-neutral-500">
-              {queued === 1 ? "É a" : "São as"} da sua lista “{QUEUE_LIST_NAMES[sourceLabel] ?? "para depois"}” no {sourceLabel}. {queued === 1 ? "Ela entra" : "Elas entram"} com o status “Na fila”. Desmarque para importar só o que você já assistiu, leu ou está acompanhando.
+              {t(queued === 1 ? "importer.preview.queueHintOne" : "importer.preview.queueHintMany", { list: QUEUE_LIST_NAMES[sourceLabel] ?? t("importer.preview.laterList"), source: sourceLabel })}
             </span>
           </span>
         </label>
@@ -113,17 +114,17 @@ export function ImportPreview({ onCancel, onConfirm, plan, sourceLabel, unmatche
           ))}
         </ul>
       )}
-      {finalPlan.creates.length > PREVIEW_LIMIT && <p className="-mt-3 text-xs text-neutral-500">E mais {(finalPlan.creates.length - PREVIEW_LIMIT).toLocaleString("pt-BR")} obras.</p>}
+      {finalPlan.creates.length > PREVIEW_LIMIT && <p className="-mt-3 text-xs text-neutral-500">{t("importer.preview.more", { count: finalPlan.creates.length - PREVIEW_LIMIT })}</p>}
 
       <div className="flex flex-wrap items-center justify-end gap-3 border-t border-white/5 pt-5">
-        <button type="button" onClick={onCancel} className="px-3 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-400 hover:text-white">Cancelar</button>
+        <button type="button" onClick={onCancel} className="px-3 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-400 hover:text-white">{t("common.cancel")}</button>
         <button
           type="button"
           disabled={total === 0}
           onClick={() => onConfirm(finalPlan)}
           className="flex h-11 items-center justify-center rounded-lg bg-noir-gold px-5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-black transition hover:bg-noir-champagne disabled:cursor-not-allowed disabled:opacity-45"
         >
-          {total === 0 ? "Nada para importar" : `Importar ${total.toLocaleString("pt-BR")} obras`}
+          {total === 0 ? t("importer.preview.nothing") : t("importer.preview.confirm", { count: total })}
         </button>
       </div>
     </section>

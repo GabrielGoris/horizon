@@ -8,6 +8,7 @@ import { ReviewVideoEmbed } from "../../ReviewCard/components/ReviewVideoEmbed";
 import { SpoilerText } from "../../ReviewCard/components/SpoilerText";
 import { useToast } from "../../ToastProvider/hooks/useToast";
 import type { ReviewSectionProps } from "../types";
+import { t } from "../../../i18n/index.ts";
 
 type Draft = { body: string; hasSpoiler: boolean; videoUrl: string };
 
@@ -55,9 +56,9 @@ export function ReviewSection({ mediaItemId }: ReviewSectionProps) {
       const saved = await saveReview({ ...draft, mediaItemId });
       setLoaded({ mediaItemId, review: saved });
       setDraft(null);
-      notify({ tone: "success", title: "Review publicada", message: "Quem segue você já pode ver no feed." });
+      notify({ tone: "success", title: t("social.reviewPublicada"), message: t("social.quemSegueVoceJaPode") });
     } catch (error) {
-      notify({ tone: "error", title: "Review não salva", message: error instanceof Error ? error.message : "Tente novamente." });
+      notify({ tone: "error", title: t("social.reviewNaoSalva"), message: error instanceof Error ? error.message : t("social.tenteNovamente") });
     } finally {
       setIsSaving(false);
     }
@@ -70,9 +71,9 @@ export function ReviewSection({ mediaItemId }: ReviewSectionProps) {
     try {
       await deleteReview(review.id);
       setLoaded({ mediaItemId, review: null });
-      notify({ tone: "info", title: "Review apagada", message: "Ela saiu do seu perfil e do feed." });
+      notify({ tone: "info", title: t("social.reviewApagada"), message: t("social.elaSaiuDoSeuPerfil") });
     } catch (error) {
-      notify({ tone: "error", title: "Não foi possível apagar", message: error instanceof Error ? error.message : "Tente novamente." });
+      notify({ tone: "error", title: t("social.naoFoiPossivelApagar"), message: error instanceof Error ? error.message : t("social.tenteNovamente") });
     } finally {
       setIsSaving(false);
     }
@@ -81,11 +82,11 @@ export function ReviewSection({ mediaItemId }: ReviewSectionProps) {
   return (
     <section className="mt-6 rounded-xl border border-white/10 bg-white/[0.025] p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <span className={LABEL_CLASS}>Sua review</span>
+        <span className={LABEL_CLASS}>{t("social.suaReview")}</span>
         {review && !draft && (
           <div className="flex gap-2">
-            <button type="button" aria-label="Editar review" onClick={() => setDraft(toDraft(review))} className={GHOST_BUTTON}><Pencil size={13} /></button>
-            <button type="button" aria-label="Apagar review" disabled={isSaving} onClick={() => void remove()} className={GHOST_BUTTON}><Trash2 size={13} /></button>
+            <button type="button" aria-label={t("social.editarReview")} onClick={() => setDraft(toDraft(review))} className={GHOST_BUTTON}><Pencil size={13} /></button>
+            <button type="button" aria-label={t("social.apagarReview")} disabled={isSaving} onClick={() => void remove()} className={GHOST_BUTTON}><Trash2 size={13} /></button>
           </div>
         )}
       </div>
@@ -98,19 +99,19 @@ export function ReviewSection({ mediaItemId }: ReviewSectionProps) {
             maxLength={5000}
             value={draft.body}
             onChange={(event) => setDraft({ ...draft, body: event.target.value })}
-            placeholder="O que você achou?"
+            placeholder={t("social.oQueVoceAchou")}
             className="w-full resize-y rounded-lg border border-white/10 bg-black/20 px-3 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-neutral-600 focus:border-noir-gold"
           />
           <label className="flex cursor-pointer items-center gap-3 text-sm text-neutral-300">
             <HorizonCheckbox checked={draft.hasSpoiler} onChange={(event) => setDraft({ ...draft, hasSpoiler: event.target.checked })} />
-            Contém spoiler
+            {t("social.contemSpoiler")}
           </label>
           <label className="flex flex-col gap-2">
-            <span className={LABEL_CLASS}>Vídeo (opcional)</span>
+            <span className={LABEL_CLASS}>{t("social.videoOptional")}</span>
             <input
               value={draft.videoUrl}
               onChange={(event) => setDraft({ ...draft, videoUrl: event.target.value })}
-              placeholder="Link do YouTube, TikTok ou Instagram"
+              placeholder={t("social.linkDoYoutubeTiktokOu")}
               inputMode="url"
               className="h-11 rounded-lg border border-white/10 bg-black/20 px-3 text-sm text-white outline-none transition placeholder:text-neutral-600 focus:border-noir-gold"
             />
@@ -123,9 +124,9 @@ export function ReviewSection({ mediaItemId }: ReviewSectionProps) {
               onClick={() => void save()}
               className="flex h-10 flex-1 items-center justify-center rounded-lg bg-noir-gold px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-black transition hover:bg-noir-champagne disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {review ? "Salvar review" : "Publicar review"}
+              {review ? t("social.salvarReview") : t("social.publicarReview")}
             </button>
-            <button type="button" disabled={isSaving} onClick={() => setDraft(null)} className={GHOST_BUTTON}>Cancelar</button>
+            <button type="button" disabled={isSaving} onClick={() => setDraft(null)} className={GHOST_BUTTON}>{t("social.cancelar")}</button>
           </div>
         </div>
       ) : review ? (

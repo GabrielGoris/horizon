@@ -4,6 +4,7 @@ import { PriorityList } from "../PriorityList";
 import { buildPriorityPreview, getPriorityItems, WISHLIST_LIMIT } from "../../services/wishlistService";
 import type { PriorityItem } from "../../services/wishlistService/types";
 import type { WishlistPriorityDialogProps } from "./types";
+import { t } from "../../i18n/index.ts";
 
 function DialogItemCover({ cover, title }: { cover?: string; title: string }) {
   const imageUrl = cover?.trim();
@@ -11,7 +12,7 @@ function DialogItemCover({ cover, title }: { cover?: string; title: string }) {
   if (!imageUrl) {
     return (
       <div className="flex h-full w-full items-center justify-center bg-white/[0.04] px-3 text-center font-mono text-[9px] uppercase tracking-widest text-neutral-600">
-        Sem capa
+        {t("library.semCapa")}
       </div>
     );
   }
@@ -65,7 +66,7 @@ export function WishlistPriorityDialog<T extends PriorityItem>({
     <div className="fixed inset-0 z-[75] flex items-center justify-center bg-black/75 px-5 backdrop-blur-[6px]">
       <button
         type="button"
-        aria-label="Cancelar prioridade"
+        aria-label={t("library.cancelarPrioridade")}
         className="absolute inset-0 cursor-default"
         onClick={onCancel}
       />
@@ -74,22 +75,22 @@ export function WishlistPriorityDialog<T extends PriorityItem>({
         <header className="flex items-start justify-between gap-5 border-b border-white/10 px-6 py-5">
           <div>
             <p className="font-mono text-[9px] font-bold uppercase tracking-[0.24em] text-noir-gold">
-              Lista de prioridade
+              {t("library.listaDePrioridade")}
             </p>
             <h2 className="mt-1 font-serif text-2xl font-extrabold text-white">
-              {isManagingList ? "Gerenciar wishlist" : "Posicionar na wishlist"}
+              {isManagingList ? t("library.gerenciarWishlist") : t("library.posicionarNaWishlist")}
             </h2>
             <p className="mt-2 text-sm leading-6 text-neutral-400">
               {isManagingList
-                ? "Arraste os itens para reorganizar ou remova obras da lista."
-                : "Arraste a obra para uma posição ou clique em um espaço para visualizar a nova ordem."}
+                ? t("library.arrasteOsItensParaReorganizar")
+                : t("library.arrasteAObraParaUma")}
             </p>
           </div>
 
           <button
             type="button"
             onClick={onCancel}
-            aria-label="Fechar"
+            aria-label={t("library.fechar")}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-neutral-400 transition-colors hover:border-white/20 hover:text-white"
           >
             <X size={18} />
@@ -105,13 +106,13 @@ export function WishlistPriorityDialog<T extends PriorityItem>({
 
               <div className="flex min-w-0 flex-col justify-center">
                 <p className="font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-noir-gold">
-                  Nova prioridade
+                  {t("library.novaPrioridade")}
                 </p>
                 <h3 className="mt-3 truncate font-serif text-3xl font-extrabold text-white">
                   {item.title}
                 </h3>
                 <p className="mt-2 truncate font-mono text-[10px] uppercase tracking-wider text-neutral-500">
-                  {item.creator || "Criador nao informado"}
+                  {item.creator || t("library.criadorNaoInformado")}
                 </p>
               </div>
             </div>
@@ -129,7 +130,7 @@ export function WishlistPriorityDialog<T extends PriorityItem>({
 
           {preview?.removedItem && (
             <p className="mt-4 rounded-lg border border-red-400/15 bg-red-500/10 px-4 py-3 text-sm leading-6 text-red-200">
-              {preview.removedItem.title} saira da lista de prioridade ao confirmar.
+              {t("library.willLeavePriority", { title: preview.removedItem.title })}
             </p>
           )}
         </div>
@@ -141,7 +142,7 @@ export function WishlistPriorityDialog<T extends PriorityItem>({
             disabled={isSaving}
             className="px-5 py-3 font-mono text-xs font-bold uppercase tracking-wide text-neutral-400 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Cancelar
+            {t("library.cancelar")}
           </button>
           <button
             type="button"
@@ -156,7 +157,7 @@ export function WishlistPriorityDialog<T extends PriorityItem>({
             disabled={isSaving || (Boolean(item) && !onConfirm)}
             className="rounded-lg bg-noir-gold px-6 py-3 font-mono text-xs font-bold uppercase tracking-wide text-black shadow-lg shadow-noir-gold/20 transition-all hover:-translate-y-0.5 hover:bg-noir-champagne disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
           >
-            {isSaving ? "Salvando..." : item ? "Confirmar posição" : "Fechar"}
+            {isSaving ? t("library.salvando") : item ? t("library.confirmarPosicao") : t("library.fechar")}
           </button>
         </footer>
       </section>

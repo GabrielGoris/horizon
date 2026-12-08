@@ -1,5 +1,6 @@
 import { supabase } from "../../lib/supabase";
 import { toSupabaseDate } from "../../utils/date";
+import { t } from "../../i18n/index.ts";
 
 export type AudiovisualSeasonCompletion = {
   rating: number | null;
@@ -9,7 +10,7 @@ export type AudiovisualSeasonCompletion = {
 
 async function getCurrentUserId() {
   const { data, error } = await supabase.auth.getSession();
-  if (error || !data.session?.user) throw new Error("Usuário não autenticado.");
+  if (error || !data.session?.user) throw new Error(t("errors.usuarioNaoAutenticado"));
   return data.session.user.id;
 }
 
@@ -36,7 +37,7 @@ export async function saveAudiovisualSeasonCompletion(
 ) {
   const userId = await getCurrentUserId();
   const normalizedDate = toSupabaseDate(watchedAt);
-  if (!normalizedDate) throw new Error("Informe uma data válida.");
+  if (!normalizedDate) throw new Error(t("errors.informeUmaDataValida"));
 
   const { error } = await supabase
     .from("audiovisual_season_completions")

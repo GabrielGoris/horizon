@@ -1,5 +1,6 @@
 import { CheckCircle2, Gamepad2, LoaderCircle, X } from "lucide-react";
 import type { SteamDiscoveredGame } from "../../services/steamIntegrationService";
+import { t } from "../../i18n/index.ts";
 
 type SteamGamesAddedDialogProps = {
   onOpenItem: (game: SteamDiscoveredGame) => void;
@@ -14,7 +15,7 @@ type SteamGamesAddedDialogProps = {
 };
 
 function formatPlaytime(hours: number) {
-  if (hours <= 0) return "Ainda não jogado";
+  if (hours <= 0) return t("library.aindaNaoJogado");
 
   const wholeHours = Math.floor(hours);
   const minutes = Math.round((hours - wholeHours) * 60);
@@ -36,14 +37,14 @@ export function SteamGamesAddedDialog({
   isDetailing,
   onClose,
 }: SteamGamesAddedDialogProps) {
-  const gameLabel = games.length === 1 ? "jogo foi adicionado" : "jogos foram adicionados";
+  const gameLabel = games.length === 1 ? t("library.gameAddedOne") : t("library.gameAddedMany");
   const percentage = detailProgress.total > 0
     ? Math.round((detailProgress.completed / detailProgress.total) * 100)
     : 100;
 
   return (
     <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-5 backdrop-blur-[6px]">
-      <button type="button" aria-label="Fechar aviso" className="absolute inset-0 cursor-default" onClick={onClose} />
+      <button type="button" aria-label={t("library.fecharAviso")} className="absolute inset-0 cursor-default" onClick={onClose} />
 
       <section
         role="dialog"
@@ -58,13 +59,13 @@ export function SteamGamesAddedDialog({
             </span>
             <div className="min-w-0">
               <p className="font-mono text-[9px] font-bold uppercase tracking-[0.24em] text-[#66c0f4]">
-                Biblioteca Steam
+                {t("library.bibliotecaSteam")}
               </p>
               <h2 id="steam-games-added-title" className="mt-1 font-serif text-2xl font-extrabold text-white">
-                Novidades no Horizon
+                {t("library.novidadesNoHorizon")}
               </h2>
               <p className="mt-2 text-sm leading-6 text-neutral-400">
-                {games.length} {gameLabel} à sua biblioteca. Novidades acumuladas desde seu último acesso e avisos ainda não dispensados.
+                {t("library.gamesAddedSummary", { count: games.length, gameLabel })}
               </p>
             </div>
           </div>
@@ -72,7 +73,7 @@ export function SteamGamesAddedDialog({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar"
+            aria-label={t("library.fechar")}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-neutral-400 transition-colors hover:border-white/20 hover:text-white"
           >
             <X size={18} />
@@ -92,7 +93,7 @@ export function SteamGamesAddedDialog({
                 <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.12em] text-neutral-500">
                   {formatPlaytime(game.playtimeHours)}
                 </p>
-                <div className="mt-2 flex flex-wrap gap-4"><button type="button" disabled={isActing} onClick={() => onOpenItem(game)} className="text-xs text-[#66c0f4] disabled:opacity-50">Abrir item</button><button type="button" disabled={isActing} onClick={() => onDeleteItem(game)} className="text-xs text-red-300 disabled:opacity-50">Excluir item</button></div>
+                <div className="mt-2 flex flex-wrap gap-4"><button type="button" disabled={isActing} onClick={() => onOpenItem(game)} className="text-xs text-[#66c0f4] disabled:opacity-50">{t("library.abrirItem")}</button><button type="button" disabled={isActing} onClick={() => onDeleteItem(game)} className="text-xs text-red-300 disabled:opacity-50">{t("library.excluirItem")}</button></div>
               </div>
               <CheckCircle2 size={16} className="shrink-0 text-emerald-400" />
             </li>
@@ -105,7 +106,7 @@ export function SteamGamesAddedDialog({
               <>
                 <div className="flex items-center gap-2 text-xs text-neutral-400">
                   <LoaderCircle size={14} className="animate-spin text-[#66c0f4]" />
-                  <span>Completando as fichas em segundo plano</span>
+                  <span>{t("library.completandoAsFichasEmSegundo")}</span>
                   <span className="ml-auto font-mono text-[9px] text-neutral-500">
                     {detailProgress.completed}/{detailProgress.total}
                   </span>
@@ -127,7 +128,7 @@ export function SteamGamesAddedDialog({
             onClick={onClose}
             className="flex h-11 w-full items-center justify-center rounded-lg bg-[#66c0f4] px-4 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#101820] transition-colors hover:bg-white"
           >
-            Explorar jogos
+            {t("library.explorarJogos")}
           </button>
         </footer>
       </section>

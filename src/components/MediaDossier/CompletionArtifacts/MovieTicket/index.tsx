@@ -2,6 +2,7 @@ import { Star } from "lucide-react";
 import { RatingStars } from "../../../RatingStars";
 import { formatDateInput } from "../../utils";
 import type { MovieTicketProps } from "../types";
+import { t } from "../../../../i18n/index.ts";
 
 export function MovieTicket({
   item,
@@ -12,7 +13,7 @@ export function MovieTicket({
   onSave,
 }: MovieTicketProps) {
   const hasRating = rating > 0;
-  const director = item.director || "Diretor nao informado";
+  const director = item.director || t("dossier.diretorNaoInformado");
 
   return (
     <div className="mt-8 w-full overflow-hidden rounded-lg bg-[#e7c965] text-left text-black shadow-[0_18px_45px_rgba(212,175,55,0.22)] transition-transform duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(212,175,55,0.28)]">
@@ -34,7 +35,7 @@ export function MovieTicket({
                   event.currentTarget.blur();
                 }
               }}
-              placeholder="2020 ou 05/02/2020"
+              placeholder={t("dossier.k2020Ou05022020")}
               inputMode="numeric"
               className="w-[92px] rounded bg-black/5 px-1 py-0.5 font-mono text-[8px] font-bold uppercase tracking-[0.18em] text-black/70 outline-none transition-colors focus:bg-black/10 focus:text-black"
             />

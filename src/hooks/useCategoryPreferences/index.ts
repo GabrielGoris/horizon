@@ -3,6 +3,7 @@ import { supabase } from "../../lib/supabase";
 import { fetchCategoryPreferences, normalizeCategoryPreferences, saveCategoryPreferences } from "../../services/userPreferencesService";
 import { DEFAULT_CATEGORY_PREFERENCES } from "../../services/userPreferencesService/consts";
 import type { CategoryPreferences } from "../../services/userPreferencesService/types";
+import { t } from "../../i18n/index.ts";
 
 type PreferencesStatus = "idle" | "loading" | "ready" | "error";
 
@@ -73,7 +74,7 @@ async function ensureLoaded(userId: string) {
 
 async function updatePreferences(preferences: CategoryPreferences) {
   const { userId } = state;
-  if (!userId) throw new Error("Usuário não autenticado.");
+  if (!userId) throw new Error(t("app.usuarioNaoAutenticado"));
 
   const previousPreferences = state.preferences;
   const nextPreferences = normalizeCategoryPreferences(preferences);

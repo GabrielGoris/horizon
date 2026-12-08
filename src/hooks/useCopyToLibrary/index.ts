@@ -4,6 +4,7 @@ import { useToast } from "../../components/ToastProvider/hooks/useToast";
 import { addToMyQueue, findInMyLibrary, removeFromMyLibrary } from "../../services/libraryCopyService";
 import type { MediaItem } from "../../types";
 import { notifyLibraryUpdated } from "../../utils/libraryEvents";
+import { t } from "../../i18n/index.ts";
 
 export function useCopyToLibrary() {
   const { notify } = useToast();
@@ -13,10 +14,10 @@ export function useCopyToLibrary() {
     try {
       await removeFromMyLibrary(created);
       notifyLibraryUpdated();
-      notify({ tone: "info", title: "Adição desfeita", message: `“${created.title}” saiu da sua lista.` });
+      notify({ tone: "info", title: t("addMedia.adicaoDesfeita"), message: t("addMedia.removedFromList", { title: created.title }) });
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Não foi possível desfazer", message: "Remova a obra pelo dossiê." });
+      notify({ tone: "error", title: t("addMedia.naoFoiPossivelDesfazer"), message: t("addMedia.removaAObraPeloDossie") });
     }
   }, [notify]);
 
@@ -26,9 +27,9 @@ export function useCopyToLibrary() {
     if (ownedId) {
       notify({
         tone: "info",
-        title: "Já está na sua biblioteca",
-        message: `“${item.title}” já estava na sua lista.`,
-        action: { label: "Abrir dossiê", onAction: () => navigate(`/dossier/${ownedId}`) },
+        title: t("addMedia.jaEstaNaSuaBiblioteca"),
+        message: t("addMedia.alreadyInList", { title: item.title }),
+        action: { label: t("addMedia.abrirDossie"), onAction: () => navigate(`/dossier/${ownedId}`) },
       });
       return;
     }
@@ -37,9 +38,9 @@ export function useCopyToLibrary() {
     notifyLibraryUpdated();
     notify({
       tone: "success",
-      title: "Adicionada à sua fila",
-      message: `“${item.title}” entrou na sua lista como Na fila.`,
-      action: { label: "Desfazer", onAction: () => void undo(created) },
+      title: t("addMedia.adicionadaASuaFila"),
+      message: t("addMedia.addedToQueue", { title: item.title }),
+      action: { label: t("addMedia.desfazer"), onAction: () => void undo(created) },
     });
   }, [navigate, notify, undo]);
 }

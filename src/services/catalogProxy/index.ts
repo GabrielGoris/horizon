@@ -1,5 +1,6 @@
 import { getApiUrl } from "../apiUrl";
 import { supabase } from "../../lib/supabase";
+import { t } from "../../i18n/index.ts";
 
 export type CatalogProxyService = "books" | "brasil-api" | "goodreads" | "google-books" | "hltb" | "igdb" | "itunes" | "letterboxd" | "myanimelist" | "steam" | "streaming-availability" | "tmdb" | "youtube";
 
@@ -40,8 +41,8 @@ export async function requestCatalog<T>(service: CatalogProxyService, endpoint: 
   } catch {
     throw new Error(
       content.trimStart().startsWith("<")
-        ? "O proxy local do catálogo retornou a aplicação em vez de dados."
-        : "O catálogo retornou uma resposta invalida."
+        ? t("errors.oProxyLocalDoCatalogo")
+        : t("errors.oCatalogoRetornouUmaResposta")
     );
   }
 }
@@ -75,7 +76,7 @@ async function requestCatalogRaw(
     const { data: sessionData } = await supabase.auth.getSession();
     const accessToken = sessionData.session?.access_token;
 
-    if (!accessToken) throw new Error("Entre na sua conta para consultar o catálogo.");
+    if (!accessToken) throw new Error(t("errors.entreNaSuaContaPara"));
 
     const headers = new Headers(requestInit.headers);
     headers.set("Authorization", `Bearer ${accessToken}`);
@@ -88,13 +89,13 @@ async function requestCatalogRaw(
     const content = await response.text();
 
     if (!response.ok) {
-      throw new Error(getResponseMessage(content) || "Não foi possivel consultar o catálogo agora.");
+      throw new Error(getResponseMessage(content) || t("errors.naoFoiPossivelConsultarO"));
     }
 
     return content;
   } catch (error) {
     if (timedOut) {
-      throw new Error("O catálogo demorou demais para responder.", { cause: error });
+      throw new Error(t("errors.oCatalogoDemorouDemaisPara"), { cause: error });
     }
 
     throw error;

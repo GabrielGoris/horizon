@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useSupporter } from "../../hooks/useSupporter";
+import { t } from "../../i18n/index.ts";
 import { fetchSyncConnections, isSyncDue, runSourceSync } from "../../services/syncService";
 import { useToast } from "../ToastProvider/hooks/useToast";
 
@@ -35,8 +36,8 @@ export function LibraryAutoSync() {
           if (isActive && result && result.created + result.updated > 0) {
             notifyRef.current({
               tone: "success",
-              title: `${SOURCE_LABELS[connection.source]} sincronizado`,
-              message: `${result.created} novas e ${result.updated} atualizadas na sua biblioteca.`,
+              title: t("sync.toastTitle", { source: SOURCE_LABELS[connection.source] }),
+              message: t("sync.toastMessage", { created: result.created, updated: result.updated }),
             });
           }
         }

@@ -6,6 +6,7 @@ import type { CustomFieldFilters, CustomSortMode } from "../../../../utils/custo
 export type { CustomSortMode } from "../../../../utils/customLibrary/filters";
 import { HorizonSelect } from "../../../../components/HorizonSelect";
 import type { CustomEntryStatus, CustomLibraryCategory } from "../../../../types/customLibrary";
+import { t } from "../../../../i18n/index.ts";
 
 export type CustomStatusFilter = "all" | CustomEntryStatus;
 
@@ -44,7 +45,7 @@ export function CustomLibraryFilters({
     typeof window !== "undefined" && (window.visualViewport?.width ?? window.innerWidth) < 640
   );
   const statusOptions: Array<{ label: string; value: CustomStatusFilter }> = [
-    { value: "all", label: "Todos" },
+    { value: "all", label: t("custom.todos") },
     { value: "planned", label: category.planned_label },
     { value: "completed", label: category.completed_label },
   ];
@@ -65,14 +66,14 @@ export function CustomLibraryFilters({
 
   const filterContent = <>
     <div className="flex items-center justify-between">
-      <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-500">Filtrar biblioteca</span>
-      <button type="button" onClick={onClear} className="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-500 transition-colors hover:text-white">Limpar</button>
+      <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-500">{t("custom.filtrarBiblioteca")}</span>
+      <button type="button" onClick={onClear} className="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-500 transition-colors hover:text-white">{t("custom.limpar")}</button>
     </div>
 
     <div className="flex flex-col gap-2">
-      <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-500">Estado</span>
+      <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-500">{t("custom.estado")}</span>
       <HorizonSelect
-        ariaLabel="Filtrar por estado"
+        ariaLabel={t("library.filterByStatus")}
         value={statusFilter}
         options={statusOptions}
         onChange={(value) => onStatusChange(value as CustomStatusFilter)}
@@ -80,16 +81,16 @@ export function CustomLibraryFilters({
     </div>
 
     <label className="flex min-w-0 flex-col gap-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-      Ordenar por
+      {t("custom.ordenarPor")}
       <HorizonSelect
-        ariaLabel="Ordenar por"
+        ariaLabel={t("library.ordenarPor")}
         value={sortMode}
         options={[
-          { value: "title_asc", label: "Título: A–Z" },
-          { value: "title_desc", label: "Título: Z–A" },
-          { value: "created_desc", label: "Adicionados por último" },
-          { value: "created_asc", label: "Adicionados há mais tempo" },
-          { value: "updated_desc", label: "Atualizados recentemente" },
+          { value: "title_asc", label: t("custom.tituloAZ") },
+          { value: "title_desc", label: t("custom.tituloZA") },
+          { value: "created_desc", label: t("custom.adicionadosPorUltimo") },
+          { value: "created_asc", label: t("custom.adicionadosHaMaisTempo") },
+          { value: "updated_desc", label: t("custom.atualizadosRecentemente") },
         ]}
         onChange={(value) => onSortChange(value as CustomSortMode)}
       />
@@ -112,7 +113,7 @@ export function CustomLibraryFilters({
   return (
     <div className="relative flex w-full shrink-0 basis-full items-center justify-between gap-3 sm:w-auto sm:basis-auto sm:justify-end">
       <span className="rounded border border-white/10 bg-white/5 px-3 py-1 font-mono text-xs text-neutral-500">
-        {itemCount} itens catalogados
+        {t("custom.itemsCount", { count: itemCount })}
       </span>
       <button
         type="button"
@@ -120,7 +121,7 @@ export function CustomLibraryFilters({
         className={`flex h-8 items-center gap-2 rounded border px-3 font-mono text-[10px] font-bold uppercase tracking-widest transition-colors ${isOpen || hasActiveFilters ? "border-noir-gold/45 bg-noir-gold/15 text-noir-gold" : "border-white/10 bg-white/5 text-neutral-500 hover:border-white/20 hover:text-white"}`}
       >
         <SlidersHorizontal size={13} />
-        Filtros
+        {t("custom.filtros")}
         {hasActiveFilters && <span className="h-1.5 w-1.5 rounded-full bg-noir-gold" />}
       </button>
 

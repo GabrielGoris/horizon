@@ -4,6 +4,7 @@ import { useInfiniteList } from "../../../../../../hooks/useInfiniteList";
 import { LibraryFilters } from "../../../../../initialScreen/components/LibraryFilters";
 import { useProfileMediaFilters } from "../../../../hooks/useProfileMediaFilters";
 import type { MediaItemsGridProps } from "../../types";
+import { t } from "../../../../../../i18n/index.ts";
 
 export function MediaItemsGrid({ items, mediaType, onSelectItem }: MediaItemsGridProps) {
   const filters = useProfileMediaFilters(items, mediaType);
@@ -18,7 +19,7 @@ export function MediaItemsGrid({ items, mediaType, onSelectItem }: MediaItemsGri
             type="search"
             value={filters.searchQuery}
             onChange={(event) => filters.setSearchQuery(event.target.value)}
-            placeholder="Buscar nesta biblioteca..."
+            placeholder={t("social.buscarNestaBiblioteca")}
             className="h-10 w-full rounded-full border border-white/5 bg-[#18181c] pl-10 pr-4 text-xs text-white outline-none transition-all placeholder:text-neutral-600 focus:border-noir-gold"
           />
         </div>
@@ -45,13 +46,13 @@ export function MediaItemsGrid({ items, mediaType, onSelectItem }: MediaItemsGri
       </div>
 
       {visibleItems.length === 0 ? (
-        <p className="py-16 text-center text-sm text-neutral-500">Nenhuma obra corresponde aos filtros.</p>
+        <p className="py-16 text-center text-sm text-neutral-500">{t("social.nenhumaObraCorrespondeAosFiltros")}</p>
       ) : (
         <div className="grid grid-cols-3 gap-2.5 sm:gap-6 md:grid-cols-4 lg:grid-cols-5">
           {visibleItems.map((item) => <MediaCard key={item.id} item={item} onClick={onSelectItem} />)}
         </div>
       )}
-      {hasMore && <div ref={sentinelRef} className="h-10" aria-label="Carregando mais itens" />}
+      {hasMore && <div ref={sentinelRef} className="h-10" aria-label={t("social.carregandoMaisItens")} />}
     </>
   );
 }

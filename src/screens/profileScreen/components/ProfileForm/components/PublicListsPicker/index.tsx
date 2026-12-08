@@ -1,17 +1,18 @@
 import { CustomCategoryIcon } from '../../../../../../components/CustomCategoryIcon';
 import { HorizonCheckbox } from '../../../../../../components/HorizonCheckbox';
 import type { PublicListsPickerProps } from '../../../types';
+import { t } from '../../../../../../i18n/index.ts';
 
 export function PublicListsPicker({ categories, isLoading, isSelected, onToggle }: PublicListsPickerProps) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-neutral-500">Listas no perfil</legend>
-      <p className="mt-2 text-xs text-neutral-500">As listas marcadas aparecem no seu perfil para quem pode ver sua biblioteca.</p>
+      <legend className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-neutral-500">{t("social.listasNoPerfil")}</legend>
+      <p className="mt-2 text-xs text-neutral-500">{t("social.asListasMarcadasAparecemNo")}</p>
 
       {isLoading ? (
-        <p className="text-xs text-neutral-600">Carregando listas...</p>
+        <p className="text-xs text-neutral-600">{t("social.carregandoListas")}</p>
       ) : categories.length === 0 ? (
-        <p className="text-xs text-neutral-600">Você ainda não criou nenhuma lista. Crie em "Minhas categorias" no menu.</p>
+        <p className="text-xs text-neutral-600">{t("social.voceAindaNaoCriouNenhuma")}</p>
       ) : (
         <div className="mt-1 grid gap-2 sm:grid-cols-2">
           {categories.map((category) => {
@@ -23,7 +24,7 @@ export function PublicListsPicker({ categories, isLoading, isSelected, onToggle 
                   <CustomCategoryIcon name={category.icon} size={15} />
                 </span>
                 <span className={`min-w-0 flex-1 truncate text-sm font-semibold ${isChecked ? 'text-white' : 'text-neutral-400'}`}>{category.name_plural}</span>
-                <HorizonCheckbox checked={isChecked} onChange={() => onToggle(category)} aria-label={`Mostrar ${category.name_plural} no perfil`} />
+                <HorizonCheckbox checked={isChecked} onChange={() => onToggle(category)} aria-label={t("social.showListOnProfile", { name: category.name_plural })} />
               </label>
             );
           })}

@@ -1,13 +1,14 @@
 import type { MediaItem } from "../../../types";
 import { getDateInputValue } from "../../../utils/date";
+import { t } from "../../../i18n/index.ts";
 
 export { formatDateInput, formatTicketDate, getDateInputValue } from "../../../utils/date";
 
 export function formatAuthorLine(item: MediaItem) {
-  const creator = item.creator || "Autor desconhecido";
+  const creator = item.creator || t("dossier.autorDesconhecido");
   const year = item.releaseYear ? ` - ${item.releaseYear}` : "";
 
-  return `Por ${creator}${year}`;
+  return t("dossier.byCreator", { creator, year });
 }
 
 export function getInitialWatchedDate(item: MediaItem) {

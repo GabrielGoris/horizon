@@ -1,3 +1,4 @@
+import { getIntlLocale, t } from "../../../../i18n/index.ts";
 import { CheckCircle2, ExternalLink, Link2, LoaderCircle, RefreshCw, Unlink } from "lucide-react";
 import { useEffect, useState } from "react";
 import { MediaDossier } from "../../../../components/MediaDossier";
@@ -25,9 +26,9 @@ import {
 } from "../../../../utils/libraryEvents";
 
 function formatSyncDate(value: string | null) {
-  if (!value) return "Ainda não sincronizada";
+  if (!value) return t("settings.aindaNaoSincronizada");
 
-  return new Intl.DateTimeFormat("pt-BR", {
+  return new Intl.DateTimeFormat(getIntlLocale(), {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(value));
@@ -41,7 +42,7 @@ export function SteamIntegrationSettings({ session }: SteamIntegrationSettingsPr
   const [errorMessage, setErrorMessage] = useState(() => {
     const status = new URLSearchParams(window.location.search).get("steam");
 
-    return status === "error" ? "A Steam não confirmou a conexão. Tente novamente." : "";
+    return status === "error" ? t("settings.aSteamNaoConfirmouA") : "";
   });
   const [syncResult, setSyncResult] = useState<SteamSyncResult | null>(null);
   const [enrichmentResult, setEnrichmentResult] = useState({ enriched: 0, failed: 0 });
@@ -68,7 +69,7 @@ export function SteamIntegrationSettings({ session }: SteamIntegrationSettingsPr
         }
       })
       .catch((error) => {
-        if (isMounted) setErrorMessage(error instanceof Error ? error.message : "Não foi possível carregar a conexão Steam.");
+        if (isMounted) setErrorMessage(error instanceof Error ? error.message : t("settings.naoFoiPossivelCarregarA"));
       })
       .finally(() => {
         if (isMounted) setIsLoading(false);
@@ -87,7 +88,7 @@ export function SteamIntegrationSettings({ session }: SteamIntegrationSettingsPr
           setEnrichmentFailures(state.incompleteGames);
         })
         .catch((error) => {
-          setErrorMessage(error instanceof Error ? error.message : "Não foi possível atualizar o estado da Steam.");
+          setErrorMessage(error instanceof Error ? error.message : t("settings.naoFoiPossivelAtualizarO"));
         });
     };
 
@@ -105,7 +106,7 @@ export function SteamIntegrationSettings({ session }: SteamIntegrationSettingsPr
     try {
       window.location.assign(await startSteamConnection(session));
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Não foi possível conectar à Steam.");
+      setErrorMessage(error instanceof Error ? error.message : t("settings.naoFoiPossivelConectarA"));
       setAction(null);
     }
   };
@@ -158,13 +159,13 @@ export function SteamIntegrationSettings({ session }: SteamIntegrationSettingsPr
         } catch (error) {
           setErrorMessage(
             error instanceof Error
-              ? `Os jogos foram importados, mas o detalhamento parou: ${error.message}`
-              : "Os jogos foram importados, mas o detalhamento não foi concluído.",
+              ? t("settings.steamEnrichmentStopped", { error: error.message })
+              : t("settings.osJogosForamImportadosMas"),
           );
         }
       }
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Não foi possível importar sua biblioteca.");
+      setErrorMessage(error instanceof Error ? error.message : t("settings.naoFoiPossivelImportarSua"));
       void sendSteamSyncNotification(session, "failed")
         .catch((notificationError) => console.warn("Não foi possível avisar sobre a falha da Steam:", notificationError));
     } finally {
@@ -182,7 +183,7 @@ export function SteamIntegrationSettings({ session }: SteamIntegrationSettingsPr
       setSyncResult(null);
       setEnrichmentFailures([]);
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Não foi possível desconectar a Steam.");
+      setErrorMessage(error instanceof Error ? error.message : t("settings.naoFoiPossivelDesconectarA"));
     } finally {
       setAction(null);
     }
@@ -194,9 +195,9 @@ export function SteamIntegrationSettings({ session }: SteamIntegrationSettingsPr
         ? { id: game.mediaId }
         : { externalId: String(game.appId), source: "steam" });
 
-      if (!selectedGame) setErrorMessage("Não foi possível encontrar este jogo na biblioteca.");
+      if (!selectedGame) setErrorMessage(t("settings.naoFoiPossivelEncontrarEste"));
     } catch {
-      setErrorMessage("Não foi possível abrir a ficha deste jogo.");
+      setErrorMessage(t("settings.naoFoiPossivelAbrirA"));
     }
   };
 
@@ -225,7 +226,7 @@ export function SteamIntegrationSettings({ session }: SteamIntegrationSettingsPr
       setConnection(state.connection);
       setEnrichmentFailures(state.incompleteGames);
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Não foi possível remover este jogo.");
+      setErrorMessage(error instanceof Error ? error.message : t("settings.naoFoiPossivelRemoverEste"));
     } finally {
       setIsDeletingMedia(false);
     }
@@ -260,11 +261,11 @@ export function SteamIntegrationSettings({ session }: SteamIntegrationSettingsPr
               {connection ? (
                 <>
                   <p className="mt-1 truncate text-sm font-semibold text-neutral-300">{connection.display_name || connection.steam_id}</p>
-                  <p className="mt-1 text-xs text-neutral-500">Última sincronização: {formatSyncDate(connection.last_synced_at)}</p>
+                  <p className="mt-1 text-xs text-neutral-500">{t("settings.lastSync", { date: formatSyncDate(connection.last_synced_at) })}</p>
                 </>
               ) : (
                 <p className="mt-1 max-w-xl text-sm leading-6 text-neutral-400">
-                  Conecte sua conta para importar os jogos próprios e o tempo registrado pela Steam.
+                  {t("settings.conecteSuaContaParaImportar")}
                 </p>
               )}
             </div>
@@ -291,9 +292,9 @@ export function SteamIntegrationSettings({ session }: SteamIntegrationSettingsPr
                 {action === "sync" ? <LoaderCircle className="animate-spin" size={15} /> : <RefreshCw size={15} />}
                 {action === "sync"
                   ? enrichmentProgress.total > 0
-                    ? `Detalhando ${enrichmentProgress.completed}/${enrichmentProgress.total}`
-                    : "Importando"
-                  : "Importar jogos"}
+                    ? t("settings.enrichingProgress", { completed: enrichmentProgress.completed, total: enrichmentProgress.total })
+                    : t("settings.importando")
+                  : t("settings.importarJogos")}
               </button>
             </div>
           ) : (
@@ -304,7 +305,7 @@ export function SteamIntegrationSettings({ session }: SteamIntegrationSettingsPr
               className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#66c0f4] px-5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#101820] hover:bg-white disabled:opacity-50"
             >
               {action === "connect" ? <LoaderCircle className="animate-spin" size={15} /> : <Link2 size={15} />}
-              Conectar Steam
+              {t("settings.conectarSteam")}
             </button>
           )}
         </div>
@@ -312,7 +313,7 @@ export function SteamIntegrationSettings({ session }: SteamIntegrationSettingsPr
         {connection && (
           <div className="flex flex-col gap-4 border-t border-white/5 bg-black/10 px-6 py-5 md:flex-row md:items-center md:justify-between">
             <p className="max-w-2xl text-xs leading-5 text-neutral-500">
-              Todos os jogos novos entram na fila. Seus estados alterados manualmente são preservados nas próximas sincronizações.
+              {t("settings.todosOsJogosNovosEntram")}
             </p>
             <button
               type="button"
@@ -321,7 +322,7 @@ export function SteamIntegrationSettings({ session }: SteamIntegrationSettingsPr
               className="flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-red-400/20 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-red-200 hover:bg-red-500/10 disabled:opacity-50"
             >
               {action === "disconnect" ? <LoaderCircle className="animate-spin" size={14} /> : <Unlink size={14} />}
-              Desconectar
+              {t("settings.desconectar")}
             </button>
           </div>
         )}
@@ -329,7 +330,7 @@ export function SteamIntegrationSettings({ session }: SteamIntegrationSettingsPr
 
       {syncResult && (
         <p role="status" className="rounded-xl border border-emerald-400/20 bg-emerald-500/10 px-5 py-4 text-sm text-emerald-100">
-          Biblioteca sincronizada: {syncResult.total} jogos encontrados, {syncResult.added} adicionados, {syncResult.updated} atualizados
+          {t("settings.steamSyncSummary", { added: syncResult.added, total: syncResult.total, updated: syncResult.updated })}
           {syncResult.linked > 0 ? ` e ${syncResult.linked} vinculados a registros existentes` : ""}.
         </p>
       )}
@@ -350,17 +351,13 @@ export function SteamIntegrationSettings({ session }: SteamIntegrationSettingsPr
             <div className="min-w-0">
               <p className="text-sm font-bold text-emerald-100">
                 {isEnriching
-                  ? "Detalhando jogos"
+                  ? t("settings.detalhandoJogos")
                   : isEnrichmentIncomplete
-                    ? "Detalhamento interrompido"
-                    : "Detalhamento concluído"}
+                    ? t("settings.detalhamentoInterrompido")
+                    : t("settings.detalhamentoConcluido")}
               </p>
               <p className="mt-1 text-xs leading-5 text-emerald-100/70">
-                {enrichmentProgress.completed} de {enrichmentProgress.total} jogos analisados. {" "}
-                {enrichmentResult.enriched} receberam informações completas
-                {enrichmentResult.failed > 0
-                  ? ` e ${enrichmentResult.failed} não tiveram detalhes encontrados`
-                  : ""}.
+                {t(enrichmentResult.failed > 0 ? "settings.enrichmentSummaryFailed" : "settings.enrichmentSummary", { completed: enrichmentProgress.completed, enriched: enrichmentResult.enriched, failed: enrichmentResult.failed, total: enrichmentProgress.total })}
               </p>
             </div>
             <span className="ml-auto shrink-0 font-mono text-[10px] font-bold tracking-[0.08em] text-emerald-300">
@@ -380,7 +377,7 @@ export function SteamIntegrationSettings({ session }: SteamIntegrationSettingsPr
         <section className="overflow-hidden rounded-xl border border-amber-300/15 bg-amber-500/[0.06]">
           <div className="border-b border-amber-300/10 px-5 py-4">
             <h3 className="text-sm font-bold text-amber-100">
-              Informações pendentes ({enrichmentFailures.length})
+              {t("settings.pendingDetails", { count: enrichmentFailures.length })}
             </h3>
             <p className="mt-1 text-xs leading-5 text-amber-100/55">
               Estes jogos continuam normalmente na biblioteca. A ausência de tempo de campanha não fará com que sejam analisados novamente; você poderá completar esses campos manualmente depois.
@@ -403,7 +400,7 @@ export function SteamIntegrationSettings({ session }: SteamIntegrationSettingsPr
                   href={`https://store.steampowered.com/app/${game.appId}`}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={`Abrir ${game.title} na Steam`}
+                  aria-label={t("settings.openOnSteam", { title: game.title })}
                   className="shrink-0 text-neutral-500 transition-colors hover:text-amber-200"
                 >
                   <ExternalLink size={15} />
@@ -421,9 +418,9 @@ export function SteamIntegrationSettings({ session }: SteamIntegrationSettingsPr
       )}
 
       <section className="rounded-xl border border-white/10 bg-[#1a1a1e] px-6 py-5">
-        <h2 className="text-sm font-bold text-white">Privacidade da biblioteca</h2>
+        <h2 className="text-sm font-bold text-white">{t("settings.privacidadeDaBiblioteca")}</h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-neutral-400">
-          Para a importação funcionar, abra seu perfil Steam e deixe “Detalhes de jogos” como público. A senha da Steam nunca passa pelo Horizon.
+          {t("settings.paraAImportacaoFuncionarAbra")}
         </p>
       </section>
 

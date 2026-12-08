@@ -1,8 +1,9 @@
 import { ProfileAvatar } from "../../../../components/ProfileAvatar";
 import type { FriendStackProps } from "../../types";
+import { t } from "../../../../i18n/index.ts";
 
 export function FriendStack({ friendCount, friends }: FriendStackProps) {
-  const label = friendCount === 1 ? "1 amigo" : `${friendCount} amigos`;
+  const label = friendCount === 1 ? t("discover.k1Amigo") : t("discover.friendsCount", { count: friendCount });
 
   return (
     <span className="flex items-center gap-2">

@@ -24,6 +24,7 @@ import type { InitialScreenProps } from "./types";
 import type { MediaItem } from "../../types";
 import { getMediaStatusLabel, getMediaStatusOptions } from "../../consts/mediaStatus";
 import { QuickActions } from "../../components/QuickActions";
+import { t } from "../../i18n/index.ts";
 
 const AddMediaDialog = lazy(() => import("../../components/AddMediaDialog").then((module) => ({ default: module.AddMediaDialog })));
 const DeleteMediaDialog = lazy(() => import("../../components/DeleteMediaDialog").then((module) => ({ default: module.DeleteMediaDialog })));
@@ -211,7 +212,7 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
     window.addEventListener("horizon:back", handleNativeBack);
     return () => window.removeEventListener("horizon:back", handleNativeBack);
   }, [customLibrary, customWishlistPriority, dossierMediaId, dossierReturnPath, isAddMediaModalOpen, mediaCollection, navigate, wishlistPriority]);
-  const activeLabel = activeTab === "overview" ? "Estante" : activeCategory?.plural ?? "Nova Categoria";
+  const activeLabel = activeTab === "overview" ? t("library.estante") : activeCategory?.plural ?? t("library.novaCategoria");
   const addMediaInitialType = activeTab === "overview" ? null : activeCategory?.id;
   const { visibleMediaCategories } = categoryNavigation;
   const addMediaDialogInitialType = addMediaInitialType ?? (visibleMediaCategories.length === 1 ? visibleMediaCategories[0].id : null);
@@ -283,12 +284,12 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
 
       <div className="relative flex h-full min-w-0 flex-1 flex-col">
         <Header
-          addLabel={customCategory ? `Adicionar ${customCategory.name_singular}` : "Adicionar obra"}
+          addLabel={customCategory ? t("library.addCustom", { name: customCategory.name_singular }) : t("library.adicionarObra")}
           searchPlaceholder={customCategory
-            ? `Buscar em ${customCategory.name_plural.toLowerCase()}...`
+            ? t("library.searchCustom", { name: customCategory.name_plural.toLowerCase() })
             : activeTab === "overview"
-              ? "Buscar em todo o acervo..."
-              : "Buscar obras na biblioteca..."}
+              ? t("library.buscarEmTodoOAcervo")
+              : t("library.buscarObrasNaBiblioteca")}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onAddClick={() => customCategory ? customLibrary.openNewEntry() : setIsAddMediaModalOpen(true)}
@@ -326,13 +327,13 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
                   disabled={libraryPage.isLoading}
                   onClick={() => void libraryPage.refresh().catch(() => undefined)}
                 >
-                  {libraryPage.isLoading ? "Tentando..." : "Tentar novamente"}
+                  {libraryPage.isLoading ? t("library.tentando") : t("library.tentarNovamente")}
                 </button>
               </div>
             )}
             {isCustomCategoryRoute ? (
               customCategories.isLoading ? (
-                <div className="flex min-h-80 items-center justify-center font-mono text-[10px] uppercase tracking-widest text-neutral-600">Carregando categoria</div>
+                <div className="flex min-h-80 items-center justify-center font-mono text-[10px] uppercase tracking-widest text-neutral-600">{t("library.carregandoCategoria")}</div>
               ) : customCategory ? (
                 <CustomCategorySection
                   key={customCategory.id}
@@ -356,9 +357,9 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
                 />
               ) : (
                 <div className="flex min-h-80 flex-col items-center justify-center text-center">
-                  <h2 className="font-serif text-2xl font-bold text-white">Categoria não encontrada</h2>
-                  <p className="mt-2 max-w-lg text-sm text-neutral-500">{customCategories.error || "Ela pode ter sido removida ou o endereço está incorreto."}</p>
-                  <button type="button" onClick={() => navigate("/")} className="mt-5 rounded-lg border border-white/10 px-4 py-2 text-xs text-neutral-300">Voltar à biblioteca</button>
+                  <h2 className="font-serif text-2xl font-bold text-white">{t("library.categoriaNaoEncontrada")}</h2>
+                  <p className="mt-2 max-w-lg text-sm text-neutral-500">{customCategories.error || t("library.elaPodeTerSidoRemovida")}</p>
+                  <button type="button" onClick={() => navigate("/")} className="mt-5 rounded-lg border border-white/10 px-4 py-2 text-xs text-neutral-300">{t("library.voltarABiblioteca")}</button>
                 </div>
               )
             ) : activeTab === "overview" ? (

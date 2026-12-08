@@ -1,4 +1,5 @@
 import type { ImportEntry, ResolvedImportEntry } from "./types";
+import { t } from "../../i18n/index.ts";
 
 const ANILIST_URL = "https://graphql.anilist.co";
 
@@ -32,24 +33,24 @@ const MAL_QUERY = `query ($ids: [Int], $type: MediaType) {
 }`;
 
 const GENRES: Record<string, string> = {
-  Action: "Ação",
-  Adventure: "Aventura",
-  Comedy: "Comédia",
+  Action: t("errors.acao"),
+  Adventure: t("errors.aventura"),
+  Comedy: t("errors.comedia"),
   Drama: "Drama",
   Ecchi: "Ecchi",
-  Fantasy: "Fantasia",
-  Horror: "Terror",
-  "Mahou Shoujo": "Mahou Shoujo",
+  Fantasy: t("errors.fantasia"),
+  Horror: t("errors.terror"),
+  "Mahou Shoujo": t("errors.mahouShoujo"),
   Mecha: "Mecha",
-  Music: "Música",
-  Mystery: "Mistério",
-  Psychological: "Psicológico",
+  Music: t("errors.musica"),
+  Mystery: t("errors.misterio"),
+  Psychological: t("errors.psicologico"),
   Romance: "Romance",
-  "Sci-Fi": "Ficção científica",
-  "Slice of Life": "Slice of life",
-  Sports: "Esportes",
-  Supernatural: "Sobrenatural",
-  Thriller: "Suspense",
+  "Sci-Fi": t("errors.ficcaoCientifica"),
+  "Slice of Life": t("errors.sliceOfLife"),
+  Sports: t("errors.esportes"),
+  Supernatural: t("errors.sobrenatural"),
+  Thriller: t("errors.suspense"),
 };
 
 type AniListDate = { day?: number | null; month?: number | null; year?: number | null } | null;
@@ -89,9 +90,9 @@ async function requestAniList<T>(query: string, variables: Record<string, unknow
 
   if (!response.ok || !payload?.data) {
     const message = payload?.errors?.[0]?.message ?? "";
-    if (response.status === 404 || /not found/i.test(message)) throw new Error("Não encontramos esse usuário no AniList.");
-    if (/private/i.test(message)) throw new Error("A lista desse usuário no AniList é privada.");
-    throw new Error(response.status === 429 ? "O AniList pediu uma pausa. Tente de novo em um minuto." : "Não foi possível falar com o AniList agora.");
+    if (response.status === 404 || /not found/i.test(message)) throw new Error(t("errors.naoEncontramosEsseUsuarioNo"));
+    if (/private/i.test(message)) throw new Error(t("errors.aListaDesseUsuarioNo"));
+    throw new Error(response.status === 429 ? t("errors.oAnilistPediuUmaPausa") : t("errors.naoFoiPossivelFalarCom"));
   }
 
   return payload.data;
@@ -141,7 +142,7 @@ export function applyAniListMedia(entry: ImportEntry, media: AniListMedia): Reso
 
 export async function fetchAniListLibrary(userName: string): Promise<ResolvedImportEntry[]> {
   const name = userName.trim().replace(/^@/, "").replace(/^https?:\/\/anilist\.co\/user\//i, "").replace(/\/.*$/, "");
-  if (!name) throw new Error("Informe seu usuário do AniList.");
+  if (!name) throw new Error(t("errors.informeSeuUsuarioDoAnilist"));
 
   const results: ResolvedImportEntry[] = [];
 

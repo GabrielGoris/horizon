@@ -3,12 +3,13 @@ import { GripVertical, Trash2 } from 'lucide-react'
 import { WISHLIST_LIMIT } from '../../services/wishlistService'
 import type { PriorityItem } from '../../services/wishlistService/types'
 import type { PriorityCoverProps, PriorityListProps } from './types'
+import { t } from '../../i18n/index.ts'
 
 const allPositions = Array.from({ length: WISHLIST_LIMIT }, (_, index) => index + 1)
 
 function PriorityCover({ item, className }: PriorityCoverProps) {
   const cover = item.cover?.trim()
-  if (!cover) return <div className={`${className} flex items-center justify-center bg-white/[0.04] px-3 text-center font-mono text-[9px] uppercase tracking-widest text-neutral-600`}>Sem capa</div>
+  if (!cover) return <div className={`${className} flex items-center justify-center bg-white/[0.04] px-3 text-center font-mono text-[9px] uppercase tracking-widest text-neutral-600`}>{t("library.semCapa")}</div>
 
   return <img src={cover} alt={item.title} className={`${className} object-cover pointer-events-none`} onError={(event) => event.currentTarget.remove()} />
 }
@@ -131,7 +132,7 @@ export function PriorityList<T extends PriorityItem>({ items, pendingItem, isMan
             <div className="relative h-[112px] w-[76px] shrink-0 overflow-hidden rounded-lg border border-white/10 bg-black/20 md:h-auto md:w-full md:aspect-[2/3]">
               <span className="absolute left-2 top-2 z-10 rounded bg-black/75 px-2 py-1 font-mono text-[10px] font-black text-noir-gold">#{position}</span>
               {draggable && <span className="absolute right-2 top-2 z-10 flex h-6 w-6 items-center justify-center rounded bg-black/75 text-neutral-300"><GripVertical size={14} /></span>}
-              {slotItem ? <PriorityCover item={slotItem} className="h-full w-full" /> : <div className="flex h-full w-full items-center justify-center px-3 text-center font-mono text-[9px] uppercase tracking-widest text-neutral-600">Vazio</div>}
+              {slotItem ? <PriorityCover item={slotItem} className="h-full w-full" /> : <div className="flex h-full w-full items-center justify-center px-3 text-center font-mono text-[9px] uppercase tracking-widest text-neutral-600">{t("library.vazio")}</div>}
               {isNewItem && <div className="pointer-events-none absolute inset-0 border-2 border-noir-gold/70 bg-noir-gold/10" />}
             </div>
 
@@ -139,11 +140,11 @@ export function PriorityList<T extends PriorityItem>({ items, pendingItem, isMan
               {slotItem ? (
                 <>
                   <strong className="block truncate text-sm text-white">{slotItem.title}</strong>
-                  <span className="mt-1 block truncate font-mono text-[9px] uppercase tracking-wider text-neutral-500">{isNewItem ? 'Nova posicao' : slotItem.creator || 'Criador nao informado'}</span>
+                  <span className="mt-1 block truncate font-mono text-[9px] uppercase tracking-wider text-neutral-500">{isNewItem ? t("library.novaPosicao") : slotItem.creator || t("library.criadorNaoInformado")}</span>
                   {showRemoveButton && (
                     <button
                       type="button"
-                      aria-label="Remover da lista"
+                      aria-label={t("library.removerDaLista")}
                       disabled={isSaving}
                       onClick={(event) => {
                         event.stopPropagation()
@@ -157,8 +158,8 @@ export function PriorityList<T extends PriorityItem>({ items, pendingItem, isMan
                 </>
               ) : (
                 <>
-                  <strong className="block text-sm text-neutral-500">Posição vazia</strong>
-                  <span className="mt-1 block font-mono text-[9px] uppercase tracking-wider text-neutral-700">Inserir aqui</span>
+                  <strong className="block text-sm text-neutral-500">{t("library.posicaoVazia")}</strong>
+                  <span className="mt-1 block font-mono text-[9px] uppercase tracking-wider text-neutral-700">{t("library.inserirAqui")}</span>
                 </>
               )}
             </div>

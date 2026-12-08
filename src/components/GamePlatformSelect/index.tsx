@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { GAME_PLATFORM_OPTIONS, getGamePlatformOption } from "../../consts/gamePlatforms";
 import { GamePlatformLogo } from "../GamePlatformLogo";
+import { t } from "../../i18n/index.ts";
 
 type GamePlatformSelectProps = {
   ariaLabel?: string;
@@ -11,7 +12,7 @@ type GamePlatformSelectProps = {
 };
 
 export function GamePlatformSelect({
-  ariaLabel = "Plataforma principal",
+  ariaLabel = t("addMedia.plataformaPrincipal"),
   onChange,
   value,
 }: GamePlatformSelectProps) {
@@ -89,7 +90,7 @@ export function GamePlatformSelect({
       >
         <span className="flex min-w-0 items-center gap-1.5 truncate">
           {selectedPlatform && <GamePlatformLogo platform={selectedPlatform} className="h-3.5 w-5 shrink-0 text-noir-champagne" />}
-          <span className="truncate">{selectedPlatform?.label ?? "Plataforma"}</span>
+          <span className="truncate">{selectedPlatform?.label ?? t("addMedia.plataforma")}</span>
         </span>
         <ChevronDown size={10} className={`shrink-0 text-neutral-500 transition-transform ${isOpen ? "rotate-180" : ""}`} />
       </button>

@@ -1,12 +1,13 @@
 import { ListPlus } from "lucide-react";
 import type { PriorityButtonProps } from "./types";
+import { t } from "../../i18n/index.ts";
 
 export function PriorityButton({ className = "right-3 top-3", onClick }: PriorityButtonProps) {
   return (
     <button
       type="button"
       data-card-action
-      aria-label="Editar lista de prioridade"
+      aria-label={t("library.editarListaDePrioridade")}
       onClick={(event) => {
         event.stopPropagation();
         onClick();

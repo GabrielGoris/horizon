@@ -7,6 +7,7 @@ import { CustomEntriesGrid } from "./components/CustomEntriesGrid";
 import { LibraryTab } from "./components/LibraryTab";
 import { MediaItemsGrid } from "./components/MediaItemsGrid";
 import type { LibraryTabModel } from "./types";
+import { t } from "../../../../i18n/index.ts";
 
 export function ProfileLibrary({ customLists, isLoading, items, onSelectItem }: ProfileLibraryProps) {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -36,12 +37,12 @@ export function ProfileLibrary({ customLists, isLoading, items, onSelectItem }: 
   }
 
   if (tabs.length === 0) {
-    return <p className="py-16 text-center text-sm text-neutral-500">Nenhuma obra na biblioteca ainda.</p>;
+    return <p className="py-16 text-center text-sm text-neutral-500">{t("social.nenhumaObraNaBibliotecaAinda")}</p>;
   }
 
   return (
     <section className="flex flex-col gap-6">
-      <div data-horizontal-scroll className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Biblioteca do perfil">
+      <div data-horizontal-scroll className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label={t("social.bibliotecaDoPerfil")}>
         {tabs.map((tab) => <LibraryTab key={tab.key} isActive={tab.key === activeKey} onSelect={setSelectedKey} tab={tab} />)}
       </div>
 

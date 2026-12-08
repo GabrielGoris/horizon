@@ -6,6 +6,7 @@ import { useToast } from "../../components/ToastProvider/hooks/useToast";
 import { notifyLibraryUpdated } from "../../utils/libraryEvents";
 import type { QuickAddState, QuickAddTarget, UseQuickAddParams } from "./types";
 import { buildQuickAddMedia, getQuickAddKey } from "./utils";
+import { t } from "../../i18n/index.ts";
 
 export function useQuickAdd({ onSuccess, selectedType }: UseQuickAddParams) {
   const { notify } = useToast();
@@ -31,10 +32,10 @@ export function useQuickAdd({ onSuccess, selectedType }: UseQuickAddParams) {
       await deleteMedia(created);
       setState(key, null);
       await refreshLibrary();
-      notify({ tone: "info", title: "Adição desfeita", message: `“${created.title}” saiu da sua lista.` });
+      notify({ tone: "info", title: t("addMedia.adicaoDesfeita"), message: t("addMedia.removedFromList", { title: created.title }) });
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Não foi possível desfazer", message: "Remova a obra pelo dossiê." });
+      notify({ tone: "error", title: t("addMedia.naoFoiPossivelDesfazer"), message: t("addMedia.removaAObraPeloDossie") });
     }
   }, [notify, refreshLibrary, setState]);
 
@@ -55,28 +56,28 @@ export function useQuickAdd({ onSuccess, selectedType }: UseQuickAddParams) {
         setState(key, "exists");
         notify({
           tone: "info",
-          title: "Já está na sua biblioteca",
-          message: `“${data.title}” já estava na sua lista.`,
-          action: { label: "Abrir dossiê", onAction: () => navigate(`/dossier/${existingId}`) },
+          title: t("addMedia.jaEstaNaSuaBiblioteca"),
+          message: t("addMedia.alreadyInList", { title: data.title }),
+          action: { label: t("addMedia.abrirDossie"), onAction: () => navigate(`/dossier/${existingId}`) },
         });
         return;
       }
 
       const created = await createMedia(data);
-      if (!created) throw new Error("Não foi possível adicionar a obra.");
+      if (!created) throw new Error(t("addMedia.naoFoiPossivelAdicionarA"));
 
       setState(key, "added");
       await refreshLibrary();
       notify({
         tone: "success",
-        title: "Adicionada à sua fila",
-        message: `“${data.title}” entrou na sua lista como Na fila.`,
-        action: { label: "Desfazer", onAction: () => void undo(key, created) },
+        title: t("addMedia.adicionadaASuaFila"),
+        message: t("addMedia.addedToQueue", { title: data.title }),
+        action: { label: t("addMedia.desfazer"), onAction: () => void undo(key, created) },
       });
     } catch (error) {
       console.error(error);
       setState(key, null);
-      notify({ tone: "error", title: "Obra não adicionada", message: error instanceof Error ? error.message : "Tente novamente." });
+      notify({ tone: "error", title: t("addMedia.obraNaoAdicionada"), message: error instanceof Error ? error.message : t("addMedia.tenteNovamente") });
     }
   }, [navigate, notify, refreshLibrary, selectedType, setState, states, undo]);
 

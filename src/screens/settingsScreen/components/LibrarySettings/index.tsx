@@ -4,6 +4,7 @@ import { MAX_MAIN_CATEGORIES } from '../../../../services/userPreferencesService
 import { resolveCategoryLayout, setCategoryPlacement, type CategoryPlacement } from '../../../../utils/categoryLayout';
 import { useCustomCategories } from '../../../initialScreen/hooks/useCustomCategories';
 import { CategoryPlacementRow } from './components/CategoryPlacementRow';
+import { t } from '../../../../i18n/index.ts';
 
 export function LibrarySettings() {
   const { preferences, setPreferences, status } = useCategoryPreferences();
@@ -25,7 +26,7 @@ export function LibrarySettings() {
     try {
       await setPreferences(setCategoryPlacement(layout, key, placement));
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Não foi possível salvar a preferência.');
+      setErrorMessage(error instanceof Error ? error.message : t("settings.naoFoiPossivelSalvarA"));
     } finally {
       setSavingKey(null);
     }
@@ -35,13 +36,13 @@ export function LibrarySettings() {
     <section className="overflow-hidden rounded-xl border border-white/10 bg-[#1a1a1e]">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/5 px-6 py-5">
         <div>
-          <h2 className="text-sm font-bold text-white">Categorias</h2>
+          <h2 className="text-sm font-bold text-white">{t("settings.categorias")}</h2>
           <p className="mt-1 max-w-xl text-sm leading-5 text-neutral-500">
-            Escolha até {MAX_MAIN_CATEGORIES} categorias principais. As demais podem ficar como secundárias ou ocultas.
+            {t("settings.mainCategoriesHint", { max: MAX_MAIN_CATEGORIES })}
           </p>
         </div>
         <span className={`shrink-0 rounded-full border px-3 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.14em] ${isMainLimitReached ? 'border-noir-gold/40 bg-noir-gold/10 text-noir-champagne' : 'border-white/10 bg-white/[0.03] text-neutral-400'}`}>
-          Principais {mainCount}/{MAX_MAIN_CATEGORIES}
+          {t("settings.mainCount", { count: mainCount, max: MAX_MAIN_CATEGORIES })}
         </span>
       </div>
 
@@ -58,7 +59,7 @@ export function LibrarySettings() {
 
       {(errorMessage || status === 'error' || customCategories.error) && (
         <p className="border-t border-white/5 px-6 py-4 text-xs text-red-200" aria-live="polite">
-          {errorMessage ?? (customCategories.error || 'Não foi possível sincronizar com sua conta. Exibindo a última configuração salva neste dispositivo.')}
+          {errorMessage ?? (customCategories.error || t("settings.naoFoiPossivelSincronizarCom"))}
         </p>
       )}
     </section>

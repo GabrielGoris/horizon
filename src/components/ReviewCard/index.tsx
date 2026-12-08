@@ -1,3 +1,4 @@
+import { getIntlLocale, t } from "../../i18n/index.ts";
 import { Image, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import { getMediaStatusLabel } from "../../consts/mediaStatus";
@@ -38,7 +39,7 @@ export function ReviewCard({ entry, onOpenMedia, showAuthor = true }: ReviewCard
       <div
         role={onOpenMedia ? "button" : undefined}
         tabIndex={onOpenMedia ? 0 : undefined}
-        aria-label={onOpenMedia ? `Abrir ${media.title}` : undefined}
+        aria-label={onOpenMedia ? t("social.openTitle", { title: media.title }) : undefined}
         onClick={onOpenMedia}
         onKeyDown={onOpenMedia ? (event) => {
           if (event.key === "Enter" || event.key === " ") {
@@ -59,7 +60,7 @@ export function ReviewCard({ entry, onOpenMedia, showAuthor = true }: ReviewCard
           <p className="text-xs text-neutral-500">{[media.creator, media.release_year].filter(Boolean).join(" · ")}</p>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-neutral-400">
             {Number.isFinite(rating) && rating > 0 && (
-              <span className="flex items-center gap-1"><Star size={12} className="fill-noir-gold text-noir-gold" />{rating.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</span>
+              <span className="flex items-center gap-1"><Star size={12} className="fill-noir-gold text-noir-gold" />{rating.toLocaleString(getIntlLocale(), { maximumFractionDigits: 1 })}</span>
             )}
             <span className="text-neutral-600">{getMediaStatusLabel(media.status, media.type)}</span>
             {!showAuthor && <time dateTime={review.created_at} className="text-neutral-600">· {formatRelativeTime(review.created_at)}</time>}

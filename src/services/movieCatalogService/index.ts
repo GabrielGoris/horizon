@@ -1,5 +1,6 @@
 import type { CreateMediaDTO } from "../../schemas/media";
 import { CatalogCache } from "../catalogCache";
+import { getTmdbLanguage } from "../../i18n/index.ts";
 import { requestCatalog } from "../catalogProxy";
 import { LOCAL_RESULTS_ENOUGH, searchLocalTmdb } from "../localCatalogService";
 import type {
@@ -111,11 +112,11 @@ async function getGenres() {
   const [movieGenres, tvGenres] = await Promise.all([
     requestTmdb<TmdbGenreResponse>(
       "genre/movie/list",
-      new URLSearchParams({ language: "pt-BR" })
+      new URLSearchParams({ language: getTmdbLanguage() })
     ),
     requestTmdb<TmdbGenreResponse>(
       "genre/tv/list",
-      new URLSearchParams({ language: "pt-BR" })
+      new URLSearchParams({ language: getTmdbLanguage() })
     ),
   ]);
 
@@ -206,7 +207,7 @@ async function searchTmdbTitles(query: string, signal: AbortSignal | undefined, 
       "search/multi",
       new URLSearchParams({
         query,
-        language: "pt-BR",
+        language: getTmdbLanguage(),
         include_adult: "false",
         page: "1",
       }),
@@ -256,7 +257,7 @@ export function fetchTrendingMovies(page = 1) {
   return loadDiscoverList(
     `trending-movies:${page}`,
     "trending/all/week",
-    new URLSearchParams({ language: "pt-BR", page: String(page) }),
+    new URLSearchParams({ language: getTmdbLanguage(), page: String(page) }),
     null,
     (item) => !(isAnimeSearchItem(item) && item.original_language === "ja"),
   );
@@ -266,14 +267,14 @@ export function fetchPopularAnimes(page = 1) {
   return loadDiscoverList(
     `popular-animes:${page}`,
     "discover/tv",
-    new URLSearchParams({ language: "pt-BR", sort_by: "popularity.desc", with_genres: "16", with_original_language: "ja", include_adult: "false", page: String(page) }),
+    new URLSearchParams({ language: getTmdbLanguage(), sort_by: "popularity.desc", with_genres: "16", with_original_language: "ja", include_adult: "false", page: String(page) }),
     "tv",
     () => true,
   );
 }
 
 export async function fetchSimilarTitles(id: number, mediaType: TmdbMediaType) {
-  const data = await requestTmdb<TmdbSearchResponse>(`${mediaType}/${id}/recommendations`, new URLSearchParams({ language: "pt-BR", page: "1" }));
+  const data = await requestTmdb<TmdbSearchResponse>(`${mediaType}/${id}/recommendations`, new URLSearchParams({ language: getTmdbLanguage(), page: "1" }));
 
   return (data.results ?? [])
     .map((item) => ({ releaseYear: getReleaseYear(item), title: item.title || item.name || "" }))
@@ -284,7 +285,7 @@ export async function getMovieDetails(movie: MovieCatalogResult, signal?: AbortS
   const details = await requestTmdb<TmdbDetails>(
     `${movie.mediaType}/${movie.id}`,
     new URLSearchParams({
-      language: "pt-BR",
+      language: getTmdbLanguage(),
       append_to_response: "credits",
     }),
     signal
@@ -355,7 +356,7 @@ export async function findTmdbMovieForImport(title: string, year?: string): Prom
 }
 
 export async function findTmdbMovieById(id: number, fallbackTitle = ""): Promise<TmdbImportMatch | null> {
-  const details = await requestTmdb<TmdbDetails>(`movie/${id}`, new URLSearchParams({ language: "pt-BR", append_to_response: "credits" }));
+  const details = await requestTmdb<TmdbDetails>(`movie/${id}`, new URLSearchParams({ language: getTmdbLanguage(), append_to_response: "credits" }));
   const mapped = mapTmdbDetails(details, "movie");
 
   return {

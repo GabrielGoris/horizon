@@ -4,6 +4,7 @@ import { HorizonSelect } from "../../../HorizonSelect";
 import { getMediaStatusLabel, getMediaStatusOptions } from "../../../../consts/mediaStatus";
 import type { MediaStatus } from "../../../../types";
 import type { AcceptActionsProps } from "../../types";
+import { t } from "../../../../i18n/index.ts";
 
 export function AcceptActions({ isBusy, onAccept, onDecline, recommendation }: AcceptActionsProps) {
   const [status, setStatus] = useState<MediaStatus>("queue");
@@ -13,7 +14,7 @@ export function AcceptActions({ isBusy, onAccept, onDecline, recommendation }: A
   return (
     <>
       <div className="min-w-0 flex-1 sm:w-48 sm:flex-none">
-        <HorizonSelect ariaLabel="Estado ao adicionar" value={status} options={statusOptions} onChange={(value) => setStatus(value as MediaStatus)} />
+        <HorizonSelect ariaLabel={t("social.statusOnAdd")} value={status} options={statusOptions} onChange={(value) => setStatus(value as MediaStatus)} />
       </div>
       <button type="button" disabled={isBusy} onClick={() => onAccept(status)} className="flex h-10 items-center gap-2 rounded-lg bg-noir-gold px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-black transition hover:bg-noir-champagne disabled:cursor-not-allowed disabled:opacity-50">
         <Check size={14} /> Adicionar

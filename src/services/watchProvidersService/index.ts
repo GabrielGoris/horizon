@@ -1,9 +1,10 @@
+import { getCountry, getTmdbLanguage } from "../../i18n/index.ts";
 import { requestCatalog } from "../catalogProxy";
 import type { TmdbSearchResponse } from "../types";
 import type { DirectWatchLink, ItunesSearchResponse, StreamingAvailabilityShow, StreamingLink, TmdbTarget, WatchAvailability, WatchProvider, WatchProviderRegion, WatchProvidersResponse, WatchSource } from "./types";
 import { getServiceKey, pickItunesLink, toDirectWatchLinks, toWatchOffers } from "./utils";
 
-const WATCH_REGION = "BR";
+const WATCH_REGION = getCountry();
 const TARGET_CACHE_PREFIX = "horizon:tmdb-target:";
 const DIRECT_LINKS_CACHE_PREFIX = "horizon:watch-links:";
 const DIRECT_LINKS_TTL_MS = 3 * 24 * 60 * 60 * 1000;
@@ -48,7 +49,7 @@ export async function resolveTmdbTarget(item: WatchSource): Promise<TmdbTarget |
   if (cached !== undefined) return cached;
 
   const data = await requestCatalog<TmdbSearchResponse>("tmdb", "search/multi", {
-    searchParams: new URLSearchParams({ query: item.title, language: "pt-BR", include_adult: "false", page: "1" }),
+    searchParams: new URLSearchParams({ query: item.title, language: getTmdbLanguage(), include_adult: "false", page: "1" }),
   });
   const candidates = (data.results ?? []).filter((result) => result.media_type === mediaType);
   const normalizedTitle = normalizeTitle(item.title);
@@ -83,13 +84,13 @@ function writeCachedDirectLinks(key: string, links: DirectWatchLink[], ttlMs: nu
 }
 
 async function fetchDirectLinks(target: TmdbTarget): Promise<DirectWatchLink[] | null> {
-  const key = `${target.mediaType}:${target.id}`;
+  const key = `${WATCH_REGION}:${target.mediaType}:${target.id}`;
   const cached = readCachedDirectLinks(key);
   if (cached) return cached;
 
   try {
-    const show = await requestCatalog<StreamingAvailabilityShow>("streaming-availability", `shows/${target.mediaType}/${target.id}`);
-    const links = toDirectWatchLinks(show.streamingOptions?.br);
+    const show = await requestCatalog<StreamingAvailabilityShow>("streaming-availability", `shows/${target.mediaType}/${target.id}`, { searchParams: new URLSearchParams({ country: WATCH_REGION.toLowerCase() }) });
+    const links = toDirectWatchLinks(show.streamingOptions?.[WATCH_REGION.toLowerCase()]);
     writeCachedDirectLinks(key, links, DIRECT_LINKS_TTL_MS);
     return links;
   } catch (error) {
@@ -99,7 +100,7 @@ async function fetchDirectLinks(target: TmdbTarget): Promise<DirectWatchLink[] |
 }
 
 async function fetchAppleTvLink(target: TmdbTarget, item: WatchSource): Promise<DirectWatchLink[]> {
-  const key = `itunes:${target.mediaType}:${target.id}`;
+  const key = `itunes:${WATCH_REGION}:${target.mediaType}:${target.id}`;
   const cached = readCachedDirectLinks(key);
   if (cached) return cached;
 
@@ -107,7 +108,7 @@ async function fetchAppleTvLink(target: TmdbTarget, item: WatchSource): Promise<
     const isMovie = target.mediaType === "movie";
     const data = await requestCatalog<ItunesSearchResponse>("itunes", "search", {
       searchParams: new URLSearchParams({
-        country: "br",
+        country: WATCH_REGION.toLowerCase(),
         entity: isMovie ? "movie" : "tvSeason",
         limit: "15",
         media: isMovie ? "movie" : "tvShow",
@@ -244,8 +245,8 @@ export function getProviderLogoUrl(provider: WatchProvider) {
 
 export function getWatchSourceKey(item: WatchSource) {
   return item.tmdbTarget
-    ? `tmdb:${item.tmdbTarget.mediaType}:${item.tmdbTarget.id}`
-    : `${item.type}:${item.mediaFormat ?? ""}:${normalizeTitle(item.title)}:${item.releaseYear ?? ""}`;
+    ? `${WATCH_REGION}:tmdb:${item.tmdbTarget.mediaType}:${item.tmdbTarget.id}`
+    : `${WATCH_REGION}:${item.type}:${item.mediaFormat ?? ""}:${normalizeTitle(item.title)}:${item.releaseYear ?? ""}`;
 }
 
 export function getCachedWatchAvailability(item: WatchSource) {

@@ -3,6 +3,7 @@ import { CustomCategoryIcon } from "../../../CustomCategoryIcon";
 import { ArtifactFields } from "../ArtifactFields";
 import { CompletionDateInput } from "../CompletionDateInput";
 import type { CompletionArtifactLayoutProps } from "../types";
+import { t } from "../../../../i18n/index.ts";
 
 export function Passport({ category, entry, ...props }: CompletionArtifactLayoutProps) {
   const documentNumber = entry.id.replaceAll("-", "").slice(0, 9).toUpperCase();
@@ -20,8 +21,8 @@ export function Passport({ category, entry, ...props }: CompletionArtifactLayout
           <span className="mx-auto mt-4 flex h-16 w-16 items-center justify-center rounded-full border border-sky-100/30 outline outline-1 outline-offset-4 outline-sky-100/10">
             <CustomCategoryIcon name={category.icon} size={27} className="text-sky-100/80" />
           </span>
-          <h3 className="mt-5 font-serif text-2xl font-extrabold uppercase tracking-[0.12em] text-sky-100">Passaporte</h3>
-          <p className="mt-1 font-mono text-[8px] font-bold uppercase tracking-[0.3em] text-sky-100/45">de visita</p>
+          <h3 className="mt-5 font-serif text-2xl font-extrabold uppercase tracking-[0.12em] text-sky-100">{t("custom.passaporte")}</h3>
+          <p className="mt-1 font-mono text-[8px] font-bold uppercase tracking-[0.3em] text-sky-100/45">{t("custom.deVisita")}</p>
         </header>
 
         <div className="relative my-5 flex items-center gap-3">
@@ -31,10 +32,10 @@ export function Passport({ category, entry, ...props }: CompletionArtifactLayout
         </div>
 
         <div className="relative">
-          <p className="font-mono text-[7px] font-bold uppercase tracking-[0.22em] text-sky-100/35">Destino registrado</p>
+          <p className="font-mono text-[7px] font-bold uppercase tracking-[0.22em] text-sky-100/35">{t("custom.destinoRegistrado")}</p>
           <p className="mt-1 font-serif text-2xl font-bold italic text-white">{entry.title}</p>
           <div className="mt-3 flex items-center justify-between gap-3 font-mono text-[8px] uppercase tracking-wider text-sky-100/40">
-            <span className="flex items-center gap-1 text-sky-100/65"><Check size={10} /> Visitado</span>
+            <span className="flex items-center gap-1 text-sky-100/65"><Check size={10} /> {t("custom.visitado")}</span>
             <CompletionDateInput value={props.completedAt} onChange={props.onCompletedAtChange} onCommit={props.onCompletedAtCommit} className="text-right text-sky-100/55 [color-scheme:dark]" />
           </div>
 

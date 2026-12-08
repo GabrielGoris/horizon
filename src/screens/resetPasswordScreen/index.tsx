@@ -4,6 +4,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { getAuthErrorMessage, getPasswordValidationMessage, MIN_PASSWORD_LENGTH } from '../../lib/auth';
 import { supabase } from '../../lib/supabase';
 import type { PasswordInputProps, ResetPasswordScreenProps } from './types';
+import { t } from '../../i18n/index.ts';
 
 export function ResetPasswordScreen({ isAuthenticated }: ResetPasswordScreenProps) {
   const navigate = useNavigate();
@@ -29,7 +30,7 @@ export function ResetPasswordScreen({ isAuthenticated }: ResetPasswordScreenProp
     }
 
     if (password !== passwordConfirmation) {
-      setErrorMessage('As senhas informadas não coincidem.');
+      setErrorMessage(t("auth.asSenhasInformadasNaoCoincidem"));
       return;
     }
 
@@ -53,40 +54,40 @@ export function ResetPasswordScreen({ isAuthenticated }: ResetPasswordScreenProp
         </span>
 
         <p className="mt-10 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-noir-gold">
-          Recuperação de conta
+          {t("auth.recuperacaoDeConta")}
         </p>
-        <h1 className="mt-3 font-serif text-4xl font-black italic text-noir-champagne">Crie uma nova senha.</h1>
+        <h1 className="mt-3 font-serif text-4xl font-black italic text-noir-champagne">{t("auth.crieUmaNovaSenha")}</h1>
 
         {isComplete ? (
           <div className="mt-8">
             <p className="rounded-xl border border-noir-gold/25 bg-noir-gold/10 px-4 py-4 text-sm leading-6 text-noir-champagne">
-              Sua senha foi atualizada com sucesso.
+              {t("auth.suaSenhaFoiAtualizadaCom")}
             </p>
             <button
               type="button"
               onClick={() => navigate('/', { replace: true })}
               className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-noir-gold font-mono text-xs font-black uppercase tracking-widest text-black hover:bg-noir-champagne"
             >
-              Continuar
+              {t("auth.continuar")}
             </button>
           </div>
         ) : (
           <form noValidate onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5">
             <PasswordInput
-              label="Nova senha"
+              label={t("auth.novaSenha")}
               value={password}
               onChange={setPassword}
               showPassword={showPassword}
               onToggle={() => setShowPassword((currentValue) => !currentValue)}
             />
             <PasswordInput
-              label="Confirmar nova senha"
+              label={t("auth.confirmarNovaSenha")}
               value={passwordConfirmation}
               onChange={setPasswordConfirmation}
               showPassword={showPassword}
             />
             <p className="text-xs leading-5 text-neutral-500">
-              Mínimo de {MIN_PASSWORD_LENGTH} caracteres, com maiúscula, minúscula, número e símbolo.
+              {t("auth.passwordRules", { min: MIN_PASSWORD_LENGTH })}
             </p>
 
             {errorMessage && (
@@ -101,7 +102,7 @@ export function ResetPasswordScreen({ isAuthenticated }: ResetPasswordScreenProp
               className="flex h-12 items-center justify-center gap-2 rounded-xl bg-noir-gold font-mono text-xs font-black uppercase tracking-widest text-black hover:bg-noir-champagne disabled:opacity-60"
             >
               {isSubmitting && <Loader2 size={17} className="animate-spin" />}
-              Atualizar senha
+              {t("auth.atualizarSenha")}
             </button>
           </form>
         )}
@@ -128,7 +129,7 @@ function PasswordInput({ label, onChange, onToggle, showPassword, value }: Passw
           <button
             type="button"
             onClick={onToggle}
-            aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+            aria-label={showPassword ? t("auth.ocultarSenha") : t("auth.mostrarSenha")}
             className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white"
           >
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}

@@ -2,6 +2,7 @@ import { Check, Landmark } from "lucide-react";
 import { ArtifactFields } from "../ArtifactFields";
 import { CompletionDateInput } from "../CompletionDateInput";
 import type { CompletionArtifactLayoutProps } from "../types";
+import { t } from "../../../../i18n/index.ts";
 
 export function ExhibitionPass({ entry, ...props }: CompletionArtifactLayoutProps) {
   return (
@@ -11,8 +12,8 @@ export function ExhibitionPass({ entry, ...props }: CompletionArtifactLayoutProp
 
         <header className="relative flex items-start justify-between gap-3">
           <div>
-            <p className="font-mono text-[8px] font-black uppercase tracking-[0.3em] text-amber-100/65">Museu · registro de exposição</p>
-            <p className="mt-1 font-mono text-[7px] uppercase tracking-[0.2em] text-stone-500">Arquivo de visita</p>
+            <p className="font-mono text-[8px] font-black uppercase tracking-[0.3em] text-amber-100/65">{t("custom.museuRegistroDeExposicao")}</p>
+            <p className="mt-1 font-mono text-[7px] uppercase tracking-[0.2em] text-stone-500">{t("custom.arquivoDeVisita")}</p>
           </div>
           <span className="flex shrink-0 items-center gap-1 rounded-full border border-amber-100/20 bg-amber-100/5 px-2 py-1 font-mono text-[7px] font-bold uppercase tracking-wider text-amber-100">
             <Check size={9} /> Visitada
@@ -32,9 +33,9 @@ export function ExhibitionPass({ entry, ...props }: CompletionArtifactLayoutProp
             </div>
 
             <div className="min-w-0 flex-1 py-3 text-center">
-              <p className="font-mono text-[7px] font-black uppercase tracking-[0.24em] text-stone-500">Exposição visitada</p>
+              <p className="font-mono text-[7px] font-black uppercase tracking-[0.24em] text-stone-500">{t("custom.exposicaoVisitada")}</p>
               <h3 className="mt-2 font-serif text-2xl font-extrabold leading-tight text-stone-50">{entry.title}</h3>
-              <p className="mt-2 font-serif text-sm font-bold italic text-amber-100">Acervo contemplado</p>
+              <p className="mt-2 font-serif text-sm font-bold italic text-amber-100">{t("custom.acervoContemplado")}</p>
               <CompletionDateInput value={props.completedAt} onChange={props.onCompletedAtChange} onCommit={props.onCompletedAtCommit} className="mt-1 text-center text-stone-400 [color-scheme:dark]" />
             </div>
 
