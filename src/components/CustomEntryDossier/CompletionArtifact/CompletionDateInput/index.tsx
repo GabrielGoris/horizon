@@ -1,4 +1,5 @@
 import { formatDateInput, toSupabaseDate } from "../../../../utils/date";
+import { t } from "../../../../i18n/index.ts";
 
 interface CompletionDateInputProps {
   className?: string;
@@ -10,10 +11,10 @@ interface CompletionDateInputProps {
 export function CompletionDateInput({ className = "", onChange, onCommit, value }: CompletionDateInputProps) {
   return (
     <input
-      aria-label="Data da conclusão"
+      aria-label={t("custom.dataDaConclusao")}
       type="text"
       value={value}
-      placeholder="2026 ou 06/07/2026"
+      placeholder={t("custom.k2026Ou06072026")}
       inputMode="numeric"
       onChange={(event) => onChange(formatDateInput(event.target.value))}
       onBlur={(event) => {

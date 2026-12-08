@@ -18,6 +18,7 @@ import { fieldCopy, getDefaultValues } from "./consts";
 import { useMediaCatalogSearch } from "./hooks/useMediaCatalogSearch";
 import { useQuickAdd } from "../../hooks/useQuickAdd";
 import type { AddMediaDialogProps, PendingDuplicateMedia } from "./types";
+import { t } from "../../i18n/index.ts";
 
 export function AddMediaDialog({ availableTypes, isOpen, onClose, onOpenDossier, onSuccess, onPriorityCreate, initialType }: AddMediaDialogProps) {
   const { notify } = useToast();
@@ -95,7 +96,7 @@ export function AddMediaDialog({ availableTypes, isOpen, onClose, onOpenDossier,
       const url = await uploadMediaAsset(file, kind);
       setValue(kind, url, { shouldDirty: true, shouldValidate: true });
     } catch (error) {
-      notify({ tone: "error", title: "Imagem não enviada", message: error instanceof Error ? error.message : "Não foi possível enviar a imagem." });
+      notify({ tone: "error", title: t("addMedia.imagemNaoEnviada"), message: error instanceof Error ? error.message : t("addMedia.naoFoiPossivelEnviarA") });
       throw error;
     } finally {
       setIsUploadingAsset(false);
@@ -116,12 +117,12 @@ export function AddMediaDialog({ availableTypes, isOpen, onClose, onOpenDossier,
       await onSuccess();
       notify({
         action: {
-          label: "Abrir dossiê",
+          label: t("addMedia.abrirDossie"),
           onAction: () => onOpenDossier?.(createdMedia),
         },
         tone: "success",
-        title: "Obra adicionada",
-        message: `“${data.title}” entrou na sua biblioteca.`,
+        title: t("addMedia.obraAdicionada"),
+        message: t("addMedia.addedToLibrary", { title: data.title }),
       });
       clearDialogState(data.type);
       onClose();
@@ -131,7 +132,7 @@ export function AddMediaDialog({ availableTypes, isOpen, onClose, onOpenDossier,
       }
     } catch (error) {
       console.error("Erro ao guardar:", error);
-      notify({ tone: "error", title: "Obra não adicionada", message: "Não foi possível guardar a obra. Tente novamente." });
+      notify({ tone: "error", title: t("addMedia.obraNaoAdicionada"), message: t("addMedia.naoFoiPossivelGuardarA") });
     }
   };
 
@@ -174,7 +175,7 @@ export function AddMediaDialog({ availableTypes, isOpen, onClose, onOpenDossier,
           <div className="flex items-center justify-between">
             <div>
               <h2 className="font-serif text-3xl font-bold text-noir-champagne">
-                {copy?.title ?? "Adicionar ao Catalogo"}
+                {copy?.title ?? t("addMedia.adicionarAoCatalogo")}
               </h2>
               {!initialType && selectedType && (
                 <button
@@ -185,7 +186,7 @@ export function AddMediaDialog({ availableTypes, isOpen, onClose, onOpenDossier,
                   }}
                   className="mt-2 font-mono text-[10px] uppercase tracking-widest text-neutral-500 transition-colors hover:text-noir-gold"
                 >
-                  Trocar tipo
+                  {t("addMedia.trocarTipo")}
                 </button>
               )}
             </div>
@@ -193,7 +194,7 @@ export function AddMediaDialog({ availableTypes, isOpen, onClose, onOpenDossier,
             <button
               type="button"
               onClick={closeDialog}
-              aria-label="Fechar"
+              aria-label={t("addMedia.fechar")}
               className="flex h-8 w-8 items-center justify-center rounded-full bg-white/5 text-neutral-400 transition-colors hover:bg-white/10 hover:text-white"
             >
               <X size={16} />

@@ -5,7 +5,7 @@ export type ReleaseStatus = "in_theaters" | "released" | "upcoming";
 export type ReleaseInfo = {
   date: string;
   kind: ReleaseKind;
-  region: "BR" | "world";
+  region: string;
   status: ReleaseStatus;
 };
 

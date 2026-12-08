@@ -2,6 +2,7 @@ import { Check, ShieldCheck } from "lucide-react";
 import { ArtifactFields } from "../ArtifactFields";
 import { CompletionDateInput } from "../CompletionDateInput";
 import type { CompletionArtifactLayoutProps } from "../types";
+import { t } from "../../../../i18n/index.ts";
 
 export function CollectionRecord({ entry, ...props }: CompletionArtifactLayoutProps) {
   const inventoryNumber = `HZN-${entry.id.replaceAll("-", "").slice(0, 6).toUpperCase()}`;
@@ -14,7 +15,7 @@ export function CollectionRecord({ entry, ...props }: CompletionArtifactLayoutPr
 
         <header className="relative flex items-start justify-between gap-4">
           <div>
-            <p className="font-mono text-[8px] font-black uppercase tracking-[0.25em] text-amber-100/55">Inventário Horizon</p>
+            <p className="font-mono text-[8px] font-black uppercase tracking-[0.25em] text-amber-100/55">{t("custom.inventarioHorizon")}</p>
             <h3 className="mt-2 font-serif text-2xl font-extrabold text-white">{entry.title}</h3>
             <p className="mt-2 font-mono text-[9px] font-bold tracking-[0.16em] text-amber-100/40">{inventoryNumber}</p>
           </div>
@@ -27,7 +28,7 @@ export function CollectionRecord({ entry, ...props }: CompletionArtifactLayoutPr
 
         <div className="relative flex items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-[7px] font-bold uppercase tracking-[0.22em] text-amber-100/35">Estado do inventário</p>
+            <p className="font-mono text-[7px] font-bold uppercase tracking-[0.22em] text-amber-100/35">{t("custom.estadoDoInventario")}</p>
             <p className="mt-1 flex items-center gap-1.5 font-serif text-lg font-bold italic text-amber-100">
               <Check size={13} /> Peça incorporada ao acervo
             </p>
@@ -41,8 +42,8 @@ export function CollectionRecord({ entry, ...props }: CompletionArtifactLayoutPr
         </div>
 
         <footer className="relative mt-6 flex items-center justify-between border-t border-amber-100/10 pt-3 font-mono text-[7px] font-bold uppercase tracking-[0.18em] text-amber-100/25">
-          <span>Registro de autenticidade</span>
-          <span className="rounded-full border border-amber-100/15 px-2 py-1 text-amber-100/55">No acervo</span>
+          <span>{t("custom.registroDeAutenticidade")}</span>
+          <span className="rounded-full border border-amber-100/15 px-2 py-1 text-amber-100/55">{t("custom.noAcervo")}</span>
         </footer>
       </div>
     </section>

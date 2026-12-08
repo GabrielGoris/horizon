@@ -1,3 +1,4 @@
+import { getIntlLocale } from "../../../../i18n/index.ts";
 import type { BarListProps } from "../../types";
 
 export function BarList({ emptyMessage, items, title }: BarListProps) {
@@ -16,7 +17,7 @@ export function BarList({ emptyMessage, items, title }: BarListProps) {
               <span className="h-2 overflow-hidden rounded-full bg-white/[0.06]">
                 <span className="block h-full rounded-full bg-noir-gold" style={{ width: `${(item.value / max) * 100}%` }} />
               </span>
-              <span className="font-mono text-xs text-neutral-400">{item.value.toLocaleString("pt-BR")}</span>
+              <span className="font-mono text-xs text-neutral-400">{item.value.toLocaleString(getIntlLocale())}</span>
             </li>
           ))}
         </ul>

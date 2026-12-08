@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { fetchProfileLibrary } from "../../services/mediaService";
 import type { MediaItem } from "../../types";
+import { t } from "../../i18n/index.ts";
 
 export function useMyLibrary(enabled: boolean) {
   const [state, setState] = useState<{ items: MediaItem[]; status: "error" | "ready" } | null>(null);
@@ -13,7 +14,7 @@ export function useMyLibrary(enabled: boolean) {
 
     supabase.auth.getUser()
       .then(({ data }) => {
-        if (!data.user) throw new Error("Usuário não autenticado.");
+        if (!data.user) throw new Error(t("app.usuarioNaoAutenticado"));
         return fetchProfileLibrary(data.user.id);
       })
       .then((items) => {

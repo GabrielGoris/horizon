@@ -17,6 +17,7 @@ import { TRENDING_COPY } from "./consts";
 import { parseDiscoverType } from "./utils";
 import { useDiscoverData } from "./hooks/useDiscoverData";
 import type { DiscoverSelection } from "./types";
+import { t } from "../../i18n/index.ts";
 
 export function DiscoverScreen() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -33,13 +34,13 @@ export function DiscoverScreen() {
   const trendingItems = useMemo(() => applyDismissals(data.trending.items, dismissals, ({ result }) => ({ category: result.category, releaseYear: result.releaseYear, title: result.title, type })), [data.trending.items, dismissals, type]);
 
   return (
-    <AppLayout title="Descobrir">
+    <AppLayout title={t("discover.descobrir")}>
       <div className="border-b border-white/5 pb-4">
-        <h1 className="font-serif text-3xl font-extrabold text-white">Descobrir</h1>
-        <p className="mt-1 text-sm text-neutral-500">O que seus amigos estão curtindo e o que está em alta, para adicionar com um toque.</p>
+        <h1 className="font-serif text-3xl font-extrabold text-white">{t("discover.descobrir")}</h1>
+        <p className="mt-1 text-sm text-neutral-500">{t("discover.oQueSeusAmigosEstao")}</p>
       </div>
 
-      <div data-horizontal-scroll className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Tipo de obra">
+      <div data-horizontal-scroll className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label={t("discover.tipoDeObra")}>
         {CATEGORIES.map((category) => (
           <button
             key={category.id}
@@ -56,13 +57,13 @@ export function DiscoverScreen() {
       </div>
 
       <DiscoverRow
-        title="Popular entre amigos"
-        subtitle="Obras que seus amigos têm e você ainda não."
+        title={t("discover.popularEntreAmigos")}
+        subtitle={t("discover.obrasQueSeusAmigosTem")}
         status={data.friends.status}
         isEmpty={friendsItems.length === 0}
         itemCount={friendsItems.length}
         seeAllTo={`/discover/${type}/friends`}
-        emptyMessage="Quando seus amigos adicionarem obras que você ainda não tem, elas aparecem aqui."
+        emptyMessage={t("discover.quandoSeusAmigosAdicionaremObras")}
       >
         {friendsItems.map((entry) => <FriendsPopularCard key={entry.item.id} entry={entry} onHold={(heldEntry) => setHeld({ entry: heldEntry, kind: "friends" })} onSelect={(selectedEntry) => setSelected({ entry: selectedEntry, kind: "friends" })} />)}
       </DiscoverRow>
@@ -75,7 +76,7 @@ export function DiscoverScreen() {
           isEmpty={trendingItems.length === 0}
           itemCount={trendingItems.length}
           seeAllTo={`/discover/${type}/trending`}
-          emptyMessage="Nada para mostrar agora."
+          emptyMessage={t("discover.nadaParaMostrarAgora")}
         >
           {trendingItems.map((target) => (
             <TrendingCard

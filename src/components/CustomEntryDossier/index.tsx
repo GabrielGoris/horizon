@@ -9,6 +9,7 @@ import { CustomCategoryIcon } from "../CustomCategoryIcon";
 import { CompletionArtifact } from "./CompletionArtifact";
 import { toCompletionDateInput } from "./CompletionArtifact/utils";
 import { Gallery } from "./Gallery";
+import { t } from "../../i18n/index.ts";
 
 interface CustomEntryDossierProps {
   category: CustomLibraryCategory;
@@ -67,7 +68,7 @@ export function CustomEntryDossier({
     });
 
     if (missingRequiredField) {
-      setActionError(`Preencha o campo obrigatório “${missingRequiredField.label}”.`);
+      setActionError(t("custom.requiredField", { field: missingRequiredField.label }));
       return;
     }
 
@@ -78,7 +79,7 @@ export function CustomEntryDossier({
       await onSaveCompletion(entry, values, date);
       setSavedCompletion(JSON.stringify({ values, date }));
     } catch (saveError) {
-      setActionError(saveError instanceof Error ? saveError.message : "Não foi possível salvar a conclusão.");
+      setActionError(saveError instanceof Error ? saveError.message : t("custom.naoFoiPossivelSalvarA2"));
     } finally {
       setIsSavingCompletion(false);
     }
@@ -113,7 +114,7 @@ export function CustomEntryDossier({
     try {
       await onAddPhotos(entry, files);
     } catch (photoError) {
-      setActionError(photoError instanceof Error ? photoError.message : "Não foi possível adicionar as fotos.");
+      setActionError(photoError instanceof Error ? photoError.message : t("custom.naoFoiPossivelAdicionarAs"));
     } finally {
       setIsSavingPhotos(false);
     }
@@ -126,7 +127,7 @@ export function CustomEntryDossier({
     try {
       await onDeletePhoto(entry, photo);
     } catch (photoError) {
-      setActionError(photoError instanceof Error ? photoError.message : "Não foi possível remover a foto.");
+      setActionError(photoError instanceof Error ? photoError.message : t("custom.naoFoiPossivelRemoverA"));
     } finally {
       setIsSavingPhotos(false);
     }
@@ -134,22 +135,22 @@ export function CustomEntryDossier({
 
   return (
     <div className="animate-dossier-overlay-in fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-[6px]">
-      <button type="button" aria-label="Fechar dossiê" className="absolute inset-0 cursor-default" onMouseDown={onClose} />
+      <button type="button" aria-label={t("custom.fecharDossie")} className="absolute inset-0 cursor-default" onMouseDown={onClose} />
 
       <aside className="animate-dossier-panel-in relative z-10 flex h-full w-full max-w-[430px] flex-col border-l border-white/10 bg-[#17171a] shadow-[-28px_0_80px_rgba(0,0,0,0.65)]">
         <header className="flex h-[70px] items-center justify-between border-b border-white/10 px-7">
           <div className="flex min-w-0 items-center gap-2 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-noir-gold">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
-            <span>Dossiê</span>
+            <span>{t("custom.dossie")}</span>
             <span className="text-neutral-600">-</span>
             <span className="truncate">{category.name_singular}</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => requestDiscard(() => { clearTimeout(completionSaveTimerRef.current); onEdit(entry); })} aria-label="Editar informações" title="Editar informações" className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-neutral-400 transition-colors hover:border-noir-gold/30 hover:text-noir-champagne">
+            <button type="button" onClick={() => requestDiscard(() => { clearTimeout(completionSaveTimerRef.current); onEdit(entry); })} aria-label={t("custom.editarInformacoes")} title={t("custom.editarInformacoes")} className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-neutral-400 transition-colors hover:border-noir-gold/30 hover:text-noir-champagne">
               <Pencil size={15} />
             </button>
-            <button type="button" onClick={onClose} aria-label="Fechar" className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-neutral-400 transition-colors hover:border-white/20 hover:text-white">
+            <button type="button" onClick={onClose} aria-label={t("custom.fechar")} className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-neutral-400 transition-colors hover:border-white/20 hover:text-white">
               <X size={18} />
             </button>
           </div>
@@ -164,10 +165,10 @@ export function CustomEntryDossier({
             ) : (
               <div className="flex h-full w-full flex-col items-center justify-center gap-3 text-neutral-700">
                 <CustomCategoryIcon name={category.icon} size={34} />
-                <span className="font-mono text-[9px] uppercase tracking-widest">Sem foto</span>
+                <span className="font-mono text-[9px] uppercase tracking-widest">{t("custom.semFoto")}</span>
               </div>
             )}
-            {coverUrl && <span className="absolute left-3 top-3 rounded bg-black/70 px-2 py-1 font-mono text-[8px] font-bold uppercase tracking-widest text-white/65 backdrop-blur-sm">Capa</span>}
+            {coverUrl && <span className="absolute left-3 top-3 rounded bg-black/70 px-2 py-1 font-mono text-[8px] font-bold uppercase tracking-widest text-white/65 backdrop-blur-sm">{t("custom.capa")}</span>}
           </div>
 
           <Gallery
@@ -188,7 +189,7 @@ export function CustomEntryDossier({
                 {category.name_plural}
               </span>
               <label className={`${chipClass} px-0`}>
-                <span className="sr-only">Alterar estado</span>
+                <span className="sr-only">{t("custom.alterarEstado")}</span>
                 <select
                   value={entry.status}
                   onChange={(event) => void onStatusChange(entry, event.target.value as CustomEntryStatus)}
@@ -202,7 +203,7 @@ export function CustomEntryDossier({
             </div>
           </div>
 
-          <FactSection title="Planejamento" facts={planningFacts} />
+          <FactSection title={t("custom.planejamento")} facts={planningFacts} />
 
           {isCompleted && (
             <CompletionArtifact
@@ -222,8 +223,8 @@ export function CustomEntryDossier({
           )}
 
           <section className="mt-8 border-t border-white/10 pt-7">
-            <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-neutral-600">Resumo / Arquivo</p>
-            <p className="text-sm leading-7 text-neutral-200">{entry.description || `Nenhuma observação cadastrada para este ${category.name_singular.toLowerCase()}.`}</p>
+            <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-neutral-600">{t("custom.resumoArquivo")}</p>
+            <p className="text-sm leading-7 text-neutral-200">{entry.description || t("custom.noNotes", { name: category.name_singular.toLowerCase() })}</p>
           </section>
 
           {actionError && <p role="alert" className="mt-5 rounded-lg border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">{actionError}</p>}
@@ -239,7 +240,7 @@ export function CustomEntryDossier({
             <Check size={16} />
             {isCompleted ? category.completed_label : `Marcar: ${category.completed_label}`}
           </button>
-          <button type="button" onClick={() => void onDelete(entry)} aria-label={`Excluir ${category.name_singular.toLowerCase()}`} className="flex h-11 w-12 items-center justify-center rounded-lg border border-red-500/25 bg-red-500/10 text-red-400 transition-colors hover:border-red-400/40 hover:bg-red-500/15 hover:text-red-300">
+          <button type="button" onClick={() => void onDelete(entry)} aria-label={t("custom.deleteEntry", { name: category.name_singular.toLowerCase() })} className="flex h-11 w-12 items-center justify-center rounded-lg border border-red-500/25 bg-red-500/10 text-red-400 transition-colors hover:border-red-400/40 hover:bg-red-500/15 hover:text-red-300">
             <Trash2 size={17} />
           </button>
         </footer>
@@ -247,7 +248,7 @@ export function CustomEntryDossier({
 
       {expandedImageUrl && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/95 p-6" onClick={() => setExpandedImageUrl("")}>
-          <button type="button" aria-label="Fechar foto" onClick={() => setExpandedImageUrl("")} className="absolute right-6 top-6 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/15"><X size={20} /></button>
+          <button type="button" aria-label={t("custom.fecharFoto")} onClick={() => setExpandedImageUrl("")} className="absolute right-6 top-6 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/15"><X size={20} /></button>
           <img src={expandedImageUrl} alt={entry.title} className="max-h-full max-w-full object-contain shadow-2xl" />
           <span className="absolute bottom-6 flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-white/50"><Images size={14} /> {entry.title}</span>
         </div>
@@ -280,7 +281,7 @@ function FactSection({
                   href={externalUrl.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  title={`Abrir ${externalUrl.hostname}`}
+                  title={t("custom.openHost", { host: externalUrl.hostname })}
                   className="group mt-1 inline-flex max-w-full items-center gap-1.5 text-sm font-semibold text-neutral-200 transition-colors hover:text-noir-champagne"
                 >
                   <span className="truncate">{externalUrl.hostname.replace(/^www\./, "")}</span>

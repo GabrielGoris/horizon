@@ -6,6 +6,7 @@ import { useToast } from "../../../ToastProvider/hooks/useToast";
 import { fieldCopy } from "../../consts";
 import { CatalogTitleField } from "../CatalogTitleField";
 import type { BasicInfoFieldsProps } from "../types";
+import { t } from "../../../../i18n/index.ts";
 
 export function BasicInfoFields({
   catalogSearch,
@@ -37,7 +38,7 @@ export function BasicInfoFields({
       setValue("isbn", isbn, { shouldDirty: true, shouldValidate: true });
       catalogSearch.searchBookIsbn(isbn);
     } catch (error) {
-      notify({ tone: "error", title: "Leitura não concluída", message: error instanceof Error ? error.message : "Tente de novo." });
+      notify({ tone: "error", title: t("addMedia.leituraNaoConcluida"), message: error instanceof Error ? error.message : t("addMedia.tenteDeNovo") });
     } finally {
       setIsScanningIsbn(false);
     }
@@ -104,10 +105,10 @@ export function BasicInfoFields({
 
       {selectedType === "books" && (
         <label className={labelClass}>
-          ISBN da edição
+          {t("addMedia.isbnDaEdicao")}
           <span className="relative block">
             <input
-              placeholder="Ex: 9788535909555"
+              placeholder={t("addMedia.ex9788535909555")}
               {...register("isbn", {
                 onChange: (event) => catalogSearch.searchBookIsbn(event.target.value),
               })}
@@ -118,8 +119,8 @@ export function BasicInfoFields({
                 type="button"
                 onClick={() => void scanBookIsbn()}
                 disabled={isScanningIsbn}
-                aria-label="Ler o código de barras do livro"
-                title="Ler o código de barras do livro"
+                aria-label={t("addMedia.lerOCodigoDeBarras")}
+                title={t("addMedia.lerOCodigoDeBarras")}
                 className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md border border-white/10 text-neutral-400 transition hover:border-noir-gold/60 hover:text-noir-gold disabled:opacity-50"
               >
                 <ScanBarcode size={17} />
@@ -131,7 +132,7 @@ export function BasicInfoFields({
           )}
           {catalogSearch.isBookIsbnSearchLoading && (
             <span className="text-[10px] text-noir-gold normal-case tracking-normal">
-              Buscando edição pelo ISBN...
+              {t("addMedia.buscandoEdicaoPeloIsbn")}
             </span>
           )}
         </label>
@@ -139,7 +140,7 @@ export function BasicInfoFields({
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <label className={labelClass}>
-          Genero / Categoria
+          {t("addMedia.generoCategoria")}
           <input
             placeholder={copy.categoryPlaceholder}
             {...register("category")}
@@ -148,9 +149,9 @@ export function BasicInfoFields({
         </label>
 
         <label className={labelClass}>
-          Ano
+          {t("addMedia.ano")}
           <input
-            placeholder="Ex: 2024"
+            placeholder={t("addMedia.ex2024")}
             {...register("release_year")}
             className={inputClass}
           />

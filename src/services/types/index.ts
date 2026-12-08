@@ -163,6 +163,8 @@ export type TmdbSearchItem = {
   media_type?: TmdbMediaType | string;
   title?: string;
   name?: string;
+  original_title?: string;
+  original_name?: string;
   release_date?: string;
   first_air_date?: string;
   poster_path?: string | null;
@@ -171,6 +173,7 @@ export type TmdbSearchItem = {
   overview?: string;
   origin_country?: string[];
   original_language?: string;
+  vote_count?: number;
 };
 
 export type TmdbSearchResponse = {

@@ -15,6 +15,7 @@ import type {
   CustomLibraryCategory,
 } from "../../../../types/customLibrary";
 import { getCompletionDateValue } from "../../../../utils/customLibrary/completionDate";
+import { t } from "../../../../i18n/index.ts";
 
 interface UseCustomEntriesWorkspaceOptions {
   category?: CustomLibraryCategory;
@@ -55,7 +56,7 @@ export function useCustomEntriesWorkspace({ category, isActive }: UseCustomEntri
     } catch (loadError) {
       if (entriesRequestId.current !== requestId) return;
       console.error(loadError);
-      setEntriesError(loadError instanceof Error ? loadError.message : "Não foi possível carregar os itens desta categoria.");
+      setEntriesError(loadError instanceof Error ? loadError.message : t("custom.naoFoiPossivelCarregarOs"));
       setLoadedCategoryId(categoryId);
     } finally {
       if (entriesRequestId.current === requestId) setIsLoadingEntries(false);
@@ -81,7 +82,7 @@ export function useCustomEntriesWorkspace({ category, isActive }: UseCustomEntri
       .catch((loadError) => {
         if (entriesRequestId.current !== requestId) return;
         console.error(loadError);
-        setEntriesError(loadError instanceof Error ? loadError.message : "Não foi possível carregar os itens desta categoria.");
+        setEntriesError(loadError instanceof Error ? loadError.message : t("custom.naoFoiPossivelCarregarOs"));
         setLoadedCategoryId(categoryId);
       })
       .finally(() => {
@@ -128,12 +129,12 @@ export function useCustomEntriesWorkspace({ category, isActive }: UseCustomEntri
       setEntryBeingEdited(null);
       notify({
         tone: "success",
-        title: isEditing ? "Item atualizado" : "Item adicionado",
-        message: `“${input.title}” foi ${isEditing ? "atualizado" : "adicionado à categoria"}.`,
+        title: isEditing ? t("custom.itemAtualizado") : t("custom.itemAdicionado"),
+        message: isEditing ? t("custom.entryUpdated", { title: input.title }) : t("custom.entryAdded", { title: input.title }),
       });
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Item não salvo", message: "Não foi possível salvar este item." });
+      notify({ tone: "error", title: t("custom.itemNaoSalvo"), message: t("custom.naoFoiPossivelSalvarEste") });
       throw error;
     } finally {
       setIsSavingEntry(false);
@@ -155,11 +156,11 @@ export function useCustomEntriesWorkspace({ category, isActive }: UseCustomEntri
       setIsEntryDialogOpen(false);
       setSelectedEntry(null);
       setEntryBeingEdited(null);
-      notify({ tone: "success", title: "Item excluído", message: `“${entryToDelete.title}” foi removido da categoria.` });
+      notify({ tone: "success", title: t("custom.itemExcluido"), message: t("custom.entryRemoved", { title: entryToDelete.title }) });
       setEntryToDelete(null);
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Item não excluído", message: "Não foi possível excluir este item." });
+      notify({ tone: "error", title: t("custom.itemNaoExcluido"), message: t("custom.naoFoiPossivelExcluirEste") });
     } finally {
       setIsSavingEntry(false);
     }
@@ -191,11 +192,11 @@ export function useCustomEntriesWorkspace({ category, isActive }: UseCustomEntri
   const changeEntryStatus = async (entry: CustomEntry, status: CustomEntry["status"], openDossier = true) => {
     try {
       await updateEntry(entry, { status }, [], openDossier);
-      notify({ tone: "success", title: "Estado atualizado", message: `O estado de “${entry.title}” foi alterado.` });
+      notify({ tone: "success", title: t("custom.estadoAtualizado"), message: t("custom.entryStatusChanged", { title: entry.title }) });
     } catch (statusError) {
       console.error(statusError);
-      setEntriesError(statusError instanceof Error ? statusError.message : "Não foi possível alterar o estado do item.");
-      notify({ tone: "error", title: "Estado não atualizado", message: "Não foi possível alterar o estado deste item." });
+      setEntriesError(statusError instanceof Error ? statusError.message : t("custom.naoFoiPossivelAlterarO"));
+      notify({ tone: "error", title: t("custom.estadoNaoAtualizado"), message: t("custom.naoFoiPossivelAlterarO2") });
       if (!openDossier) throw statusError;
     }
   };
@@ -207,10 +208,10 @@ export function useCustomEntriesWorkspace({ category, isActive }: UseCustomEntri
   ) => {
     try {
       await updateEntry(entry, { completedAt, status: "completed", values });
-      notify({ tone: "success", title: "Registro salvo", message: `A conclusão de “${entry.title}” foi atualizada.` });
+      notify({ tone: "success", title: t("custom.registroSalvo"), message: t("custom.completionUpdated", { title: entry.title }) });
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Registro não salvo", message: "Não foi possível salvar os dados de conclusão." });
+      notify({ tone: "error", title: t("custom.registroNaoSalvo"), message: t("custom.naoFoiPossivelSalvarOs") });
       throw error;
     }
   };
@@ -218,10 +219,10 @@ export function useCustomEntriesWorkspace({ category, isActive }: UseCustomEntri
   const addEntryPhotos = async (entry: CustomEntry, photos: File[]) => {
     try {
       await updateEntry(entry, {}, photos);
-      notify({ tone: "success", title: "Galeria atualizada", message: `${photos.length} ${photos.length === 1 ? "foto foi adicionada" : "fotos foram adicionadas"}.` });
+      notify({ tone: "success", title: t("custom.galeriaAtualizada"), message: photos.length === 1 ? t("custom.photoAddedOne") : t("custom.photosAdded", { count: photos.length }) });
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Fotos não adicionadas", message: "Não foi possível atualizar a galeria." });
+      notify({ tone: "error", title: t("custom.fotosNaoAdicionadas"), message: t("custom.naoFoiPossivelAtualizarA") });
       throw error;
     }
   };
@@ -231,10 +232,10 @@ export function useCustomEntriesWorkspace({ category, isActive }: UseCustomEntri
       await deleteCustomEntryPhoto(photo);
       setSelectedEntry({ ...entry, photos: entry.photos.filter((item) => item.id !== photo.id) });
       await refreshEntries();
-      notify({ tone: "success", title: "Foto removida", message: "A foto foi removida da galeria." });
+      notify({ tone: "success", title: t("custom.fotoRemovida"), message: t("custom.aFotoFoiRemovidaDa") });
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Foto não removida", message: "Não foi possível remover a foto da galeria." });
+      notify({ tone: "error", title: t("custom.fotoNaoRemovida"), message: t("custom.naoFoiPossivelRemoverA2") });
       throw error;
     }
   };

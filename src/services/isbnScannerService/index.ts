@@ -1,4 +1,5 @@
 import { Capacitor } from "@capacitor/core";
+import { t } from "../../i18n/index.ts";
 
 const ISBN_13 = /^97[89]\d{10}$/;
 
@@ -16,7 +17,7 @@ export async function scanIsbn(): Promise<string | null> {
 
   if (!available) {
     await BarcodeScanner.installGoogleBarcodeScannerModule();
-    throw new Error("Baixando o leitor de códigos do Google. Tente de novo em alguns segundos.");
+    throw new Error(t("addMedia.baixandoOLeitorDeCodigos"));
   }
 
   try {

@@ -1,3 +1,4 @@
+import { getCountry, getLanguage, t } from "../../i18n/index.ts";
 import type { CreateMediaDTO } from "../../schemas/media";
 import { CatalogCache } from "../catalogCache";
 import { requestCatalog } from "../catalogProxy";
@@ -16,30 +17,30 @@ let gameCatalogWarmupPromise: Promise<void> | null = null;
 let gameCatalogWarmedAt = 0;
 
 const genreTranslations: Record<string, string> = {
-  Action: "Ação",
-  Adventure: "Aventura",
+  Action: t("errors.acao"),
+  Adventure: t("errors.aventura"),
   Arcade: "Arcade",
-  Card: "Cartas",
-  Fighting: "Luta",
-  HackAndSlash: "Hack and Slash",
+  Card: t("errors.cartas"),
+  Fighting: t("errors.luta"),
+  HackAndSlash: t("errors.hackAndSlash"),
   Indie: "Indie",
   MOBA: "MOBA",
-  Music: "Música",
+  Music: t("errors.musica"),
   Pinball: "Pinball",
-  Platform: "Plataforma",
-  PointAndClick: "Point and Click",
-  Puzzle: "Quebra-cabeça",
+  Platform: t("errors.plataforma"),
+  PointAndClick: t("errors.pointAndClick"),
+  Puzzle: t("errors.quebraCabeca"),
   QuizTrivia: "Quiz",
-  Racing: "Corrida",
-  RealTimeStrategy: "Estratégia em Tempo Real",
+  Racing: t("errors.corrida"),
+  RealTimeStrategy: t("errors.estrategiaEmTempoReal"),
   RolePlaying: "RPG",
-  Shooter: "Tiro",
-  Simulator: "Simulação",
-  Sport: "Esporte",
-  Strategy: "Estratégia",
-  Tactical: "Tático",
-  TurnBasedStrategy: "Estratégia por Turnos",
-  VisualNovel: "Visual Novel",
+  Shooter: t("errors.tiro"),
+  Simulator: t("errors.simulacao"),
+  Sport: t("errors.esporte"),
+  Strategy: t("errors.estrategia"),
+  Tactical: t("errors.tatico"),
+  TurnBasedStrategy: t("errors.estrategiaPorTurnos"),
+  VisualNovel: t("errors.visualNovel"),
 };
 
 function escapeIgdbSearch(value: string) {
@@ -482,13 +483,18 @@ async function requestSteam<T>(endpoint: string, searchParams: URLSearchParams, 
   return requestCatalog<T>("steam", endpoint, { searchParams, signal });
 }
 
+function getSteamLanguage() {
+  const language = getLanguage();
+  return language === "pt-BR" ? "brazilian" : language === "es" ? "spanish" : "english";
+}
+
 async function searchSteamGames(query: string, signal?: AbortSignal) {
   const data = await requestSteam<SteamSearchResponse>(
     "api/storesearch/",
     new URLSearchParams({
       term: query,
-      l: "brazilian",
-      cc: "BR",
+      l: getSteamLanguage(),
+      cc: getCountry(),
       count: String(maxCatalogResults),
     }),
     signal
@@ -502,8 +508,8 @@ async function getSteamAppDetails(appId: number, signal?: AbortSignal) {
     "api/appdetails",
     new URLSearchParams({
       appids: String(appId),
-      l: "brazilian",
-      cc: "BR",
+      l: getSteamLanguage(),
+      cc: getCountry(),
     }),
     signal
   );
@@ -793,7 +799,7 @@ export async function getGameDetails(
   const igdbDetails = await igdbDetailsPromise;
 
   if (!igdbDetails) {
-    throw new Error("Não foi possivel carregar os detalhes do jogo.");
+    throw new Error(t("errors.naoFoiPossivelCarregarOs"));
   }
 
   return {

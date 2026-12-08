@@ -5,6 +5,7 @@ import { CountBadge } from '../../../../components/CountBadge';
 import { ProfileAvatar } from '../../../../components/ProfileAvatar';
 import { useMyProfile } from '../../../../hooks/useMyProfile';
 import { useSocialBadges } from '../../../../hooks/useSocialBadges';
+import { t } from '../../../../i18n/index.ts';
 
 type ShortcutRow = {
   badge: number;
@@ -21,20 +22,20 @@ function ShortcutIcon({ children }: { children: ReactNode }) {
 export function SocialShortcuts() {
   const { profile } = useMyProfile();
   const { byKey } = useSocialBadges();
-  const name = profile?.display_name || profile?.username || 'Meu perfil';
+  const name = profile?.display_name || profile?.username || t('nav.myProfile');
   const rows: ShortcutRow[] = [
     {
       badge: 0,
-      description: profile ? `@${profile.username}` : 'Crie seu @ para ser encontrado pelos amigos.',
+      description: profile ? `@${profile.username}` : t('settings.social.createAt'),
       icon: profile ? <ProfileAvatar avatarUrl={profile.avatar_url} name={name} /> : <ShortcutIcon><CircleUserRound size={18} /></ShortcutIcon>,
-      label: 'Meu perfil',
+      label: t('nav.myProfile'),
       to: '/profile',
     },
     {
       badge: byKey.friends ?? 0,
-      description: byKey.friends ? 'Você tem pedidos de amizade aguardando.' : 'Busque pessoas e veja seus amigos.',
+      description: byKey.friends ? t('settings.social.pendingRequests') : t('settings.social.findPeople'),
       icon: <ShortcutIcon><Users size={18} /></ShortcutIcon>,
-      label: 'Amigos',
+      label: t('nav.friends'),
       to: '/friends',
     },
   ];

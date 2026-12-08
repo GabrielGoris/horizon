@@ -2,13 +2,14 @@ import { supabase } from "../../lib/supabase";
 import { fetchProfilesByIds } from "../profileService";
 import { sendSocialNotification } from "../pushNotificationService";
 import type { Friendship, FriendshipRelation, FriendshipWithProfile } from "./types";
+import { t } from "../../i18n/index.ts";
 
 const UNIQUE_VIOLATION_CODE = "23505";
 
 async function getCurrentUserId() {
   const { data, error } = await supabase.auth.getUser();
 
-  if (error || !data.user) throw new Error("Usuário não autenticado.");
+  if (error || !data.user) throw new Error(t("errors.usuarioNaoAutenticado"));
 
   return data.user.id;
 }
@@ -67,7 +68,7 @@ export async function sendFriendRequest(addresseeId: string) {
     .select("id")
     .single();
 
-  if (error?.code === UNIQUE_VIOLATION_CODE) throw new Error("Já existe um pedido de amizade entre vocês.");
+  if (error?.code === UNIQUE_VIOLATION_CODE) throw new Error(t("errors.jaExisteUmPedidoDe"));
   if (error) throw error;
 
   return String(data.id);

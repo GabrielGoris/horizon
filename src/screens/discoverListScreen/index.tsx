@@ -17,6 +17,7 @@ import { TRENDING_COPY } from "../discoverScreen/consts";
 import type { DiscoverSelection } from "../discoverScreen/types";
 import { useDiscoverList } from "./hooks/useDiscoverList";
 import type { DiscoverListScreenProps } from "./types";
+import { t } from "../../i18n/index.ts";
 
 const GRID_CLASS = "grid grid-cols-3 gap-2.5 sm:gap-6 md:grid-cols-4 lg:grid-cols-5";
 
@@ -32,8 +33,8 @@ export function DiscoverListScreen({ section, type }: DiscoverListScreenProps) {
   const trendingItems = useMemo(() => applyDismissals(list.trending, dismissals, ({ result }) => ({ category: result.category, releaseYear: result.releaseYear, title: result.title, type })), [dismissals, list.trending, type]);
   const category = CATEGORIES.find((item) => item.id === type);
   const copy = section === "friends"
-    ? { subtitle: "Obras que seus amigos têm e você ainda não.", title: "Popular entre amigos" }
-    : TRENDING_COPY[type] ?? { subtitle: "", title: "Em alta" };
+    ? { subtitle: t("discover.obrasQueSeusAmigosTem"), title: t("discover.popularEntreAmigos") }
+    : TRENDING_COPY[type] ?? { subtitle: "", title: t("discover.emAlta") };
   const isEmpty = section === "friends" ? friendsItems.length === 0 : trendingItems.length === 0;
 
   return (
@@ -61,9 +62,9 @@ export function DiscoverListScreen({ section, type }: DiscoverListScreenProps) {
           {Array.from({ length: 10 }, (_, index) => <div key={index} className="aspect-[2/3] animate-pulse bg-white/[0.04]" />)}
         </div>
       ) : list.status === "error" ? (
-        <p className="py-16 text-center text-sm text-neutral-500">Não foi possível carregar agora. Tente de novo mais tarde.</p>
+        <p className="py-16 text-center text-sm text-neutral-500">{t("discover.naoFoiPossivelCarregarAgora")}</p>
       ) : isEmpty ? (
-        <p className="py-16 text-center text-sm text-neutral-500">Nada para mostrar por aqui ainda.</p>
+        <p className="py-16 text-center text-sm text-neutral-500">{t("discover.nadaParaMostrarPorAqui")}</p>
       ) : section === "friends" ? (
         <div className={GRID_CLASS}>
           {friendsItems.map((entry) => <FriendsPopularCard key={entry.item.id} className="w-full" entry={entry} onHold={(item) => setHeld({ entry: item, kind: "friends" })} onSelect={(item) => setSelected({ entry: item, kind: "friends" })} />)}
@@ -83,8 +84,8 @@ export function DiscoverListScreen({ section, type }: DiscoverListScreenProps) {
               />
             ))}
           </div>
-          {list.hasMore && <div ref={sentinelRef} className="h-10" aria-label="Carregando mais itens" />}
-          {list.isLoadingMore && <p className="text-center font-mono text-[10px] uppercase tracking-widest text-neutral-600">Carregando mais</p>}
+          {list.hasMore && <div ref={sentinelRef} className="h-10" aria-label={t("discover.carregandoMaisItens")} />}
+          {list.isLoadingMore && <p className="text-center font-mono text-[10px] uppercase tracking-widest text-neutral-600">{t("discover.carregandoMais")}</p>}
         </>
       )}
 

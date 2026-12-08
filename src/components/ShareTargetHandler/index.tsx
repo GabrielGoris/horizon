@@ -6,6 +6,7 @@ import { parseSharedContent } from "../../services/shareTargetService/utils";
 import { CatalogPreviewSheet } from "../CatalogPreviewSheet";
 import { CatalogSearchSheet } from "../CatalogSearchSheet";
 import { useToast } from "../ToastProvider/hooks/useToast";
+import { t } from "../../i18n/index.ts";
 
 export function ShareTargetHandler() {
   const { notify } = useToast();
@@ -16,7 +17,7 @@ export function ShareTargetHandler() {
     const content = parseSharedContent(text);
 
     if (!content) {
-      notify({ tone: "warning", title: "Não reconheci o compartilhamento", message: "Tente compartilhar um link do TMDB, IMDb, Steam, MyAnimeList ou o nome da obra." });
+      notify({ tone: "warning", title: t("addMedia.naoReconheciOCompartilhamento"), message: t("addMedia.tenteCompartilharUmLinkDo") });
       return;
     }
 
@@ -24,7 +25,7 @@ export function ShareTargetHandler() {
       .then((resolved) => setShare({ ...resolved, id: Date.now() }))
       .catch((error) => {
         console.warn("Não foi possível abrir o compartilhamento.", error);
-        notify({ tone: "error", title: "Obra não encontrada", message: error instanceof Error ? error.message : "Tente buscar pelo nome." });
+        notify({ tone: "error", title: t("addMedia.obraNaoEncontrada"), message: error instanceof Error ? error.message : t("addMedia.tenteBuscarPeloNome") });
       });
   }, [notify]);
 

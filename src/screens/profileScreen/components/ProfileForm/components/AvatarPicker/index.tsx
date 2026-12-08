@@ -2,6 +2,7 @@ import { Camera, Trash2 } from 'lucide-react';
 import { useRef } from 'react';
 import { ProfileAvatar } from '../../../../../../components/ProfileAvatar';
 import type { AvatarPickerProps } from '../../../types';
+import { t } from '../../../../../../i18n/index.ts';
 
 export function AvatarPicker({ avatarUrl, name, onRemove, onSelect }: AvatarPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -22,7 +23,7 @@ export function AvatarPicker({ avatarUrl, name, onRemove, onSelect }: AvatarPick
           }}
         />
         <button type="button" onClick={() => inputRef.current?.click()} className="flex h-9 items-center gap-2 rounded-lg border border-noir-gold/35 bg-noir-gold/10 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-noir-champagne transition hover:bg-noir-gold/20">
-          <Camera size={14} /> {avatarUrl ? 'Trocar foto' : 'Adicionar foto'}
+          <Camera size={14} /> {avatarUrl ? t("social.trocarFoto") : t("social.adicionarFoto")}
         </button>
         {avatarUrl && (
           <button type="button" onClick={onRemove} className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-500 transition hover:text-red-300">

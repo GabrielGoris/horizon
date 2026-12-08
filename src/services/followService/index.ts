@@ -1,5 +1,6 @@
 import { supabase } from "../../lib/supabase";
 import type { FollowCounts } from "./types";
+import { t } from "../../i18n/index.ts";
 
 export async function fetchFollowCounts(userId: string): Promise<FollowCounts> {
   const { data, error } = await supabase.rpc("get_follow_counts", { p_user_id: userId });
@@ -19,7 +20,7 @@ export async function unfollowUser(userId: string) {
   const { data } = await supabase.auth.getUser();
   const followerId = data.user?.id;
 
-  if (!followerId) throw new Error("Usuário não autenticado.");
+  if (!followerId) throw new Error(t("errors.usuarioNaoAutenticado"));
 
   const { error } = await supabase.from("follows").delete().eq("follower_id", followerId).eq("followed_id", userId);
 

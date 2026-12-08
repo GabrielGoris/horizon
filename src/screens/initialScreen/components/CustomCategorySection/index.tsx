@@ -12,6 +12,7 @@ import type { CustomEntry, CustomLibraryCategory } from "../../../../types/custo
 import { formatCustomFieldValue } from "../../../../utils/customLibrary";
 import { CustomLibraryFilters, type CustomSortMode, type CustomStatusFilter } from "../CustomLibraryFilters";
 import { getCustomFilterChips } from "../CustomLibraryFilters/chips";
+import { t } from "../../../../i18n/index.ts";
 
 interface CustomCategorySectionProps {
   onStatusChange: (entry: CustomEntry, status: CustomEntry["status"]) => Promise<void>;
@@ -76,7 +77,7 @@ export function CustomCategorySection({
           {category.description && <p className="max-w-2xl text-sm leading-6 text-neutral-500">{category.description}</p>}
         </div>
         <div className="flex w-full flex-wrap items-center gap-3 self-start sm:w-auto">
-          <button type="button" onClick={onAddEntry} aria-label={`Adicionar em ${category.name_plural}`} className="flex h-8 w-8 items-center justify-center rounded-md bg-white/[0.04] text-noir-gold transition hover:bg-noir-gold/15 hover:text-noir-champagne md:hidden"><Plus size={16} /></button>
+          <button type="button" onClick={onAddEntry} aria-label={t("custom.addIn", { name: category.name_plural })} className="flex h-8 w-8 items-center justify-center rounded-md bg-white/[0.04] text-noir-gold transition hover:bg-noir-gold/15 hover:text-noir-champagne md:hidden"><Plus size={16} /></button>
           <button type="button" onClick={onEditCategory} className="flex h-8 items-center gap-2 rounded border border-white/10 bg-white/5 px-3 font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-500 transition-colors hover:border-white/20 hover:text-white">
             <Pencil size={13} /> Configurar
           </button>
@@ -105,7 +106,7 @@ export function CustomCategorySection({
       {error && (
         <div role="alert" className="mb-6 flex items-center justify-between rounded-xl border border-red-400/20 bg-red-500/10 px-5 py-4 text-sm text-red-200">
           <span>{error}</span>
-          <button type="button" onClick={onRetry} className="font-bold underline">Tentar novamente</button>
+          <button type="button" onClick={onRetry} className="font-bold underline">{t("custom.tentarNovamente")}</button>
         </div>
       )}
 
@@ -160,7 +161,7 @@ export function CustomCategorySection({
                       <span className="text-neutral-600">{field.label}: </span>{value}
                     </span>
                   ))}
-                  {entry.photos.length > 1 && <span className="mt-2 flex items-center gap-1 font-mono text-[9px] text-neutral-500"><Image size={11} /> {entry.photos.length} fotos</span>}
+                  {entry.photos.length > 1 && <span className="mt-2 flex items-center gap-1 font-mono text-[9px] text-neutral-500"><Image size={11} /> {t("custom.photosCount", { count: entry.photos.length })}</span>}
                 </span>
               </button>
               {onPrioritizeEntry && entry.status === "planned" && <PriorityButton className="right-2 top-2 md:right-12" onClick={() => onPrioritizeEntry(entry)} />}
@@ -168,11 +169,11 @@ export function CustomCategorySection({
             );
             }}
           />
-          {hasMore && <div ref={sentinelRef} className="h-10" aria-label="Carregando mais itens" />}
+          {hasMore && <div ref={sentinelRef} className="h-10" aria-label={t("custom.carregandoMaisItens")} />}
         </>
       ) : (
         <div className="flex flex-col items-center justify-center py-20 text-neutral-600">
-          <p className="text-sm">{entries.length ? "Nenhum item corresponde aos filtros." : "Nenhum item nesta categoria."}</p>
+          <p className="text-sm">{entries.length ? t("custom.nenhumItemCorrespondeAosFiltros") : t("custom.nenhumItemNestaCategoria")}</p>
         </div>
       )}
     </section>

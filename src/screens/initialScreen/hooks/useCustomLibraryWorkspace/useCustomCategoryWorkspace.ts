@@ -7,6 +7,7 @@ import {
   updateCustomCategory,
 } from "../../../../services/customLibraryService";
 import type { CustomCategoryInput, CustomLibraryCategory } from "../../../../types/customLibrary";
+import { t } from "../../../../i18n/index.ts";
 
 interface UseCustomCategoryWorkspaceOptions {
   navigate: NavigateFunction;
@@ -54,12 +55,12 @@ export function useCustomCategoryWorkspace({ navigate, refreshCategories }: UseC
       setCategoryBeingEdited(null);
       notify({
         tone: "success",
-        title: isEditing ? "Categoria atualizada" : "Categoria criada",
-        message: `“${input.name_plural}” foi ${isEditing ? "atualizada" : "adicionada à biblioteca"}.`,
+        title: isEditing ? t("custom.categoriaAtualizada") : t("custom.categoriaCriada"),
+        message: isEditing ? t("custom.categoryUpdated", { name: input.name_plural }) : t("custom.categoryAdded", { name: input.name_plural }),
       });
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Categoria não salva", message: "Não foi possível salvar esta categoria." });
+      notify({ tone: "error", title: t("custom.categoriaNaoSalva"), message: t("custom.naoFoiPossivelSalvarEsta") });
       throw error;
     } finally {
       setIsSavingCategory(false);
@@ -81,11 +82,11 @@ export function useCustomCategoryWorkspace({ navigate, refreshCategories }: UseC
       setIsCategoryDialogOpen(false);
       setCategoryBeingEdited(null);
       navigate("/");
-      notify({ tone: "success", title: "Categoria excluída", message: `“${categoryToDelete.name_plural}” foi removida da biblioteca.` });
+      notify({ tone: "success", title: t("custom.categoriaExcluida"), message: t("custom.categoryRemoved", { name: categoryToDelete.name_plural }) });
       setCategoryToDelete(null);
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Categoria não excluída", message: "Não foi possível excluir esta categoria." });
+      notify({ tone: "error", title: t("custom.categoriaNaoExcluida"), message: t("custom.naoFoiPossivelExcluirEsta") });
     } finally {
       setIsSavingCategory(false);
     }

@@ -1,5 +1,6 @@
 import { supabase } from "../../lib/supabase";
 import type { Profile, ProfileInput, ProfileSuggestion, UploadedAvatar } from "./types";
+import { t } from "../../i18n/index.ts";
 
 const PROFILE_SEARCH_LIMIT = 20;
 const SUGGESTION_LIMIT = 12;
@@ -9,7 +10,7 @@ const AVATAR_BUCKET = "avatars";
 async function getCurrentUserId() {
   const { data, error } = await supabase.auth.getUser();
 
-  if (error || !data.user) throw new Error("Usuário não autenticado.");
+  if (error || !data.user) throw new Error(t("errors.usuarioNaoAutenticado"));
 
   return data.user.id;
 }
@@ -47,7 +48,7 @@ export async function saveMyProfile(input: ProfileInput) {
     .select("*")
     .single();
 
-  if (error?.code === UNIQUE_VIOLATION_CODE) throw new Error("Esse nome de usuário já está em uso.");
+  if (error?.code === UNIQUE_VIOLATION_CODE) throw new Error(t("errors.esseNomeDeUsuarioJa"));
   if (error) throw error;
 
   return data as Profile;

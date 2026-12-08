@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import { ArtifactFields } from "../ArtifactFields";
 import { CompletionDateInput } from "../CompletionDateInput";
 import type { CompletionArtifactLayoutProps } from "../types";
+import { t } from "../../../../i18n/index.ts";
 
 export function ShoppingBag({ entry, ...props }: CompletionArtifactLayoutProps) {
   return (
@@ -13,10 +14,10 @@ export function ShoppingBag({ entry, ...props }: CompletionArtifactLayoutProps) 
           <span className="absolute right-7 top-0 h-3 w-3 -translate-y-1/2 rounded-full bg-[#17171a] ring-2 ring-violet-100/20" />
 
           <div className="text-center">
-            <p className="font-mono text-[8px] font-black uppercase tracking-[0.24em] text-violet-200">Aquisição Horizon</p>
+            <p className="font-mono text-[8px] font-black uppercase tracking-[0.24em] text-violet-200">{t("custom.aquisicaoHorizon")}</p>
             <h3 className="mt-2 font-serif text-2xl font-extrabold text-white">{entry.title}</h3>
             <div className="mt-2 flex items-center justify-center gap-1 font-mono text-[8px] font-bold uppercase tracking-wider text-violet-100/50">
-              <Check size={10} /> <span>Compra registrada ·</span>
+              <Check size={10} /> <span>{t("custom.compraRegistrada")}</span>
               <CompletionDateInput value={props.completedAt} onChange={props.onCompletedAtChange} onCommit={props.onCompletedAtCommit} className="text-violet-100/70 [color-scheme:dark]" />
             </div>
           </div>

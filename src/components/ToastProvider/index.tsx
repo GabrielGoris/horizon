@@ -3,6 +3,7 @@ import { useCallback, useEffect, useReducer, useRef, type ReactNode } from "reac
 import { ToastContext } from "./context";
 import type { ToastInput, ToastItem, ToastTone } from "./types";
 import { createToastItem, toastReducer } from "./utils";
+import { t } from "../../i18n/index.ts";
 
 const TONE_STYLES: Record<ToastTone, { accent: string; icon: typeof Info }> = {
   success: { accent: "border-emerald-400/25 text-emerald-300", icon: CircleCheck },
@@ -67,7 +68,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   {toastContent}
                 </button>
               ) : toastContent}
-              <button type="button" onClick={() => dismiss(toast.id)} aria-label="Fechar notificação" className="-mr-1 -mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-neutral-600 transition hover:bg-white/5 hover:text-neutral-200">
+              <button type="button" onClick={() => dismiss(toast.id)} aria-label={t("app.fecharNotificacao")} className="-mr-1 -mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-neutral-600 transition hover:bg-white/5 hover:text-neutral-200">
                 <X size={14} />
               </button>
             </div>

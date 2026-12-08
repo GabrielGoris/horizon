@@ -2,6 +2,7 @@ import { Check, Loader2, Plus } from "lucide-react";
 import type { ChangeEvent, FocusEvent } from "react";
 import { retryWithTmdbFallback } from "../../../../utils/mediaImages";
 import type { CatalogTitleFieldProps, SearchErrorProps, SearchResultButtonProps } from "../../types";
+import { t } from "../../../../i18n/index.ts";
 
 export function CatalogTitleField({
   bookSearchError,
@@ -68,7 +69,7 @@ export function CatalogTitleField({
               key={`${game.source}-${game.id}`}
               cover={game.cover}
               fallbackCover={game.fallbackCover}
-              details={[game.source.toUpperCase(), game.releaseYear, game.category].filter(Boolean).join(" - ") || "Sem detalhes"}
+              details={[game.source.toUpperCase(), game.releaseYear, game.category].filter(Boolean).join(" - ") || t("addMedia.semDetalhes")}
               title={game.title}
               onClick={() => onSelectGame(game)}
               onQuickAdd={() => onQuickAdd({ kind: "game", result: game })}
@@ -88,11 +89,11 @@ export function CatalogTitleField({
               cover={movie.cover}
               details={[
                 selectedType === "animes"
-                  ? `ANIME (${movie.mediaType === "movie" ? "FILME" : "SÉRIE"})`
-                  : movie.mediaType === "movie" ? "FILME" : "SÉRIE",
+                  ? `ANIME (${movie.mediaType === "movie" ? t("mediaType.movie").toUpperCase() : t("addMedia.serie")})`
+                  : movie.mediaType === "movie" ? t("mediaType.movie").toUpperCase() : t("addMedia.serie"),
                 movie.releaseYear,
                 movie.category,
-              ].filter(Boolean).join(" - ") || "Sem detalhes"}
+              ].filter(Boolean).join(" - ") || t("addMedia.semDetalhes")}
               title={movie.title}
               onClick={() => onSelectMovie(movie)}
               onQuickAdd={() => onQuickAdd({ kind: "movie", result: movie })}
@@ -110,7 +111,7 @@ export function CatalogTitleField({
             <SearchResultButton
               key={`${book.source}-${book.id}`}
               cover={book.cover}
-              details={[book.author, book.releaseYear, book.pageCount ? `${book.pageCount} PAG` : "", book.category].filter(Boolean).join(" - ") || "Sem detalhes"}
+              details={[book.author, book.releaseYear, book.pageCount ? `${book.pageCount} PAG` : "", book.category].filter(Boolean).join(" - ") || t("addMedia.semDetalhes")}
               title={book.title}
               onClick={() => onSelectBook(book)}
               onQuickAdd={() => onQuickAdd({ kind: "book", result: book })}
@@ -126,7 +127,7 @@ export function CatalogTitleField({
 function SearchLoading() {
   return (
     <span className="absolute right-3 top-[35px] font-mono text-[9px] uppercase tracking-widest text-neutral-500">
-      Buscando
+      {t("addMedia.buscando")}
     </span>
   );
 }
@@ -140,10 +141,10 @@ function SearchError({ message }: SearchErrorProps) {
 }
 
 const quickAddLabels = {
-  added: "Adicionada à sua fila",
-  adding: "Adicionando",
-  exists: "Já está na sua biblioteca",
-  idle: "Adicionar direto na fila",
+  added: t("addMedia.adicionadaASuaFila"),
+  adding: t("addMedia.adicionando"),
+  exists: t("addMedia.jaEstaNaSuaBiblioteca"),
+  idle: t("addMedia.adicionarDiretoNaFila"),
 };
 
 function SearchResultButton({ cover, fallbackCover, details, onClick, onQuickAdd, quickAddState, title }: SearchResultButtonProps) {

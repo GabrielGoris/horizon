@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { CaptchaFieldProps } from './types';
+import { t } from '../../i18n/index.ts';
 
 const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 const scriptId = 'cloudflare-turnstile-script';
@@ -31,7 +32,7 @@ function loadTurnstile() {
 
     if (existingScript) {
       existingScript.addEventListener('load', () => resolve(), { once: true });
-      existingScript.addEventListener('error', () => reject(new Error('Turnstile indisponivel.')), { once: true });
+      existingScript.addEventListener('error', () => reject(new Error(t("auth.turnstileIndisponivel"))), { once: true });
       return;
     }
 
@@ -41,7 +42,7 @@ function loadTurnstile() {
     script.async = true;
     script.defer = true;
     script.addEventListener('load', () => resolve(), { once: true });
-    script.addEventListener('error', () => reject(new Error('Turnstile indisponivel.')), { once: true });
+    script.addEventListener('error', () => reject(new Error(t("auth.turnstileIndisponivel"))), { once: true });
     document.head.appendChild(script);
   });
 
@@ -86,5 +87,5 @@ export function CaptchaField({ onTokenChange, resetKey }: CaptchaFieldProps) {
 
   if (!siteKey) return null;
 
-  return <div ref={containerRef} className="min-h-[65px]" aria-label="Verificação de segurança" />;
+  return <div ref={containerRef} className="min-h-[65px]" aria-label={t("auth.verificacaoDeSeguranca")} />;
 }

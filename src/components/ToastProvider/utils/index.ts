@@ -1,12 +1,13 @@
 import type { ToastAction, ToastInput, ToastItem, ToastTone } from "../types";
+import { t } from "../../../i18n/index.ts";
 
 export const MAX_VISIBLE_TOASTS = 4;
 
 const DEFAULT_TITLES: Record<ToastTone, string> = {
-  success: "Tudo certo",
-  error: "Algo deu errado",
-  warning: "Atenção",
-  info: "Informação",
+  success: t("app.tudoCerto"),
+  error: t("app.algoDeuErrado"),
+  warning: t("app.atencao"),
+  info: t("app.informacao"),
 };
 
 export function createToastItem(input: ToastInput | string, id: string): ToastItem {

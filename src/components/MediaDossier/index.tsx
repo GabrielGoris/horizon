@@ -19,6 +19,7 @@ import { getMediaTypeTag } from "../../utils/mediaTypeLabel";
 import { useMangaHint } from "../../hooks/useMediaTypeTag";
 import type { MediaDossierProps } from "./types";
 import { formatAuthorLine, formatDateInput, getInitialWatchedDate, getNumericRating } from "./utils";
+import { t } from "../../i18n/index.ts";
 
 const RecommendDialog = lazy(() => import("../RecommendDialog").then((module) => ({ default: module.RecommendDialog })));
 
@@ -50,11 +51,11 @@ export function MediaDossier({
   const mediaDisplayType = item.type === "animes"
     ? "Anime"
     : isSeries
-      ? "Série"
+      ? t("dossier.serie")
       : item.type === "movies"
-        ? "Filme"
+        ? t("mediaType.movie")
         : item.type === "games"
-          ? "Jogo"
+          ? t("mediaType.game")
           : getMediaTypeTag(item, mangaHint);
   const { media_format: watchFormat, releaseYear: watchYear, title: watchTitle, type: watchType } = item;
   const watchSource = useMemo(() => (watchType === "movies" || watchType === "animes"
@@ -91,7 +92,7 @@ export function MediaDossier({
     <div className="animate-dossier-overlay-in fixed inset-0 z-50 flex justify-end bg-black/80 md:bg-black/75 md:backdrop-blur-[6px]">
       <button
         type="button"
-        aria-label="Fechar dossiê"
+        aria-label={t("dossier.fecharDossie")}
         className="absolute inset-0 cursor-default"
         onMouseDown={onClose}
       />
@@ -100,7 +101,7 @@ export function MediaDossier({
         <header className="flex h-[70px] items-center justify-between border-b border-white/10 px-7">
           <div className="flex items-center gap-2 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-noir-gold">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            <span>Dossiê</span>
+            <span>{t("dossier.dossie")}</span>
             <span className="text-neutral-600">-</span>
             <span>{mediaDisplayType}</span>
           </div>
@@ -110,8 +111,8 @@ export function MediaDossier({
               <button
                 type="button"
                 onClick={() => setIsRecommending(true)}
-                aria-label="Recomendar para amigos"
-                title="Recomendar para amigos"
+                aria-label={t("dossier.recomendarParaAmigos")}
+                title={t("dossier.recomendarParaAmigos")}
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-neutral-400 transition-colors hover:border-noir-gold/30 hover:text-noir-champagne"
               >
                 <Send size={15} />
@@ -121,8 +122,8 @@ export function MediaDossier({
               <button
                 type="button"
                 onClick={() => requestDiscard(() => setIsEditing(true))}
-                aria-label="Editar informações"
-                title="Editar informações"
+                aria-label={t("dossier.editarInformacoes")}
+                title={t("dossier.editarInformacoes")}
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-neutral-400 transition-colors hover:border-noir-gold/30 hover:text-noir-champagne"
               >
                 <Pencil size={15} />
@@ -131,7 +132,7 @@ export function MediaDossier({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Fechar"
+              aria-label={t("dossier.fechar")}
               className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-neutral-400 transition-colors hover:border-white/20 hover:text-white"
             >
               <X size={18} />
@@ -169,7 +170,7 @@ export function MediaDossier({
                   <div className={`relative ${chipClass} px-0`}>
                     <button
                       type="button"
-                      aria-label="Alterar status da obra"
+                      aria-label={t("dossier.alterarStatusDaObra")}
                       aria-expanded={isStatusMenuOpen}
                       onClick={() => setIsStatusMenuOpen((current) => !current)}
                       className="flex h-full w-full items-center justify-center truncate rounded-full pl-2 pr-5 font-mono text-[9px] leading-none text-neutral-400 transition-colors hover:text-noir-champagne md:pl-3 md:pr-6 md:text-[10px]"
@@ -216,12 +217,12 @@ export function MediaDossier({
                 <section className="mt-6 rounded-xl border border-white/10 bg-white/[0.025] p-5">
                   {shouldShowGamePlayedDate && (
                     <label className="mb-5 flex flex-col gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-500">
-                      Data em que jogou
+                      {t("dossier.dataEmQueJogou")}
                       <input
                         value={droppedGameDate}
                         onChange={(event) => setDroppedGameDate(formatDateInput(event.target.value))}
                         onBlur={() => void saveDroppedGameDate()}
-                        placeholder="Ex: 2026 ou 06/07/2026"
+                        placeholder={t("dossier.ex2026Ou0607")}
                         inputMode="numeric"
                         className="h-11 rounded-lg border border-white/10 bg-black/20 px-3 text-sm font-bold normal-case tracking-normal text-white outline-none transition focus:border-noir-gold"
                       />
@@ -229,10 +230,10 @@ export function MediaDossier({
                   )}
                   <div className="mb-3 flex items-center justify-between gap-4">
                     <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-500">
-                      Sua nota
+                      {t("dossier.suaNota")}
                     </span>
                     <span className="font-mono text-xs font-bold text-noir-champagne">
-                      {getNumericRating(item.rating) > 0 ? getNumericRating(item.rating).toFixed(1) : "Sem nota"}
+                      {getNumericRating(item.rating) > 0 ? getNumericRating(item.rating).toFixed(1) : t("dossier.semNota")}
                     </span>
                   </div>
                   <RatingStars
@@ -252,10 +253,10 @@ export function MediaDossier({
 
               <section>
                 <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-neutral-600">
-                  Resumo / Arquivo
+                  {t("dossier.resumoArquivo")}
                 </p>
                 <p className="text-sm leading-7 text-neutral-200">
-                  {item.description || "Nenhuma sinopse cadastrada para esta obra."}
+                  {item.description || t("dossier.nenhumaSinopseCadastradaParaEsta")}
                 </p>
               </section>
 
@@ -297,14 +298,14 @@ export function MediaDossier({
                 className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-noir-gold px-4 font-mono text-xs font-bold uppercase tracking-wide text-black transition-colors hover:bg-noir-champagne disabled:cursor-not-allowed disabled:bg-white/[0.06] disabled:text-neutral-500"
               >
                 <Check size={16} />
-                {isComplete ? "Obra Finalizada" : "Concluir Obra"}
+                {isComplete ? t("dossier.obraFinalizada") : t("dossier.concluirObra")}
               </button>
 
               {showDeleteAction && (
                 <button
                   type="button"
                   onClick={() => onDelete(item)}
-                  aria-label="Excluir obra"
+                  aria-label={t("dossier.excluirObra")}
                   className="flex h-11 w-12 items-center justify-center rounded-lg border border-red-500/25 bg-red-500/10 text-red-400 transition-colors hover:border-red-400/40 hover:bg-red-500/15 hover:text-red-300"
                 >
                   <Trash2 size={17} />

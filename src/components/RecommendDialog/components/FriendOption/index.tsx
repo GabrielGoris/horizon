@@ -1,6 +1,7 @@
 import { HorizonCheckbox } from "../../../HorizonCheckbox";
 import { ProfileAvatar } from "../../../ProfileAvatar";
 import type { FriendOptionProps } from "../../types";
+import { t } from "../../../../i18n/index.ts";
 
 export function FriendOption({ isSelected, onToggle, profile }: FriendOptionProps) {
   const name = profile.display_name || profile.username;
@@ -12,7 +13,7 @@ export function FriendOption({ isSelected, onToggle, profile }: FriendOptionProp
         <strong className="block truncate text-sm text-white">{name}</strong>
         <span className="block truncate font-mono text-[10px] text-neutral-500">@{profile.username}</span>
       </span>
-      <HorizonCheckbox checked={isSelected} onChange={() => onToggle(profile.user_id)} aria-label={`Recomendar para ${name}`} />
+      <HorizonCheckbox checked={isSelected} onChange={() => onToggle(profile.user_id)} aria-label={t("social.recommendTo", { name })} />
     </label>
   );
 }

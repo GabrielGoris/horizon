@@ -2,6 +2,7 @@ import { CustomCategoryIcon } from '../../../../../../components/CustomCategoryI
 import { MAX_MAIN_CATEGORIES } from '../../../../../../services/userPreferencesService/consts';
 import { PLACEMENT_DESCRIPTIONS, PLACEMENT_OPTIONS } from '../../consts';
 import type { CategoryPlacementRowProps } from '../../types';
+import { t } from '../../../../../../i18n/index.ts';
 
 export function CategoryPlacementRow({ entry, isDisabled, isMainLimitReached, isSaving, onChange }: CategoryPlacementRowProps) {
   const label = entry.kind === 'media' ? entry.definition.plural : entry.category.name_plural;
@@ -24,7 +25,7 @@ export function CategoryPlacementRow({ entry, isDisabled, isMainLimitReached, is
         </div>
       </div>
 
-      <div role="radiogroup" aria-label={`Exibição de ${label}`} className={`flex shrink-0 rounded-lg border border-white/10 bg-[#131315] p-1 ${isSaving ? 'animate-pulse' : ''}`}>
+      <div role="radiogroup" aria-label={t("settings.placementOf", { label })} className={`flex shrink-0 rounded-lg border border-white/10 bg-[#131315] p-1 ${isSaving ? 'animate-pulse' : ''}`}>
         {PLACEMENT_OPTIONS.map((option) => {
           const isSelected = entry.placement === option.value;
           const isBlockedByLimit = option.value === 'main' && !isSelected && isMainLimitReached;
@@ -35,7 +36,7 @@ export function CategoryPlacementRow({ entry, isDisabled, isMainLimitReached, is
               type="button"
               role="radio"
               aria-checked={isSelected}
-              title={isBlockedByLimit ? `Limite de ${MAX_MAIN_CATEGORIES} categorias principais atingido.` : undefined}
+              title={isBlockedByLimit ? t("settings.mainCategoryLimit", { max: MAX_MAIN_CATEGORIES }) : undefined}
               disabled={isDisabled || isBlockedByLimit}
               onClick={() => {
                 if (!isSelected) onChange(entry.key, option.value);

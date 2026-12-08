@@ -3,6 +3,7 @@ import { PushNotifications } from "@capacitor/push-notifications";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabase";
 import { getApiUrl } from "../apiUrl";
+import { t } from "../../i18n/index.ts";
 
 const PUSH_TOKEN_STORAGE_KEY = "horizon-push-token";
 export const PUSH_NAVIGATION_EVENT = "horizon:push-navigation";
@@ -78,7 +79,7 @@ async function savePushDevice(token: string) {
     method: "POST",
   });
 
-  if (!response.ok) throw new Error(response.data?.message ?? "Não foi possível registrar este dispositivo para notificações.");
+  if (!response.ok) throw new Error(response.data?.message ?? t("errors.naoFoiPossivelRegistrarEste"));
 }
 
 async function ensureListeners() {
@@ -102,15 +103,15 @@ async function ensureListeners() {
 async function createNotificationChannels() {
   await PushNotifications.createChannel({
     id: "horizon_library",
-    name: "Biblioteca",
-    description: "Lembretes sobre obras em andamento e sua wishlist.",
+    name: t("errors.biblioteca"),
+    description: t("errors.lembretesSobreObrasEmAndamento"),
     importance: 3,
     vibration: true,
   });
   await PushNotifications.createChannel({
     id: "horizon_social",
-    name: "Amigos",
-    description: "Pedidos de amizade e novidades dos seus amigos.",
+    name: t("errors.amigos"),
+    description: t("errors.pedidosDeAmizadeENovidades"),
     importance: 4,
     vibration: true,
   });
@@ -167,12 +168,12 @@ export async function unregisterPushNotifications(session: Session) {
 }
 
 export async function sendPushNotificationTest(session: Session) {
-  if (!isAndroidNativeApp()) throw new Error("O teste de notificações está disponível apenas no aplicativo Android.");
+  if (!isAndroidNativeApp()) throw new Error(t("errors.oTesteDeNotificacoesEsta"));
 
   currentAccessToken = session.access_token;
   const response = await requestPushApi("/api/push-test", { method: "POST" });
 
-  if (!response.ok) throw new Error(response.data?.message ?? "Não foi possível enviar a notificação de teste.");
+  if (!response.ok) throw new Error(response.data?.message ?? t("errors.naoFoiPossivelEnviarA"));
 }
 
 export async function sendSteamSyncNotification(
@@ -188,7 +189,7 @@ export async function sendSteamSyncNotification(
     method: "POST",
   });
 
-  if (!response.ok) throw new Error(response.data?.message ?? "Não foi possível registrar a notificação da Steam.");
+  if (!response.ok) throw new Error(response.data?.message ?? t("errors.naoFoiPossivelRegistrarA"));
 }
 
 export type SocialNotificationEvent = "friend_request" | "friend_accepted" | "recommendation" | "recommendation_accepted";
@@ -205,5 +206,5 @@ export async function sendSocialNotification(event: SocialNotificationEvent, ids
     method: "POST",
   });
 
-  if (!response.ok) throw new Error(response.data?.message ?? "Não foi possível enviar a notificação.");
+  if (!response.ok) throw new Error(response.data?.message ?? t("errors.naoFoiPossivelEnviarA2"));
 }

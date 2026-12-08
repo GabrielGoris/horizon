@@ -2,8 +2,13 @@ import { RatingStars } from "../../../RatingStars";
 import { HorizonSelect } from "../../../HorizonSelect";
 import { formatDateInput } from "../../utils";
 import type { GameSaveCardProps } from "../types";
+import { t } from "../../../../i18n/index.ts";
 
-const completionTypeOptions = ["Campanha", "Completo", "Platina"];
+const completionTypeOptions = [
+  { label: t("dossier.completionCampaign"), value: "Campanha" },
+  { label: t("dossier.completionFull"), value: "Completo" },
+  { label: t("dossier.completionPlatinum"), value: "Platina" },
+];
 
 export function GameSaveCard({
   item,
@@ -31,7 +36,7 @@ export function GameSaveCard({
                 Horizon Save
               </p>
               <p className="mt-1 font-mono text-[28px] font-black leading-none text-white/70">
-                8<span className="ml-1 text-sm">MB</span>
+                8<span className="ml-1 text-sm">{t("dossier.mb")}</span>
               </p>
               <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-white/35">
                 Memory Card
@@ -48,7 +53,7 @@ export function GameSaveCard({
                   event.currentTarget.blur();
                 }
               }}
-              placeholder="2020 ou 05/02/2020"
+              placeholder={t("dossier.k2020Ou05022020")}
               inputMode="numeric"
               className="w-[104px] rounded bg-black/25 px-2 py-1 text-right font-mono text-[9px] font-bold text-white/55 outline-none transition-colors focus:bg-black/40 focus:text-white"
             />
@@ -58,19 +63,19 @@ export function GameSaveCard({
 
           <div className="rounded-[14px] border border-black/35 bg-[#202126] p-4 shadow-[inset_0_1px_4px_rgba(0,0,0,0.55)]">
             <p className="font-mono text-[8px] font-bold uppercase tracking-[0.22em] text-noir-gold">
-              Save data finalizado
+              {t("dossier.saveDataFinalizado")}
             </p>
             <h3 className="mt-2 font-serif text-2xl font-extrabold leading-none text-white">
               {item.title}
             </h3>
             <p className="mt-2 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-white/35">
-              {item.creator || "Estudio nao informado"}
+              {item.creator || t("dossier.estudioNaoInformado")}
             </p>
 
             <div className="mt-5 grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-2">
               <div className="rounded-md border border-white/10 bg-black/20 px-3 py-2">
                 <p className="font-mono text-[8px] uppercase tracking-[0.18em] text-white/35">
-                  Tempo de jogo
+                  {t("dossier.tempoDeJogo")}
                 </p>
                 <div className="mt-1 flex items-center gap-1">
                   <input
@@ -87,12 +92,12 @@ export function GameSaveCard({
               </div>
               <div className="rounded-md border border-white/10 bg-black/20 px-3 py-2">
                 <p className="font-mono text-[8px] uppercase tracking-[0.18em] text-white/35">
-                  Conclusão
+                  {t("dossier.conclusao")}
                 </p>
                 <HorizonSelect
-                  ariaLabel="Tipo de conclusão"
+                  ariaLabel={t("dossier.completionType")}
                   value={completionType}
-                  options={completionTypeOptions.map((option) => ({ label: option, value: option }))}
+                  options={completionTypeOptions}
                   onChange={(value) => {
                     onCompletionTypeChange(value);
                     void onSave({ completionType: value });

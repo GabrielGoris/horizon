@@ -1,3 +1,4 @@
+import { t } from "../../i18n/index.ts"
 export function formatDateInput(value: string) {
   const digits = value.replace(/\D/g, "").slice(0, 8);
 
@@ -17,7 +18,7 @@ export function formatDateInput(value: string) {
 export function formatTicketDate(date: string) {
   const normalizedDate = date.trim();
 
-  if (!normalizedDate) return "Sem data";
+  if (!normalizedDate) return t("app.semData");
   if (/^\d{4}$/.test(normalizedDate)) return normalizedDate;
 
   const brDateMatch = normalizedDate.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);

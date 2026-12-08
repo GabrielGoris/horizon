@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import { ArtifactFields } from "../ArtifactFields";
 import { CompletionDateInput } from "../CompletionDateInput";
 import type { CompletionArtifactLayoutProps } from "../types";
+import { t } from "../../../../i18n/index.ts";
 
 const TRACK_SPACES = Array.from({ length: 6 }, (_, index) => index);
 
@@ -14,7 +15,7 @@ export function BoardGame({ entry, ...props }: CompletionArtifactLayoutProps) {
         <div className="relative rounded-xl border border-emerald-100/15 bg-[#102a24]/95 p-5 shadow-[0_12px_28px_rgba(0,0,0,0.3)]">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="font-mono text-[8px] font-black uppercase tracking-[0.24em] text-emerald-200">Ficha de partida</p>
+              <p className="font-mono text-[8px] font-black uppercase tracking-[0.24em] text-emerald-200">{t("custom.fichaDePartida")}</p>
               <h3 className="mt-1 font-serif text-2xl font-extrabold text-white">{entry.title}</h3>
             </div>
             <span className="flex shrink-0 items-center gap-1 rounded-md bg-emerald-200/10 px-2 py-1 font-mono text-[7px] font-bold uppercase text-emerald-100">
@@ -22,7 +23,7 @@ export function BoardGame({ entry, ...props }: CompletionArtifactLayoutProps) {
             </span>
           </div>
           <div className="mt-2 flex items-center gap-1 font-mono text-[8px] uppercase tracking-wider text-white/35">
-            <span>Sessão concluída ·</span>
+            <span>{t("custom.sessaoConcluida")}</span>
             <CompletionDateInput value={props.completedAt} onChange={props.onCompletedAtChange} onCommit={props.onCompletedAtCommit} className="text-white/55 [color-scheme:dark]" />
           </div>
 

@@ -3,7 +3,7 @@ const DAY = 24 * HOUR;
 
 export const PERMANENT = 100 * 365 * DAY;
 
-export type CatalogCacheService = "books" | "brasil-api" | "google-books" | "hltb" | "igdb" | "itunes" | "steam" | "streaming-availability" | "tmdb" | "youtube";
+export type CatalogCacheService = "books" | "brasil-api" | "goodreads" | "google-books" | "hltb" | "igdb" | "itunes" | "letterboxd" | "myanimelist" | "steam" | "streaming-availability" | "tmdb" | "youtube";
 
 function getPath(endpoint: string) {
   return endpoint.split(/[?#]/)[0] ?? "";

@@ -14,6 +14,7 @@ import { ShoppingBag } from "./ShoppingBag";
 import { ShowTicket } from "./ShowTicket";
 import { TheaterPlaybill } from "./TheaterPlaybill";
 import type { CompletionArtifactLayoutProps } from "./types";
+import { t } from "../../../i18n/index.ts";
 
 export function CompletionArtifact({
   category,
@@ -63,7 +64,7 @@ export function CompletionArtifact({
 
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-white/35">Estado do registro</p>
+              <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-white/35">{t("custom.estadoDoRegistro")}</p>
               <p className={`mt-1 font-serif text-base font-bold italic ${preset.accentClass}`}>{preset.status}</p>
             </div>
             <CompletionDateInput value={completedAt} onChange={onCompletedAtChange} onCommit={onCompletedAtCommit} className="text-right text-white/55 [color-scheme:dark]" />

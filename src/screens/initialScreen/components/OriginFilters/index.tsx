@@ -1,16 +1,17 @@
 import type { OriginFilter } from "../../types";
 import type { OriginFiltersProps } from "../types";
+import { t } from "../../../../i18n/index.ts";
 
 const originOptions: Array<{ label: string; value: OriginFilter }> = [
-  { label: "Todas", value: "all" },
-  { label: "Recomendadas", value: "recommended" },
+  { label: t("library.todas"), value: "all" },
+  { label: t("library.recomendadas"), value: "recommended" },
 ];
 
 export function OriginFilters({ onChange, originFilter }: OriginFiltersProps) {
   return (
     <div className="flex flex-col gap-2">
       <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-500">
-        Origem
+        {t("library.origem")}
       </span>
       <div className="flex flex-wrap gap-2">
         {originOptions.map((option) => (

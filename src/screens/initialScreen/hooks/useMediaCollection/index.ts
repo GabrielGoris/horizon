@@ -24,6 +24,7 @@ import {
 import { removeMediaFromWishlist } from "../../../../services/wishlistService";
 import type { MediaItem, MediaStatus } from "../../../../types";
 import { LIBRARY_UPDATED_EVENT, OFFLINE_SYNC_ISSUES_EVENT, notifyLibraryUpdated, type OfflineSyncIssues } from "../../../../utils/libraryEvents";
+import { t } from "../../../../i18n/index.ts";
 
 export function useMediaCollection({ skipInitialLoad = false }: { skipInitialLoad?: boolean } = {}) {
   const { notify } = useToast();
@@ -56,8 +57,8 @@ export function useMediaCollection({ skipInitialLoad = false }: { skipInitialLoa
 
           setMediaLoadError(
             isPermissionError
-              ? "O Supabase recusou o acesso a biblioteca. Verifique os grants e as políticas RLS."
-              : "Não foi possivel carregar a biblioteca."
+              ? t("library.oSupabaseRecusouOAcesso")
+              : t("library.naoFoiPossivelCarregarA2")
           );
         }
       })
@@ -82,7 +83,7 @@ export function useMediaCollection({ skipInitialLoad = false }: { skipInitialLoa
       return media;
     } catch (error) {
       console.error(error);
-      setMediaLoadError("Nao foi possivel atualizar a biblioteca.");
+      setMediaLoadError(t("library.naoFoiPossivelAtualizarA3"));
       throw error;
     } finally {
       setIsLoadingMedia(false);
@@ -119,7 +120,7 @@ export function useMediaCollection({ skipInitialLoad = false }: { skipInitialLoa
         })
         .then((didSync) => {
           if (didSync) {
-            notify({ tone: "success", title: "Biblioteca sincronizada", message: "As alterações feitas offline foram enviadas." });
+            notify({ tone: "success", title: t("library.bibliotecaSincronizada"), message: t("library.asAlteracoesFeitasOfflineForam") });
           }
         })
         .catch((error) => console.error("Não foi possível sincronizar a biblioteca:", error));
@@ -135,11 +136,11 @@ export function useMediaCollection({ skipInitialLoad = false }: { skipInitialLoa
       const { conflicts, failed, gone } = (event as CustomEvent<OfflineSyncIssues>).detail;
       const parts: string[] = [];
 
-      if (conflicts) parts.push(`${conflicts} ${conflicts === 1 ? "alteração não foi aplicada porque o item foi modificado" : "alterações não foram aplicadas porque os itens foram modificados"} em outro aparelho (vale a versão mais recente do servidor).`);
-      if (gone) parts.push(`${gone} ${gone === 1 ? "alteração foi ignorada porque o item não existe mais" : "alterações foram ignoradas porque os itens não existem mais"}.`);
-      if (failed) parts.push(`${failed} ${failed === 1 ? "alteração não pôde ser enviada" : "alterações não puderam ser enviadas"}.`);
+      if (conflicts) parts.push(conflicts === 1 ? t("library.conflictsOne", { count: conflicts }) : t("library.conflictsMany", { count: conflicts }));
+      if (gone) parts.push(`${gone} ${gone === 1 ? t("library.alteracaoFoiIgnoradaPorqueO") : t("library.alteracoesForamIgnoradasPorqueOs")}.`);
+      if (failed) parts.push(`${failed} ${failed === 1 ? t("library.alteracaoNaoPodeSerEnviada") : t("library.alteracoesNaoPuderamSerEnviadas")}.`);
 
-      if (parts.length) notify({ tone: "warning", title: "Sincronização revisada", message: parts.join(" ") });
+      if (parts.length) notify({ tone: "warning", title: t("library.sincronizacaoRevisada"), message: parts.join(" ") });
     };
 
     window.addEventListener(OFFLINE_SYNC_ISSUES_EVENT, handleSyncIssues);
@@ -169,7 +170,7 @@ export function useMediaCollection({ skipInitialLoad = false }: { skipInitialLoa
       }
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Status não atualizado", message: "Não foi possível atualizar o estado da obra." });
+      notify({ tone: "error", title: t("library.statusNaoAtualizado"), message: t("library.naoFoiPossivelAtualizarO") });
       if (!openDossier) throw error;
       return;
     }
@@ -179,7 +180,7 @@ export function useMediaCollection({ skipInitialLoad = false }: { skipInitialLoa
         await removeMediaFromWishlist(await fetchWishlistMedia(item.type), item);
       } catch (error) {
         console.error(error);
-        notify({ tone: "warning", title: "Obra concluída", message: "A conclusão foi salva, mas o item continua na lista de prioridade." });
+        notify({ tone: "warning", title: t("library.obraConcluida"), message: t("library.aConclusaoFoiSalvaMas") });
       }
     }
 
@@ -189,7 +190,7 @@ export function useMediaCollection({ skipInitialLoad = false }: { skipInitialLoa
         : { ...item, status, completed_year: undefined },
       openDossier,
     );
-    notify({ tone: "success", title: "Status atualizado", message: `O estado de “${item.title}” foi atualizado.` });
+    notify({ tone: "success", title: t("library.statusAtualizado"), message: t("library.statusChangedMessage", { title: item.title }) });
   }, [notify, updateMedia]);
 
   const handleCompleteMedia = useCallback(async (item: MediaItem) => {
@@ -201,12 +202,12 @@ export function useMediaCollection({ skipInitialLoad = false }: { skipInitialLoa
       await saveAudiovisualCompletion(item.id, completion);
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Ingresso não salvo", message: "Não foi possível salvar os dados desta sessão." });
+      notify({ tone: "error", title: t("library.ingressoNaoSalvo"), message: t("library.naoFoiPossivelSalvarOs") });
       return;
     }
 
     updateMedia(applyAudiovisualCompletion(item, completion));
-    notify({ tone: "success", title: "Sessão registrada", message: `Os dados de “${item.title}” foram salvos.` });
+    notify({ tone: "success", title: t("library.sessaoRegistrada"), message: t("library.dataSavedMessage", { title: item.title }) });
   }, [notify, updateMedia]);
 
   const handleSaveBookCompletion = useCallback(async (item: MediaItem, completion: BookCompletionDTO) => {
@@ -214,12 +215,12 @@ export function useMediaCollection({ skipInitialLoad = false }: { skipInitialLoa
       await saveBookCompletion(item.id, completion);
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Leitura não salva", message: "Não foi possível salvar os dados desta leitura." });
+      notify({ tone: "error", title: t("library.leituraNaoSalva"), message: t("library.naoFoiPossivelSalvarOs2") });
       return;
     }
 
     updateMedia(applyBookCompletion(item, completion));
-    notify({ tone: "success", title: "Leitura registrada", message: `Os dados de “${item.title}” foram salvos.` });
+    notify({ tone: "success", title: t("library.leituraRegistrada"), message: t("library.dataSavedMessage", { title: item.title }) });
   }, [notify, updateMedia]);
 
   const handleSaveGameCompletion = useCallback(async (item: MediaItem, completion: GameCompletionDTO) => {
@@ -227,12 +228,12 @@ export function useMediaCollection({ skipInitialLoad = false }: { skipInitialLoa
       await saveGameCompletion(item.id, completion);
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Memory card não salvo", message: "Não foi possível salvar os dados desta partida." });
+      notify({ tone: "error", title: t("library.memoryCardNaoSalvo"), message: t("library.naoFoiPossivelSalvarOs3") });
       return;
     }
 
     updateMedia(applyGameCompletion(item, completion));
-    notify({ tone: "success", title: "Partida registrada", message: `Os dados de “${item.title}” foram salvos.` });
+    notify({ tone: "success", title: t("library.partidaRegistrada"), message: t("library.dataSavedMessage", { title: item.title }) });
   }, [notify, updateMedia]);
 
   const handleUpdateMediaMeta = useCallback(async (item: MediaItem, meta: string) => {
@@ -240,12 +241,12 @@ export function useMediaCollection({ skipInitialLoad = false }: { skipInitialLoa
       await updateMediaMeta(item.id, meta);
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Plataforma não atualizada", message: "Não foi possível alterar a plataforma do jogo." });
+      notify({ tone: "error", title: t("library.plataformaNaoAtualizada"), message: t("library.naoFoiPossivelAlterarA") });
       return;
     }
 
     updateMedia({ ...item, meta });
-    notify({ tone: "success", title: "Plataforma atualizada", message: `A plataforma de “${item.title}” foi alterada.` });
+    notify({ tone: "success", title: t("library.plataformaAtualizada"), message: t("library.platformChangedMessage", { title: item.title }) });
   }, [notify, updateMedia]);
 
   const handleUpdateMediaRating = useCallback(async (item: MediaItem, rating: string) => {
@@ -253,22 +254,22 @@ export function useMediaCollection({ skipInitialLoad = false }: { skipInitialLoa
       await updateMediaRating(item.id, rating);
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Nota não salva", message: "Não foi possível atualizar a nota da obra." });
+      notify({ tone: "error", title: t("library.notaNaoSalva"), message: t("library.naoFoiPossivelAtualizarA") });
       return;
     }
 
     updateMedia({ ...item, rating });
-    notify({ tone: "success", title: "Nota atualizada", message: `A nota de “${item.title}” foi salva.` });
+    notify({ tone: "success", title: t("library.notaAtualizada"), message: t("library.ratingSavedMessage", { title: item.title }) });
   }, [notify, updateMedia]);
 
   const handleUpdateMediaDetails = useCallback(async (item: MediaItem, details: UpdateMediaDetailsDTO) => {
     try {
       await updateMediaDetails(item.id, details);
       updateMedia(applyMediaDetails(item, details));
-      notify({ tone: "success", title: "Obra atualizada", message: `As informações de “${item.title}” foram salvas.` });
+      notify({ tone: "success", title: t("library.obraAtualizada"), message: t("library.detailsSaved", { title: item.title }) });
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Alterações não salvas", message: "Não foi possível atualizar as informações da obra." });
+      notify({ tone: "error", title: t("library.alteracoesNaoSalvas"), message: t("library.naoFoiPossivelAtualizarAs") });
       throw error;
     }
   }, [notify, updateMedia]);
@@ -281,7 +282,7 @@ export function useMediaCollection({ skipInitialLoad = false }: { skipInitialLoa
       await deleteMedia(mediaToDelete);
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Obra não excluída", message: "Não foi possível remover a obra da biblioteca." });
+      notify({ tone: "error", title: t("library.obraNaoExcluida"), message: t("library.naoFoiPossivelRemoverA") });
       setIsDeletingMedia(false);
       return;
     }
@@ -290,7 +291,7 @@ export function useMediaCollection({ skipInitialLoad = false }: { skipInitialLoa
     setMediaToDelete(null);
     setSelectedMedia(null);
     setCollection((currentCollection) => currentCollection.filter((item) => item.id !== mediaToDelete.id));
-    notify({ tone: "success", title: "Obra excluída", message: `“${mediaToDelete.title}” foi removida da biblioteca.` });
+    notify({ tone: "success", title: t("library.obraExcluida"), message: t("library.removedFromLibraryMessage", { title: mediaToDelete.title }) });
   }, [mediaToDelete, notify]);
 
   return {

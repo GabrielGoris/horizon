@@ -1,3 +1,4 @@
+import { getTmdbLanguage, t } from "../../i18n/index.ts";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import type { QuickAddTarget } from "../../hooks/useQuickAdd/types";
 import { buildQuickAddMedia } from "../../hooks/useQuickAdd/utils";
@@ -54,7 +55,7 @@ export async function resolveSharedContent(content: SharedContent): Promise<Reso
   if (content.kind === "tmdb") return resolveTmdbShare(tmdbTarget(content.id, content.mediaType));
 
   const found = await requestCatalog<TmdbFindResponse>("tmdb", `find/${content.imdbId}`, {
-    searchParams: new URLSearchParams({ external_source: "imdb_id", language: "pt-BR" }),
+    searchParams: new URLSearchParams({ external_source: "imdb_id", language: getTmdbLanguage() }),
   });
   const movie = found.movie_results?.[0];
   const show = found.tv_results?.[0];
@@ -62,5 +63,5 @@ export async function resolveSharedContent(content: SharedContent): Promise<Reso
   if (movie) return resolveTmdbShare(tmdbTarget(movie.id, "movie"));
   if (show) return resolveTmdbShare(tmdbTarget(show.id, "tv"));
 
-  throw new Error("Não encontrei essa obra no catálogo.");
+  throw new Error(t("addMedia.naoEncontreiEssaObraNo"));
 }

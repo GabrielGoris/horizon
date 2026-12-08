@@ -2,6 +2,7 @@ import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Carousel } from "../../../../components/Carousel";
 import type { DiscoverRowProps } from "../../types";
+import { t } from "../../../../i18n/index.ts";
 
 export function DiscoverRow({ children, emptyMessage, isEmpty, itemCount, seeAllTo, status, subtitle, title }: DiscoverRowProps) {
   return (
@@ -23,7 +24,7 @@ export function DiscoverRow({ children, emptyMessage, isEmpty, itemCount, seeAll
           {Array.from({ length: 6 }, (_, index) => <div key={index} className="aspect-[2/3] w-32 shrink-0 animate-pulse bg-white/[0.04] sm:w-40" />)}
         </div>
       ) : status === "error" ? (
-        <p className="py-6 text-sm text-neutral-500">Não foi possível carregar agora. Tente de novo mais tarde.</p>
+        <p className="py-6 text-sm text-neutral-500">{t("discover.naoFoiPossivelCarregarAgora")}</p>
       ) : isEmpty ? (
         <p className="py-6 text-sm text-neutral-500">{emptyMessage}</p>
       ) : (

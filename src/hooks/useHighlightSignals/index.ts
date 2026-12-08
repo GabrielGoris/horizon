@@ -3,6 +3,7 @@ import { supabase } from "../../lib/supabase";
 import { fetchSentRecommendationCounts } from "../../services/recommendationService";
 import { fetchMyReviewSignals } from "../../services/reviewService";
 import type { HighlightSignals } from "../../utils/libraryStats";
+import { t } from "../../i18n/index.ts";
 
 export function useHighlightSignals(enabled: boolean) {
   const [signals, setSignals] = useState<HighlightSignals | undefined>(undefined);
@@ -14,7 +15,7 @@ export function useHighlightSignals(enabled: boolean) {
 
     supabase.auth.getUser()
       .then(({ data }) => {
-        if (!data.user) throw new Error("Usuário não autenticado.");
+        if (!data.user) throw new Error(t("app.usuarioNaoAutenticado"));
         const userId = data.user.id;
         return Promise.all([
           fetchMyReviewSignals(userId).catch(() => new Map()),

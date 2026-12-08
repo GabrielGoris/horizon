@@ -2,6 +2,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { CustomCategoryIcon } from "../CustomCategoryIcon";
 import { CUSTOM_CATEGORY_ICONS } from "../CustomCategoryIcon/consts";
+import { t } from "../../i18n/index.ts";
 
 interface CustomCategoryIconSelectProps {
   value: string;
@@ -42,7 +43,7 @@ export function CustomCategoryIconSelect({ onChange, value }: CustomCategoryIcon
       {isOpen && (
         <div
           role="listbox"
-          aria-label="Ícone da categoria"
+          aria-label={t("custom.iconeDaCategoria")}
           className="absolute z-40 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-white/15 bg-[#111114] p-1 shadow-[0_18px_45px_rgba(0,0,0,0.6)]"
         >
           {CUSTOM_CATEGORY_ICONS.map((option) => {

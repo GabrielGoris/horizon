@@ -1,5 +1,6 @@
 import type { MediaItem } from '../../types'
 import type { CachedMediaItem, CachedMediaMetadata, CachedMediaSnapshot, OfflineMediaOperation, QueuedOperation } from './types'
+import { t } from '../../i18n/index.ts'
 
 const DATABASE_NAME = 'horizon-offline'
 const DATABASE_VERSION = 2
@@ -73,7 +74,7 @@ function openDatabase() {
     }
 
     request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error ?? new Error('Não foi possível abrir o armazenamento local.'))
+    request.onerror = () => reject(request.error ?? new Error(t("errors.naoFoiPossivelAbrirO")))
   })
 }
 
@@ -85,11 +86,11 @@ async function requestResult<T>(mode: IDBTransactionMode, storeName: string, act
     const request = action(transaction.objectStore(storeName))
 
     request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error ?? new Error('Não foi possível atualizar o armazenamento local.'))
+    request.onerror = () => reject(request.error ?? new Error(t("errors.naoFoiPossivelAtualizarO")))
     transaction.oncomplete = () => database.close()
     transaction.onerror = () => {
       database.close()
-      reject(transaction.error ?? new Error('Não foi possível atualizar o armazenamento local.'))
+      reject(transaction.error ?? new Error(t("errors.naoFoiPossivelAtualizarO")))
     }
   })
 }
@@ -102,11 +103,11 @@ async function readMediaCacheRows(userId: string) {
     const request = transaction.objectStore(MEDIA_ITEMS_STORE).index('by-user').getAll(userId) as IDBRequest<CachedMediaItem[]>
 
     request.onsuccess = () => resolve(request.result ?? [])
-    request.onerror = () => reject(request.error ?? new Error('Não foi possível ler o armazenamento local.'))
+    request.onerror = () => reject(request.error ?? new Error(t("errors.naoFoiPossivelLerO")))
     transaction.oncomplete = () => database.close()
     transaction.onerror = () => {
       database.close()
-      reject(transaction.error ?? new Error('Não foi possível ler o armazenamento local.'))
+      reject(transaction.error ?? new Error(t("errors.naoFoiPossivelLerO")))
     }
   })
 }
@@ -169,7 +170,7 @@ export async function writeCachedMedia(userId: string, items: MediaItem[]) {
       transaction.objectStore(MEDIA_METADATA_STORE).put({ userId, updatedAt } satisfies CachedMediaMetadata)
       transaction.objectStore(LEGACY_MEDIA_STORE).delete(userId)
     }
-    existingMedia.onerror = () => reject(existingMedia.error ?? new Error('Não foi possível limpar o armazenamento local.'))
+    existingMedia.onerror = () => reject(existingMedia.error ?? new Error(t("errors.naoFoiPossivelLimparO")))
 
     transaction.oncomplete = () => {
       database.close()
@@ -177,7 +178,7 @@ export async function writeCachedMedia(userId: string, items: MediaItem[]) {
     }
     transaction.onerror = () => {
       database.close()
-      reject(transaction.error ?? new Error('Não foi possível atualizar o armazenamento local.'))
+      reject(transaction.error ?? new Error(t("errors.naoFoiPossivelAtualizarO")))
     }
   })
 }
@@ -201,7 +202,7 @@ export async function upsertCachedMedia(userId: string, item: MediaItem) {
     }
     transaction.onerror = () => {
       database.close()
-      reject(transaction.error ?? new Error('Não foi possível atualizar o armazenamento local.'))
+      reject(transaction.error ?? new Error(t("errors.naoFoiPossivelAtualizarO")))
     }
   })
 }
@@ -232,7 +233,7 @@ export async function upsertCachedMediaBatch(userId: string, items: MediaItem[])
     }
     transaction.onerror = () => {
       database.close()
-      reject(transaction.error ?? new Error('Não foi possível atualizar o armazenamento local.'))
+      reject(transaction.error ?? new Error(t("errors.naoFoiPossivelAtualizarO")))
     }
   })
 }
@@ -256,14 +257,14 @@ export async function updateCachedMediaItem(userId: string, itemId: string, upda
       store.put({ ...current, item: updatedItem, updatedAt })
       transaction.objectStore(MEDIA_METADATA_STORE).put({ userId, updatedAt } satisfies CachedMediaMetadata)
     }
-    request.onerror = () => reject(request.error ?? new Error('Não foi possível atualizar o armazenamento local.'))
+    request.onerror = () => reject(request.error ?? new Error(t("errors.naoFoiPossivelAtualizarO")))
     transaction.oncomplete = () => {
       database.close()
       resolve(updatedItem)
     }
     transaction.onerror = () => {
       database.close()
-      reject(transaction.error ?? new Error('Não foi possível atualizar o armazenamento local.'))
+      reject(transaction.error ?? new Error(t("errors.naoFoiPossivelAtualizarO")))
     }
   })
 }
@@ -282,7 +283,7 @@ export async function removeCachedMedia(userId: string, itemId: string) {
     }
     transaction.onerror = () => {
       database.close()
-      reject(transaction.error ?? new Error('Não foi possível atualizar o armazenamento local.'))
+      reject(transaction.error ?? new Error(t("errors.naoFoiPossivelAtualizarO")))
     }
   })
 }
@@ -299,7 +300,7 @@ export async function getQueuedOperations(userId: string) {
     const request = transaction.objectStore(QUEUE_STORE).index('by-user').getAll(userId)
 
     request.onsuccess = () => resolve((request.result ?? []).sort((first, second) => (first.id ?? 0) - (second.id ?? 0)))
-    request.onerror = () => reject(request.error ?? new Error('Não foi possível ler a fila de sincronização.'))
+    request.onerror = () => reject(request.error ?? new Error(t("errors.naoFoiPossivelLerA")))
     transaction.oncomplete = () => database.close()
   })
 }
@@ -319,14 +320,14 @@ export async function updateQueuedOperation(id: number, patch: Partial<Pick<Queu
     request.onsuccess = () => {
       if (request.result) store.put({ ...request.result, ...patch })
     }
-    request.onerror = () => reject(request.error ?? new Error('Não foi possível atualizar a fila de sincronização.'))
+    request.onerror = () => reject(request.error ?? new Error(t("errors.naoFoiPossivelAtualizarA")))
     transaction.oncomplete = () => {
       database.close()
       resolve()
     }
     transaction.onerror = () => {
       database.close()
-      reject(transaction.error ?? new Error('Não foi possível atualizar a fila de sincronização.'))
+      reject(transaction.error ?? new Error(t("errors.naoFoiPossivelAtualizarA")))
     }
   })
 }

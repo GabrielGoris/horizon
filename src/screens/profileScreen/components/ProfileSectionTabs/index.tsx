@@ -1,14 +1,15 @@
 import { LibraryBig, MessageSquareQuote } from "lucide-react";
 import type { ProfileSectionTabsProps } from "../types";
+import { t } from "../../../../i18n/index.ts";
 
 const TABS = [
-  { icon: <LibraryBig size={14} />, key: "library", label: "Biblioteca" },
+  { icon: <LibraryBig size={14} />, key: "library", label: t("social.biblioteca") },
   { icon: <MessageSquareQuote size={14} />, key: "reviews", label: "Reviews" },
 ] as const;
 
 export function ProfileSectionTabs({ active, onChange }: ProfileSectionTabsProps) {
   return (
-    <div role="tablist" aria-label="Seções do perfil" className="flex gap-6 border-b border-white/5">
+    <div role="tablist" aria-label={t("social.secoesDoPerfil")} className="flex gap-6 border-b border-white/5">
       {TABS.map((tab) => (
         <button
           key={tab.key}

@@ -5,6 +5,7 @@ import { acceptRecommendation, declineRecommendation, fetchPendingRecommendation
 import type { RecommendationWithProfile } from "../../../../services/recommendationService/types";
 import type { MediaStatus } from "../../../../types";
 import type { UseRecommendationInboxParams } from "../types";
+import { t } from "../../../../i18n/index.ts";
 
 export function useRecommendationInbox({ scope, onAccepted, onOpenMedia }: UseRecommendationInboxParams) {
   const { notify } = useToast();
@@ -46,7 +47,7 @@ export function useRecommendationInbox({ scope, onAccepted, onOpenMedia }: UseRe
       await refreshPendingRecommendations();
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Ação não concluída", message: error instanceof Error ? error.message : "Tente novamente." });
+      notify({ tone: "error", title: t("library.acaoNaoConcluida"), message: error instanceof Error ? error.message : t("library.tenteNovamente") });
     } finally {
       setIsBusy(false);
     }
@@ -57,11 +58,11 @@ export function useRecommendationInbox({ scope, onAccepted, onOpenMedia }: UseRe
     await onAccepted();
     notify({
       tone: "success",
-      title: "Adicionada à sua lista",
+      title: t("library.adicionadaASuaLista"),
       message: accepted.wasAlreadyInLibrary
-        ? `“${recommendation.media.title}” já estava na sua lista e agora aparece como recomendação.`
-        : `“${recommendation.media.title}” entrou na sua lista como recomendação.`,
-      action: { label: "Abrir dossiê", onAction: () => onOpenMedia(accepted.mediaItemId) },
+        ? t("library.alreadyRecommended", { title: recommendation.media.title })
+        : t("library.addedAsRecommendation", { title: recommendation.media.title }),
+      action: { label: t("library.abrirDossie"), onAction: () => onOpenMedia(accepted.mediaItemId) },
     });
   }), [notify, onAccepted, onOpenMedia, respond]);
 

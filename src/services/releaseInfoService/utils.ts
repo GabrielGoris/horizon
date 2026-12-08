@@ -1,3 +1,4 @@
+import { getCountryName, getIntlLocale, t } from "../../i18n/index.ts";
 import type { ReleaseInfo, ReleaseKind, TmdbReleaseDate, TmdbReleaseDatesResponse } from "./types/index.ts";
 
 const THEATRICAL_TYPES = [3, 2];
@@ -25,14 +26,14 @@ function getStatus(kind: ReleaseKind, date: string, homeDate: string, today: str
   return daysSince <= IN_THEATERS_DAYS ? "in_theaters" : "released";
 }
 
-export function pickMovieRelease(response: TmdbReleaseDatesResponse, today: string): ReleaseInfo | null {
+export function pickMovieRelease(response: TmdbReleaseDatesResponse, today: string, country = "BR"): ReleaseInfo | null {
   const countries = response.results ?? [];
-  const brazil = countries.find((country) => country.iso_3166_1 === "BR")?.release_dates ?? [];
+  const brazil = countries.find((entry) => entry.iso_3166_1 === country)?.release_dates ?? [];
   const brazilTheatrical = earliest(brazil, THEATRICAL_TYPES);
   const brazilHome = earliest(brazil, HOME_TYPES);
 
-  if (brazilTheatrical) return { date: brazilTheatrical, kind: "theatrical", region: "BR", status: getStatus("theatrical", brazilTheatrical, brazilHome, today) };
-  if (brazilHome) return { date: brazilHome, kind: "digital", region: "BR", status: getStatus("digital", brazilHome, "", today) };
+  if (brazilTheatrical) return { date: brazilTheatrical, kind: "theatrical", region: country, status: getStatus("theatrical", brazilTheatrical, brazilHome, today) };
+  if (brazilHome) return { date: brazilHome, kind: "digital", region: country, status: getStatus("digital", brazilHome, "", today) };
 
   const all = countries.flatMap((country) => country.release_dates ?? []);
   const worldTheatrical = earliest(all, THEATRICAL_TYPES);
@@ -48,24 +49,25 @@ export function pickSeriesRelease(firstAirDate: string | undefined, today: strin
 }
 
 export function getReleaseLabel(info: ReleaseInfo) {
-  if (info.kind === "first_air") return info.status === "upcoming" ? "Estreia" : "Estreou em";
-  if (info.kind === "theatrical") return info.region === "BR" ? "Estreia nos cinemas do Brasil" : "Estreia mundial";
+  const country = info.region === "world" ? "" : getCountryName(info.region);
+  if (info.kind === "first_air") return info.status === "upcoming" ? t("release.premieres") : t("release.firstAired");
+  if (info.kind === "theatrical") return country ? t("release.theatricalLocal", { country }) : t("release.theatricalWorld");
 
-  return info.region === "BR" ? "Lançamento no Brasil" : "Lançamento";
+  return country ? t("release.releaseLocal", { country }) : t("release.release");
 }
 
 export function getReleaseStatusLabel(info: ReleaseInfo) {
-  if (info.status === "upcoming") return info.kind === "theatrical" ? "Em breve nos cinemas" : "Em breve";
-  if (info.status === "in_theaters") return "Nos cinemas";
+  if (info.status === "upcoming") return info.kind === "theatrical" ? t("release.upcomingTheaters") : t("release.upcoming");
+  if (info.status === "in_theaters") return t("release.inTheaters");
 
-  return "Já lançado";
+  return t("release.released");
 }
 
 export function formatReleaseDate(date: string) {
   const [year, month, day] = date.split("-").map(Number);
   if (!year || !month || !day) return date;
 
-  return new Date(year, month - 1, day).toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric" });
+  return new Date(year, month - 1, day).toLocaleDateString(getIntlLocale(), { day: "numeric", month: "short", year: "numeric" });
 }
 
 export function getTodayKey(now = new Date()) {

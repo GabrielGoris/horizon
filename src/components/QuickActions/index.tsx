@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { t } from "../../i18n/index.ts";
 
-export function QuickActions({ errorMessage = "Não foi possível alterar o estado. Tente novamente.", openLabel = "Abrir item", subtitle = "Alterar estado", title, options, onClose, onOpen }: {
+export function QuickActions({ errorMessage = t("app.naoFoiPossivelAlterarO"), openLabel = t("app.abrirItem"), subtitle = t("app.alterarEstado"), title, options, onClose, onOpen }: {
   errorMessage?: string;
   openLabel?: string;
   subtitle?: string;
@@ -29,7 +30,7 @@ export function QuickActions({ errorMessage = "Não foi possível alterar o esta
     return () => window.removeEventListener("horizon:back", back, true);
   }, [busy, onClose]);
   return createPortal(<div className="fixed inset-0 z-[180] flex items-end justify-center bg-black/70 p-4 sm:items-center" onClick={() => !busy && onClose()}>
-    <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Ações para ${title}`} onClick={(event) => event.stopPropagation()} onKeyDown={(event) => {
+    <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t("app.actionsFor", { title })} onClick={(event) => event.stopPropagation()} onKeyDown={(event) => {
       if (event.key === "Escape" && !busy) onClose();
       if (event.key === "Tab") {
         const buttons = panel.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)");
@@ -45,7 +46,7 @@ export function QuickActions({ errorMessage = "Não foi possível alterar o esta
         try { await option.run(); onClose(); } catch { setError(errorMessage); } finally { setBusy(false); }
       }}>{option.label}{option.selected ? " ✓" : ""}</button>)}</div>
       {error && <p role="alert" className="mt-3 text-sm text-red-300">{error}</p>}
-      <div className="mt-4 flex justify-between gap-3"><button type="button" disabled={busy} onClick={onOpen} className="text-sm text-noir-gold">{openLabel}</button><button type="button" disabled={busy} onClick={onClose} className="text-sm text-neutral-400">Fechar</button></div>
+      <div className="mt-4 flex justify-between gap-3"><button type="button" disabled={busy} onClick={onOpen} className="text-sm text-noir-gold">{openLabel}</button><button type="button" disabled={busy} onClick={onClose} className="text-sm text-neutral-400">{t("app.fechar")}</button></div>
     </div>
   </div>, document.body);
 }

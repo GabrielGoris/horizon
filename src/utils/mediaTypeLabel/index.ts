@@ -1,3 +1,4 @@
+import { t } from "../../i18n/index.ts";
 import type { BookFormat, MediaFormat, MediaType } from "../../types/index.ts";
 
 export type LabelSource = {
@@ -66,17 +67,17 @@ export function getBookVolume(item: LabelSource, mangaHint?: boolean) {
 }
 
 export function getMediaTypeLabel(item: LabelSource, mangaHint?: boolean) {
-  if (item.type === "animes") return "Anime";
-  if (item.type === "movies") return item.media_format === "series" ? "Série" : "Filme";
-  if (item.type === "games") return "Jogo";
-  if (isManga(item, mangaHint)) return "Mangá";
+  if (item.type === "animes") return t("mediaType.anime");
+  if (item.type === "movies") return item.media_format === "series" ? t("mediaType.series") : t("mediaType.movie");
+  if (item.type === "games") return t("mediaType.game");
+  if (isManga(item, mangaHint)) return t("mediaType.manga");
 
-  return isComic(item, mangaHint) ? "HQ" : "Livro";
+  return isComic(item, mangaHint) ? t("mediaType.comic") : t("mediaType.book");
 }
 
 export function getMediaTypeTag(item: LabelSource, mangaHint?: boolean) {
   const label = getMediaTypeLabel(item, mangaHint);
   const volume = getBookVolume(item, mangaHint);
 
-  return volume ? `${label} · Vol. ${volume}` : label;
+  return volume ? `${label} · ${t("mediaType.volume", { volume })}` : label;
 }

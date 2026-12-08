@@ -1,3 +1,4 @@
+import { getIntlLocale, t } from "../../i18n/index.ts";
 import { BookOpen, CheckCircle2, Clock, Film, Gamepad2, Library, Star, Tv } from "lucide-react";
 import { useMemo } from "react";
 import { AppLayout } from "../../components/AppLayout";
@@ -11,7 +12,7 @@ import { BarList } from "./components/BarList";
 import { StatTile } from "./components/StatTile";
 
 function formatHours(minutes: number) {
-  return `${Math.round(minutes / 60).toLocaleString("pt-BR")} h`;
+  return `${Math.round(minutes / 60).toLocaleString(getIntlLocale())} h`;
 }
 
 export function StatsScreen() {
@@ -21,52 +22,52 @@ export function StatsScreen() {
   const stats = useMemo(() => computeLibraryStats(library.items, signals), [library.items, signals]);
 
   return (
-    <AppLayout title="Estatísticas">
+    <AppLayout title={t("stats.estatisticas")}>
       <div className="border-b border-white/5 pb-4">
-        <h1 className="font-serif text-3xl font-extrabold text-white">Estatísticas</h1>
-        <p className="mt-1 text-sm text-neutral-500">Os números da sua estante.</p>
+        <h1 className="font-serif text-3xl font-extrabold text-white">{t("stats.estatisticas")}</h1>
+        <p className="mt-1 text-sm text-neutral-500">{t("stats.osNumerosDaSuaEstante")}</p>
       </div>
 
       {!isLoaded ? null : !isSupporter ? (
-        <SupporterGate title="Estatísticas para apoiadores" description="Veja quantas obras você concluiu, quantas horas jogou e assistiu, quantas páginas leu, suas notas médias e seus gêneros favoritos." />
+        <SupporterGate title={t("stats.estatisticasParaApoiadores")} description={t("stats.vejaQuantasObrasVoceConcluiu")} />
       ) : library.status === "loading" ? (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{Array.from({ length: 8 }, (_, index) => <div key={index} className="h-28 animate-pulse rounded-xl bg-white/[0.03]" />)}</div>
       ) : library.status === "error" ? (
-        <p className="py-16 text-center text-sm text-neutral-500">Não foi possível carregar sua biblioteca.</p>
+        <p className="py-16 text-center text-sm text-neutral-500">{t("stats.naoFoiPossivelCarregarSua")}</p>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatTile icon={<Library size={14} />} label="Obras" value={stats.total.toLocaleString("pt-BR")} />
-            <StatTile icon={<CheckCircle2 size={14} />} label="Concluídas" value={stats.totalCompleted.toLocaleString("pt-BR")} />
-            <StatTile icon={<Film size={14} />} label="Filmes vistos" value={formatHours(stats.minutesWatched)} hint="Pela duração dos filmes concluídos" />
-            <StatTile icon={<Tv size={14} />} label="Episódios" value={stats.episodes.toLocaleString("pt-BR")} hint="De séries e animes concluídos" />
-            <StatTile icon={<Gamepad2 size={14} />} label="Horas de jogo" value={`${stats.hoursPlayed.toLocaleString("pt-BR")} h`} />
-            <StatTile icon={<BookOpen size={14} />} label="Páginas lidas" value={stats.pagesRead.toLocaleString("pt-BR")} />
+            <StatTile icon={<Library size={14} />} label={t("stats.obras")} value={stats.total.toLocaleString(getIntlLocale())} />
+            <StatTile icon={<CheckCircle2 size={14} />} label={t("stats.concluidas")} value={stats.totalCompleted.toLocaleString(getIntlLocale())} />
+            <StatTile icon={<Film size={14} />} label={t("stats.filmesVistos")} value={formatHours(stats.minutesWatched)} hint={t("stats.pelaDuracaoDosFilmesConcluidos")} />
+            <StatTile icon={<Tv size={14} />} label={t("stats.episodios2")} value={stats.episodes.toLocaleString(getIntlLocale())} hint={t("stats.deSeriesEAnimesConcluidos")} />
+            <StatTile icon={<Gamepad2 size={14} />} label={t("stats.horasDeJogo2")} value={`${stats.hoursPlayed.toLocaleString(getIntlLocale())} h`} />
+            <StatTile icon={<BookOpen size={14} />} label={t("stats.paginasLidas")} value={stats.pagesRead.toLocaleString(getIntlLocale())} />
             {CATEGORIES.filter((category) => stats.byType[category.id].averageRating !== null).slice(0, 2).map((category) => (
-              <StatTile key={category.id} icon={<Star size={14} />} label={`Nota média · ${category.plural}`} value={(stats.byType[category.id].averageRating ?? 0).toLocaleString("pt-BR")} />
+              <StatTile key={category.id} icon={<Star size={14} />} label={t("stats.averageRatingOf", { category: category.plural })} value={(stats.byType[category.id].averageRating ?? 0).toLocaleString(getIntlLocale())} />
             ))}
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
             <BarList
-              title="Por tipo"
-              emptyMessage="Nada por aqui ainda."
+              title={t("stats.porTipo")}
+              emptyMessage={t("stats.nadaPorAquiAinda")}
               items={CATEGORIES.map((category) => ({ label: category.plural, value: stats.byType[category.id].total })).filter((item) => item.value > 0)}
             />
             <BarList
-              title="Concluídas por ano"
-              emptyMessage="Conclua obras para ver a evolução por ano."
+              title={t("stats.concluidasPorAno")}
+              emptyMessage={t("stats.concluaObrasParaVerA")}
               items={stats.completedByYear.slice(-8).reverse().map((entry) => ({ label: String(entry.year), value: entry.count }))}
             />
             <BarList
-              title="Gêneros favoritos"
-              emptyMessage="Os gêneros aparecem conforme você conclui obras."
+              title={t("stats.generosFavoritos")}
+              emptyMessage={t("stats.osGenerosAparecemConformeVoce")}
               items={stats.topGenres.map((entry) => ({ label: entry.genre, value: entry.count }))}
             />
             <section className="flex flex-col gap-4 rounded-xl border border-white/10 bg-white/[0.02] p-5">
-              <h2 className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-500"><Clock size={12} /> Suas maiores notas</h2>
+              <h2 className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-500"><Clock size={12} /> {t("stats.suasMaioresNotas")}</h2>
               {stats.topRated.length === 0 ? (
-                <p className="text-sm text-neutral-500">Dê notas às obras para ver suas favoritas.</p>
+                <p className="text-sm text-neutral-500">{t("stats.deNotasAsObrasPara")}</p>
               ) : (
                 <ol className="flex flex-col gap-3">
                   {stats.topRated.map((item, index) => (

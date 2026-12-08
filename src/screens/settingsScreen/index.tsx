@@ -1,12 +1,16 @@
-import { AlertTriangle, ArrowLeft, Bell, CreditCard, LayoutGrid, LogOut, Plug, Shield, Trash2, User, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Bell, CreditCard, Import, LayoutGrid, LogOut, Plug, Shield, Trash2, User, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Trans } from 'react-i18next';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useGoBack } from '../../hooks/useGoBack';
+import { t } from '../../i18n/index.ts';
 import { getApiUrl } from '../../services/apiUrl';
 import { ConfirmationDialog } from '../../components/ConfirmationDialog';
 import { AccountMenu } from '../../components/Header/components/AccountMenu';
+import { ImportSettings } from './components/ImportSettings';
 import { LibrarySettings } from './components/LibrarySettings';
 import { PlanSettings } from './components/PlanSettings';
+import { RegionSettings } from './components/RegionSettings';
 import { SocialShortcuts } from './components/SocialShortcuts';
 import { SecuritySettings } from './components/SecuritySettings';
 import { SteamIntegrationSettings } from './components/SteamIntegrationSettings';
@@ -20,12 +24,13 @@ import type {
 } from './types';
 
 const settingsLinks = [
-  { label: 'Conta', icon: <User size={15} strokeWidth={2.3} />, to: '/settings', end: true },
-  { label: 'Biblioteca', icon: <LayoutGrid size={15} strokeWidth={2.3} />, to: '/settings/library' },
-  { label: 'Segurança', icon: <Shield size={15} strokeWidth={2.3} />, to: '/settings/security' },
-  { label: 'Integrações', icon: <Plug size={15} strokeWidth={2.3} />, to: '/settings/integrations' },
-  { label: 'Notificações', icon: <Bell size={15} strokeWidth={2.3} />, to: '/settings/notifications' },
-  { label: 'Apoiador', icon: <CreditCard size={15} strokeWidth={2.3} />, to: '/settings/billing' },
+  { label: t('settings.sections.account.title'), icon: <User size={15} strokeWidth={2.3} />, to: '/settings', end: true },
+  { label: t('settings.sections.library.title'), icon: <LayoutGrid size={15} strokeWidth={2.3} />, to: '/settings/library' },
+  { label: t('settings.sections.security.title'), icon: <Shield size={15} strokeWidth={2.3} />, to: '/settings/security' },
+  { label: t('settings.sections.integrations.title'), icon: <Plug size={15} strokeWidth={2.3} />, to: '/settings/integrations' },
+  { label: t('settings.sections.import.title'), icon: <Import size={15} strokeWidth={2.3} />, to: '/settings/import' },
+  { label: t('settings.sections.notifications.title'), icon: <Bell size={15} strokeWidth={2.3} />, to: '/settings/notifications' },
+  { label: t('settings.sections.billing.title'), icon: <CreditCard size={15} strokeWidth={2.3} />, to: '/settings/billing' },
 ];
 
 export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
@@ -34,13 +39,16 @@ export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
   const [isSignOutDialogRequested, setIsSignOutDialogRequested] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const userEmail = session.user.email ?? 'Conta Horizon';
+  const userEmail = session.user.email ?? t('header.accountFallback');
   const isLibrarySection = location.pathname === '/settings/library';
   const isSecuritySection = location.pathname === '/settings/security';
   const isIntegrationsSection = location.pathname === '/settings/integrations';
   const isNotificationsSection = location.pathname === '/settings/notifications';
   const isBillingSection = location.pathname === '/settings/billing';
-  const sectionTitle = isLibrarySection ? 'Biblioteca' : isSecuritySection ? 'Segurança' : isIntegrationsSection ? 'Integrações' : isNotificationsSection ? 'Notificações' : isBillingSection ? 'Apoiador' : 'Conta';
+  const isImportSection = location.pathname === '/settings/import';
+  const sectionKey = isLibrarySection ? 'library' : isSecuritySection ? 'security' : isIntegrationsSection ? 'integrations' : isImportSection ? 'import' : isNotificationsSection ? 'notifications' : isBillingSection ? 'billing' : 'account';
+  const sectionTitle = t(`settings.sections.${sectionKey}.title`);
+  const sectionDescription = t(`settings.sections.${sectionKey}.description`);
 
   const handleDeleteAccount = async (email: string, password: string) => {
     setIsDeletingAccount(true);
@@ -57,10 +65,10 @@ export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
       });
       const result = await response.json() as { message?: string };
 
-      if (!response.ok) throw new Error(result.message ?? 'não foi possivel excluir a conta.');
+      if (!response.ok) throw new Error(result.message ?? t('settings.account.deleteError'));
       await onSignOut();
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'não foi possivel excluir a conta.');
+      setErrorMessage(error instanceof Error ? error.message : t('settings.account.deleteError'));
       setIsDeletingAccount(false);
     }
   };
@@ -78,21 +86,9 @@ export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
           <SettingsMobileTopBar userEmail={userEmail} />
           <header className="border-b border-white/5 pb-7">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.28em] text-noir-gold">Configurações</p>
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.28em] text-noir-gold">{t('settings.eyebrow')}</p>
             <h1 className="mt-3 text-3xl font-bold text-white">{sectionTitle}</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-400">
-              {isLibrarySection
-                ? 'Defina quais categorias são principais, secundárias ou ocultas.'
-                : isSecuritySection
-                ? 'Fortaleca sua senha e configure uma segunda etapa de verificação.'
-                : isIntegrationsSection
-                  ? 'Conecte suas plataformas e mantenha sua biblioteca sincronizada.'
-                  : isNotificationsSection
-                    ? 'Defina como o Horizon deve avisar você sobre sua biblioteca.'
-                    : isBillingSection
-                      ? 'Apoie o Horizon e libere selo, estatísticas, retrospectiva e temas.'
-                  : 'Gerencie seu acesso, sessão e informações principais do Horizon.'}
-            </p>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-400">{sectionDescription}</p>
           </header>
 
           {isLibrarySection ? (
@@ -104,6 +100,8 @@ export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
               <SteamIntegrationSettings session={session} />
               <CartuchoIntegrationSettings session={session} />
             </div>
+          ) : isImportSection ? (
+            <ImportSettings />
           ) : isNotificationsSection ? (
             <NotificationSettings session={session} />
           ) : isBillingSection ? (
@@ -132,10 +130,10 @@ export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
       )}
       <ConfirmationDialog
         isOpen={isSignOutDialogRequested}
-        title="Sair da conta?"
-        description="Você precisará entrar novamente para acessar sua biblioteca neste dispositivo."
-        eyebrow="Encerrar sessão"
-        confirmLabel="Sair"
+        title={t('settings.account.signOutTitle')}
+        description={t('settings.account.signOutDescription')}
+        eyebrow={t('settings.account.signOutEyebrow')}
+        confirmLabel={t('common.signOut')}
         confirmIcon={<LogOut size={14} />}
         onCancel={() => setIsSignOutDialogRequested(false)}
         onConfirm={() => void onSignOut()}
@@ -149,7 +147,7 @@ function SettingsMobileTopBar({ userEmail }: { userEmail: string }) {
 
   return (
     <div className="flex items-center justify-between md:hidden">
-      <button type="button" onClick={goBack} aria-label="Voltar" className="flex h-10 w-10 items-center justify-center rounded-lg border border-transparent text-neutral-400 transition hover:border-white/10 hover:bg-white/[0.04] hover:text-noir-champagne"><ArrowLeft size={20} /></button>
+      <button type="button" onClick={goBack} aria-label={t('common.back')} className="flex h-10 w-10 items-center justify-center rounded-lg border border-transparent text-neutral-400 transition hover:border-white/10 hover:bg-white/[0.04] hover:text-noir-champagne"><ArrowLeft size={20} /></button>
       <AccountMenu userEmail={userEmail} />
     </div>
   );
@@ -178,15 +176,15 @@ function NotificationSettings({ session }: { session: SettingsScreenProps['sessi
 
   const isGranted = permission === "granted";
   const permissionLabel = permission === "checking"
-    ? "Verificando no Android"
+    ? t("settings.notifications.checking")
     : permission === "unsupported"
-      ? "Disponível no aplicativo Android"
+      ? t("settings.notifications.unsupported")
       : isGranted
-        ? "Ativadas no Android"
-        : "Desativadas no Android";
+        ? t("settings.notifications.enabled")
+        : t("settings.notifications.disabled");
   const permissionDescription = isGranted
-    ? "O Horizon envia um lembrete semanal sobre as obras que estão em andamento há pelo menos três dias."
-    : "As permissões são pedidas na primeira abertura do aplicativo Android e podem ser alteradas nas configurações do sistema.";
+    ? t("settings.notifications.enabledDescription")
+    : t("settings.notifications.disabledDescription");
 
   const handleSendTest = async () => {
     setIsSendingTest(true);
@@ -194,9 +192,9 @@ function NotificationSettings({ session }: { session: SettingsScreenProps['sessi
 
     try {
       await sendPushNotificationTest(session);
-      setTestMessage("Notificação enviada para este dispositivo.");
+      setTestMessage(t("settings.notificacaoEnviadaParaEsteDispositivo"));
     } catch (error) {
-      setTestMessage(error instanceof Error ? error.message : "Não foi possível enviar a notificação de teste.");
+      setTestMessage(error instanceof Error ? error.message : t("settings.naoFoiPossivelEnviarA"));
     } finally {
       setIsSendingTest(false);
     }
@@ -206,14 +204,14 @@ function NotificationSettings({ session }: { session: SettingsScreenProps['sessi
     <section className="overflow-hidden rounded-xl border border-white/10 bg-[#1a1a1e]">
       <div className="flex items-center justify-between gap-5 px-6 py-5">
         <div>
-          <h2 className="text-sm font-bold text-white">Avisos da biblioteca</h2>
+          <h2 className="text-sm font-bold text-white">{t('settings.notifications.title')}</h2>
           <p className="mt-1 max-w-xl text-sm leading-5 text-neutral-500">{permissionDescription}</p>
         </div>
         <span className={`shrink-0 rounded-full border px-3 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.14em] ${isGranted ? 'border-emerald-300/25 bg-emerald-400/10 text-emerald-200' : 'border-white/10 bg-white/[0.03] text-neutral-400'}`}>{permissionLabel}</span>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/5 px-6 py-4">
-        <p className={`text-xs ${testMessage?.startsWith('Notificação enviada') ? 'text-emerald-200' : 'text-neutral-500'}`} aria-live="polite">
-          {testMessage ?? 'Use o teste para confirmar a configuração deste aparelho.'}
+        <p className={`text-xs ${testMessage === t('settings.notificacaoEnviadaParaEsteDispositivo') ? 'text-emerald-200' : 'text-neutral-500'}`} aria-live="polite">
+          {testMessage ?? t('settings.notifications.testHint')}
         </p>
         <button
           type="button"
@@ -221,7 +219,7 @@ function NotificationSettings({ session }: { session: SettingsScreenProps['sessi
           onClick={() => void handleSendTest()}
           className="flex h-10 items-center justify-center rounded-lg border border-noir-gold/35 bg-noir-gold/10 px-4 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-noir-champagne transition hover:bg-noir-gold/20 disabled:cursor-not-allowed disabled:opacity-45"
         >
-          {isSendingTest ? 'Enviando...' : 'Enviar teste'}
+          {isSendingTest ? t('settings.notifications.sending') : t('settings.notifications.sendTest')}
         </button>
       </div>
     </section>
@@ -233,18 +231,20 @@ function AccountSettings({ onOpenDelete, onRequestSignOut, userEmail }: AccountS
     <>
       <SocialShortcuts />
 
+      <RegionSettings />
+
       <section className="overflow-hidden rounded-xl border border-white/10 bg-[#1a1a1e]">
-        <SettingsRow label="E-mail" description="Endereço usado para acessar sua conta." value={userEmail} />
+        <SettingsRow label={t('settings.account.email')} description={t('settings.account.emailDescription')} value={userEmail} />
         <SettingsRow
-          label="Sessão"
-          description="Encerre o acesso neste dispositivo."
+          label={t('settings.account.session')}
+          description={t('settings.account.sessionDescription')}
           action={(
             <button
               type="button"
               onClick={onRequestSignOut}
               className="flex h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-4 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-300 hover:border-white/20 hover:bg-white/[0.04] hover:text-white"
             >
-              <LogOut size={15} /> Sair
+              <LogOut size={15} /> {t('common.signOut')}
             </button>
           )}
         />
@@ -252,15 +252,15 @@ function AccountSettings({ onOpenDelete, onRequestSignOut, userEmail }: AccountS
 
       <section className="overflow-hidden rounded-xl border border-white/10 bg-[#1a1a1e]">
         <SettingsRow
-          label="Excluir conta"
-          description="Remove permanentemente sua conta e encerra seu acesso ao Horizon."
+          label={t('settings.account.deleteAccount')}
+          description={t('settings.account.deleteAccountDescription')}
           action={(
             <button
               type="button"
               onClick={onOpenDelete}
               className="flex h-10 items-center justify-center gap-2 rounded-lg border border-red-400/25 bg-red-500/10 px-4 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-red-100 hover:bg-red-500/20"
             >
-              <Trash2 size={15} /> Excluir
+              <Trash2 size={15} /> {t('common.delete')}
             </button>
           )}
         />
@@ -272,15 +272,15 @@ function AccountSettings({ onOpenDelete, onRequestSignOut, userEmail }: AccountS
 function SettingsSidebar() {
   return (
     <aside className="hidden h-screen w-[324px] shrink-0 flex-col border-r border-white/5 bg-noir-base px-[34px] py-9 md:flex">
-      <NavLink to="/" aria-label="Voltar para a página inicial" className="flex w-fit items-center gap-2">
+      <NavLink to="/" aria-label={t('nav.shelf')} className="flex w-fit items-center gap-2">
         <span className="font-serif text-[31px] font-extrabold italic leading-none text-noir-champagne lowercase">
           horizon<span className="text-noir-gold">.</span>
         </span>
         <span className="mt-1 rounded border border-noir-gold/25 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.24em] text-noir-gold/70">Noir</span>
       </NavLink>
 
-      <nav className="mt-[66px] flex flex-col gap-[14px]" aria-label="Configurações">
-        <span className="mb-1 ml-4 text-[10px] font-bold uppercase tracking-[0.28em] text-neutral-600">Configurações</span>
+      <nav className="mt-[66px] flex flex-col gap-[14px]" aria-label={t('settings.eyebrow')}>
+        <span className="mb-1 ml-4 text-[10px] font-bold uppercase tracking-[0.28em] text-neutral-600">{t('settings.eyebrow')}</span>
         {settingsLinks.map((link) => (
           <NavLink
             key={link.to}
@@ -320,25 +320,25 @@ function DeleteAccountDialog({
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 px-5 backdrop-blur-[5px]">
-      <button type="button" aria-label="Cancelar exclusao" className="absolute inset-0 cursor-default" onClick={onCancel} />
+      <button type="button" aria-label={t('settings.account.deleteCancel')} className="absolute inset-0 cursor-default" onClick={onCancel} />
       <section role="dialog" aria-modal="true" aria-labelledby="delete-account-title" className="relative z-10 w-full max-w-[460px] overflow-hidden rounded-2xl border border-white/10 bg-[#1a1a1e] shadow-[0_28px_90px_rgba(0,0,0,0.72)]">
         <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-full border border-red-400/20 bg-red-500/10 text-red-300"><AlertTriangle size={18} /></span>
-            <div><p className="font-mono text-[9px] font-bold uppercase tracking-[0.24em] text-red-300">Excluir conta</p><h2 id="delete-account-title" className="mt-1 font-serif text-xl font-extrabold text-white">Remover sua conta?</h2></div>
+            <div><p className="font-mono text-[9px] font-bold uppercase tracking-[0.24em] text-red-300">{t('settings.account.deleteAccount')}</p><h2 id="delete-account-title" className="mt-1 font-serif text-xl font-extrabold text-white">{t('settings.account.deleteTitle')}</h2></div>
           </div>
-          <button type="button" onClick={onCancel} aria-label="Fechar" disabled={isDeleting} className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-neutral-400 disabled:opacity-60"><X size={18} /></button>
+          <button type="button" onClick={onCancel} aria-label={t('common.close')} disabled={isDeleting} className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-neutral-400 disabled:opacity-60"><X size={18} /></button>
         </div>
 
         <div className="px-6 py-6">
-          <p className="text-sm leading-6 text-neutral-300">Você está prestes a excluir a conta <strong className="font-semibold text-white">{userEmail}</strong>. Esta ação não pode ser desfeita.</p>
+          <p className="text-sm leading-6 text-neutral-300"><Trans i18nKey="settings.account.deleteWarning" values={{ email: userEmail }} components={{ strong: <strong className="font-semibold text-white" /> }} /></p>
           <label className="mt-5 flex flex-col gap-2">
-            <span className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-neutral-500">Digite seu e-mail para confirmar</span>
+            <span className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-neutral-500">{t('settings.account.deleteConfirmEmail')}</span>
             <input type="email" value={emailConfirmation} onChange={(event) => setEmailConfirmation(event.target.value)} autoComplete="off" className="h-11 rounded-lg border border-white/10 bg-[#101012] px-4 text-sm outline-none focus:border-red-300/50" />
           </label>
 
           <label className="mt-4 flex flex-col gap-2">
-            <span className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-neutral-500">Senha atual</span>
+            <span className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-neutral-500">{t('settings.account.deleteCurrentPassword')}</span>
             <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" className="h-11 rounded-lg border border-white/10 bg-[#101012] px-4 text-sm outline-none focus:border-red-300/50" />
           </label>
 
@@ -346,8 +346,8 @@ function DeleteAccountDialog({
         </div>
 
         <footer className="flex gap-3 border-t border-white/10 bg-black/10 p-5">
-          <button type="button" onClick={onCancel} disabled={isDeleting} className="flex h-11 flex-1 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] px-4 font-mono text-xs font-bold uppercase tracking-wide text-neutral-300 disabled:opacity-60">Cancelar</button>
-          <button type="button" onClick={() => onConfirm(emailConfirmation, password)} disabled={isDeleting || !canDelete} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-red-400/30 bg-red-500/15 px-4 font-mono text-xs font-bold uppercase tracking-wide text-red-200 disabled:opacity-40"><Trash2 size={16} />{isDeleting ? 'Excluindo' : 'Excluir'}</button>
+          <button type="button" onClick={onCancel} disabled={isDeleting} className="flex h-11 flex-1 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] px-4 font-mono text-xs font-bold uppercase tracking-wide text-neutral-300 disabled:opacity-60">{t('common.cancel')}</button>
+          <button type="button" onClick={() => onConfirm(emailConfirmation, password)} disabled={isDeleting || !canDelete} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-red-400/30 bg-red-500/15 px-4 font-mono text-xs font-bold uppercase tracking-wide text-red-200 disabled:opacity-40"><Trash2 size={16} />{isDeleting ? t('common.deleting') : t('common.delete')}</button>
         </footer>
       </section>
     </div>

@@ -5,6 +5,7 @@ import { fetchAudiovisualSeasonCompletions } from "../../../services/audiovisual
 import { useMangaHint } from "../../../hooks/useMediaTypeTag";
 import { getBookVolume, getMediaTypeLabel } from "../../../utils/mediaTypeLabel";
 import { formatTicketDate } from "../utils";
+import { t } from "../../../i18n/index.ts";
 
 type Fact = {
   label: string;
@@ -36,10 +37,10 @@ function hasTime(value?: string | number) {
 
 function getGameTimeFact(item: MediaItem, timeView: "campaign" | "played"): Fact {
   if (timeView === "played" && hasTime(item.hours_played)) {
-    return { label: "Tempo jogado", value: formatGameCampaignTime(item.hours_played) };
+    return { label: t("dossier.tempoJogado"), value: formatGameCampaignTime(item.hours_played) };
   }
 
-  return { label: "História principal", value: formatGameCampaignTime(item.campaign_hours) };
+  return { label: t("dossier.historiaPrincipal"), value: formatGameCampaignTime(item.campaign_hours) };
 }
 
 function getDossierFacts(item: MediaItem, mediaDisplayType: string, gameTimeView: "campaign" | "played", seasonPeriod: string, mangaHint?: boolean): Fact[] {
@@ -48,22 +49,22 @@ function getDossierFacts(item: MediaItem, mediaDisplayType: string, gameTimeView
 
   if (isAudiovisual && isSeries) {
     return [
-      { label: "Tipo", value: item.type === "animes" ? "Anime (Série)" : mediaDisplayType },
-      { label: "Temporadas", value: item.season_count || "Não informado" },
-      { label: "Episódios", value: item.episode_count || "Não informado" },
-      { label: "Criador", value: item.director || item.creator },
-      { label: "Ano", value: item.releaseYear },
-      { label: seasonPeriod ? "Assistida entre" : "Assistida em", value: seasonPeriod || (item.watched_at ? formatTicketDate(item.watched_at) : "") },
+      { label: t("dossier.tipo"), value: item.type === "animes" ? t("dossier.animeSerie") : mediaDisplayType },
+      { label: t("dossier.temporadas"), value: item.season_count || t("dossier.naoInformado") },
+      { label: t("dossier.episodios"), value: item.episode_count || t("dossier.naoInformado") },
+      { label: t("dossier.criador"), value: item.director || item.creator },
+      { label: t("dossier.ano"), value: item.releaseYear },
+      { label: seasonPeriod ? t("dossier.assistidaEntre") : t("dossier.assistidaEm"), value: seasonPeriod || (item.watched_at ? formatTicketDate(item.watched_at) : "") },
     ];
   }
 
   if (isAudiovisual) {
     return [
-      { label: "Tipo", value: item.type === "animes" ? "Anime (Filme)" : mediaDisplayType },
-      { label: "Duração", value: item.runtime_minutes ? `${item.runtime_minutes} min` : "" },
-      { label: "Diretor", value: item.director },
-      { label: "Ano", value: item.releaseYear },
-      { label: "Assistido em", value: item.watched_at ? formatTicketDate(item.watched_at) : "" },
+      { label: t("dossier.tipo"), value: item.type === "animes" ? t("dossier.animeFilme") : mediaDisplayType },
+      { label: t("dossier.duracao"), value: item.runtime_minutes ? `${item.runtime_minutes} min` : "" },
+      { label: t("dossier.diretor"), value: item.director },
+      { label: t("dossier.ano"), value: item.releaseYear },
+      { label: t("dossier.assistidoEm"), value: item.watched_at ? formatTicketDate(item.watched_at) : "" },
     ];
   }
 
@@ -71,20 +72,20 @@ function getDossierFacts(item: MediaItem, mediaDisplayType: string, gameTimeView
     const volume = getBookVolume(item, mangaHint);
 
     return [
-      { label: "Tipo", value: getMediaTypeLabel(item, mangaHint) },
-      ...(volume ? [{ label: "Volume", value: String(volume) }] : []),
-      { label: "Páginas", value: item.page_count },
-      { label: "Autor", value: item.creator },
-      { label: "Ano", value: item.releaseYear },
-      { label: "Lido em", value: item.completed_at ? formatTicketDate(item.completed_at) : "" },
+      { label: t("dossier.tipo"), value: getMediaTypeLabel(item, mangaHint) },
+      ...(volume ? [{ label: t("dossier.volume"), value: String(volume) }] : []),
+      { label: t("dossier.paginas"), value: item.page_count },
+      { label: t("dossier.autor"), value: item.creator },
+      { label: t("dossier.ano"), value: item.releaseYear },
+      { label: t("dossier.lidoEm"), value: item.completed_at ? formatTicketDate(item.completed_at) : "" },
     ];
   }
 
   return [
-    { label: "Tipo", value: "Jogo" },
+    { label: t("dossier.tipo"), value: t("mediaType.game") },
     getGameTimeFact(item, gameTimeView),
-    { label: "Estúdio", value: item.creator },
-    { label: "Ano", value: item.releaseYear },
+    { label: t("dossier.estudio"), value: item.creator },
+    { label: t("dossier.ano"), value: item.releaseYear },
   ];
 }
 
@@ -121,24 +122,24 @@ export function DossierFacts({ item, mediaDisplayType }: { item: MediaItem; medi
   return (
     <section className="mt-8 rounded-xl border border-white/10 bg-white/[0.025] p-5">
       <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-neutral-600">
-        Ficha
+        {t("dossier.ficha")}
       </p>
       <div className="grid grid-cols-2 gap-x-4 gap-y-4">
         {visibleFacts.map((fact) => {
-          const isGameTimeFact = fact.label === "Tempo jogado" || fact.label === "História principal";
+          const isGameTimeFact = fact.label === t("dossier.tempoJogado") || fact.label === t("dossier.historiaPrincipal");
 
           if (canSwitchGameTime && isGameTimeFact) {
             return (
               <div key="game-time" className="min-w-0">
                 <div className="flex h-4 items-center gap-1.5">
                   <span className="font-mono text-[9px] font-bold uppercase leading-none tracking-[0.18em] text-neutral-600">
-                    {activeGameTimeView === "campaign" ? "Tempo de campanha" : "Tempo jogado"}
+                    {activeGameTimeView === "campaign" ? t("dossier.tempoDeCampanha") : t("dossier.tempoJogado")}
                   </span>
                   <button
                     type="button"
                     onClick={() => setGameTimeView(activeGameTimeView === "campaign" ? "played" : "campaign")}
-                    aria-label={activeGameTimeView === "campaign" ? "Ver tempo jogado" : "Ver tempo de campanha"}
-                    title={activeGameTimeView === "campaign" ? "Ver tempo jogado" : "Ver tempo de campanha"}
+                    aria-label={activeGameTimeView === "campaign" ? t("dossier.verTempoJogado") : t("dossier.verTempoDeCampanha")}
+                    title={activeGameTimeView === "campaign" ? t("dossier.verTempoJogado") : t("dossier.verTempoDeCampanha")}
                     className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full leading-none text-neutral-600 transition-colors hover:bg-white/5 hover:text-noir-champagne"
                   >
                     <ArrowLeftRight size={9} className="block" />

@@ -22,6 +22,7 @@ import {
 import type { BookCatalogResult, GameCatalogResult, MovieCatalogResult } from "../../../../services/types";
 import type { WatchSource } from "../../../../services/watchProvidersService/types";
 import type { UseMediaCatalogSearchParams } from "../../types";
+import { t } from "../../../../i18n/index.ts";
 
 function isAbortError(error: unknown) {
   return error instanceof Error && error.name === "AbortError";
@@ -166,7 +167,7 @@ export function useMediaCatalogSearch({ getValues, isOpen, selectedType, setValu
           if (requestId !== gameSearchRequestRef.current) return;
 
           setGameSearchResults(results);
-          setGameSearchError(results.length === 0 ? "Nenhum jogo encontrado." : "");
+          setGameSearchError(results.length === 0 ? t("addMedia.nenhumJogoEncontrado") : "");
         })
         .catch((error) => {
           if (requestId !== gameSearchRequestRef.current) return;
@@ -174,7 +175,7 @@ export function useMediaCatalogSearch({ getValues, isOpen, selectedType, setValu
 
           console.error(error);
           setGameSearchResults([]);
-          setGameSearchError(error instanceof Error ? error.message : "Erro ao buscar jogos.");
+          setGameSearchError(error instanceof Error ? error.message : t("addMedia.erroAoBuscarJogos"));
         })
         .finally(() => {
           if (requestId === gameSearchRequestRef.current) {
@@ -209,11 +210,11 @@ export function useMediaCatalogSearch({ getValues, isOpen, selectedType, setValu
 
       const searchCatalog = selectedType === "animes" ? searchAnimes : searchMovies;
       const emptySearchMessage = selectedType === "animes"
-        ? "Nenhum anime encontrado."
-        : "Nenhum filme ou série encontrado.";
+        ? t("addMedia.nenhumAnimeEncontrado")
+        : t("addMedia.nenhumFilmeOuSerieEncontrado");
       const searchErrorMessage = selectedType === "animes"
-        ? "Erro ao buscar animes."
-        : "Erro ao buscar filmes e séries.";
+        ? t("addMedia.erroAoBuscarAnimes")
+        : t("addMedia.erroAoBuscarFilmesE");
 
       searchCatalog(trimmedQuery, controller.signal)
         .then((results) => {
@@ -266,7 +267,7 @@ export function useMediaCatalogSearch({ getValues, isOpen, selectedType, setValu
           if (requestId !== bookSearchRequestRef.current) return;
 
           setBookSearchResults(results);
-          setBookSearchError(results.length === 0 ? "Nenhum livro encontrado." : "");
+          setBookSearchError(results.length === 0 ? t("addMedia.nenhumLivroEncontrado") : "");
         })
         .catch((error) => {
           if (requestId !== bookSearchRequestRef.current) return;
@@ -274,7 +275,7 @@ export function useMediaCatalogSearch({ getValues, isOpen, selectedType, setValu
 
           console.error(error);
           setBookSearchResults([]);
-          setBookSearchError(error instanceof Error ? error.message : "Erro ao buscar livros.");
+          setBookSearchError(error instanceof Error ? error.message : t("addMedia.erroAoBuscarLivros"));
         })
         .finally(() => {
           if (requestId === bookSearchRequestRef.current) {
@@ -402,7 +403,7 @@ export function useMediaCatalogSearch({ getValues, isOpen, selectedType, setValu
       setValue("backdrop", backdrop, { shouldDirty: true, shouldValidate: true });
       setCoverBackdrop(backdrop);
       setCoverFallback(fallbackCover);
-      setGameSearchError("Preenchi com os dados básicos, mas não consegui carregar os detalhes.");
+      setGameSearchError(t("addMedia.basicDataOnly"));
     } finally {
       if (requestId === catalogSelectionRequestRef.current) {
         if (!enrichmentPromise) setIsCampaignHoursLoading(false);
@@ -444,7 +445,7 @@ export function useMediaCatalogSearch({ getValues, isOpen, selectedType, setValu
       fillMediaFields(applyMovieCatalogDetails({ ...movie, creator: "", director: "", description: "", runtimeMinutes: "", seasonCount: "", episodeCount: "" }));
       setValue("backdrop", backdrop, { shouldDirty: true, shouldValidate: true });
       setCoverBackdrop(backdrop);
-      setMovieSearchError("Preenchi com os dados basicos, mas nao consegui carregar os detalhes.");
+      setMovieSearchError(t("addMedia.preenchiComOsDadosBasicos"));
     } finally {
       if (requestId === catalogSelectionRequestRef.current) {
         setIsCatalogSelectionLoading(false);
@@ -482,7 +483,7 @@ export function useMediaCatalogSearch({ getValues, isOpen, selectedType, setValu
       fillMediaFields(applyBookCatalogDetails({ ...book, description: "" }));
       setValue("backdrop", backdrop, { shouldDirty: true, shouldValidate: true });
       setCoverBackdrop(backdrop);
-      setBookSearchError("Preenchi com os dados basicos, mas nao consegui carregar os detalhes.");
+      setBookSearchError(t("addMedia.preenchiComOsDadosBasicos"));
     } finally {
       if (requestId === catalogSelectionRequestRef.current) {
         setIsCatalogSelectionLoading(false);
@@ -494,7 +495,7 @@ export function useMediaCatalogSearch({ getValues, isOpen, selectedType, setValu
     const trimmedIsbn = isbn.trim();
 
     if (!trimmedIsbn) {
-      setBookIsbnSearchError("Informe um ISBN para buscar a edição.");
+      setBookIsbnSearchError(t("addMedia.isbnRequired"));
       return;
     }
 
@@ -514,7 +515,7 @@ export function useMediaCatalogSearch({ getValues, isOpen, selectedType, setValu
     } catch (error) {
       console.error(error);
       setBookSearchError("");
-      setBookIsbnSearchError(error instanceof Error ? error.message : "Edição não encontrada pelo ISBN.");
+      setBookIsbnSearchError(error instanceof Error ? error.message : t("addMedia.edicaoNaoEncontradaPeloIsbn"));
     } finally {
       setIsBookIsbnSearchLoading(false);
     }
@@ -535,7 +536,7 @@ export function useMediaCatalogSearch({ getValues, isOpen, selectedType, setValu
       && /^[A-Z0-9]{10}$/.test(compactIdentifier)
       && !/^\d{9}[\dX]$/.test(compactIdentifier)
     ) {
-      setBookIsbnSearchError("Esse código parece ser um ASIN da Amazon. Informe o ISBN-10 ou ISBN-13 da edição.");
+      setBookIsbnSearchError(t("addMedia.asinDetected"));
       return;
     }
 
@@ -563,7 +564,7 @@ export function useMediaCatalogSearch({ getValues, isOpen, selectedType, setValu
         .catch((error) => {
           if (isAbortError(error)) return;
           console.error(error);
-          setBookIsbnSearchError(error instanceof Error ? error.message : "Edicao nao encontrada pelo ISBN.");
+          setBookIsbnSearchError(error instanceof Error ? error.message : t("addMedia.edicaoNaoEncontradaPeloIsbn2"));
         })
         .finally(() => {
           if (isbnSearchControllerRef.current === controller) {

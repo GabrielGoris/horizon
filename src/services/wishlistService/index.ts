@@ -1,6 +1,7 @@
 import { supabase } from "../../lib/supabase";
 import type { MediaItem, MediaType } from "../../types";
 import type { PriorityItem, PriorityPreview, WishlistPositionUpdate, WishlistPreview } from "./types";
+import { t } from "../../i18n/index.ts";
 
 export const WISHLIST_LIMIT = 10;
 
@@ -30,7 +31,7 @@ async function getCurrentUserId() {
   const { data, error } = await supabase.auth.getUser();
 
   if (error || !data.user) {
-    throw new Error("Usuário não autenticado.");
+    throw new Error(t("errors.usuarioNaoAutenticado"));
   }
 
   return data.user.id;

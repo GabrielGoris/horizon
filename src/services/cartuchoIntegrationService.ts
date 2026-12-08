@@ -1,6 +1,7 @@
 import { Capacitor, CapacitorHttp } from "@capacitor/core";
 import type { Session } from "@supabase/supabase-js";
 import { getApiUrl } from "./apiUrl";
+import { t } from "../i18n/index.ts";
 
 export type CartuchoConnection = {
   connected_at: string;
@@ -37,7 +38,7 @@ async function requestCartuchoApi<T>(session: Session, init?: RequestInit) {
     ok = response.ok;
   }
 
-  if (!ok) throw new Error(result.message ?? "Não foi possível acessar a integração com o Cartucho.");
+  if (!ok) throw new Error(result.message ?? t("errors.naoFoiPossivelAcessarA"));
   return result;
 }
 

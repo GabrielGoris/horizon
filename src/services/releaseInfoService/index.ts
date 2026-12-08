@@ -3,6 +3,7 @@ import type { TmdbDetails } from "../types";
 import { getWatchSourceKey, resolveTmdbTarget } from "../watchProvidersService";
 import type { WatchSource } from "../watchProvidersService/types";
 import type { ReleaseInfo, TmdbReleaseDatesResponse } from "./types";
+import { getCountry, getTmdbLanguage } from "../../i18n/index.ts";
 import { getTodayKey, pickMovieRelease, pickSeriesRelease } from "./utils";
 
 const releaseRequests = new Map<string, Promise<ReleaseInfo | null>>();
@@ -15,11 +16,11 @@ async function loadReleaseInfo(source: WatchSource) {
 
   if (target.mediaType === "movie") {
     const response = await requestCatalog<TmdbReleaseDatesResponse>("tmdb", `movie/${target.id}/release_dates`);
-    return pickMovieRelease(response, today);
+    return pickMovieRelease(response, today, getCountry());
   }
 
   const details = await requestCatalog<TmdbDetails>("tmdb", `tv/${target.id}`, {
-    searchParams: new URLSearchParams({ append_to_response: "credits", language: "pt-BR" }),
+    searchParams: new URLSearchParams({ append_to_response: "credits", language: getTmdbLanguage() }),
   });
   return pickSeriesRelease(details.first_air_date, today);
 }

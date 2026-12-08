@@ -1,11 +1,12 @@
 import { CircleAlert, CopyPlus, X } from "lucide-react";
 import type { DuplicateMediaDialogProps } from "./types";
+import { t } from "../../i18n/index.ts";
 
 export function DuplicateMediaDialog({
   cover,
-  confirmLabel = "Adicionar novamente",
+  confirmLabel = t("app.adicionarNovamente"),
   description,
-  heading = "Adicionar novamente?",
+  heading = t("app.adicionarNovamente2"),
   isConfirming = false,
   onCancel,
   onConfirm,
@@ -20,7 +21,7 @@ export function DuplicateMediaDialog({
     >
       <button
         type="button"
-        aria-label="Cancelar adição duplicada"
+        aria-label={t("app.cancelarAdicaoDuplicada")}
         className="absolute inset-0 cursor-default"
         onClick={onCancel}
       />
@@ -51,7 +52,7 @@ export function DuplicateMediaDialog({
             type="button"
             onClick={onCancel}
             disabled={isConfirming}
-            aria-label="Fechar"
+            aria-label={t("app.fechar")}
             className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-neutral-400 transition-colors hover:border-white/20 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
           >
             <X size={18} />
@@ -68,12 +69,12 @@ export function DuplicateMediaDialog({
               />
             ) : (
               <div className="flex h-28 w-20 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] px-2 text-center font-mono text-[9px] uppercase tracking-widest text-neutral-600 shadow-lg">
-                Sem capa
+                {t("app.semCapa")}
               </div>
             )}
 
             <p id="duplicate-media-description" className="self-center text-sm leading-6 text-neutral-300">
-              {description ?? <><strong className="font-semibold text-white">{title}</strong> já está na sua biblioteca. Deseja adicioná-lo novamente?</>}
+              {description ?? <><strong className="font-semibold text-white">{title}</strong> {t("app.jaEstaNaSuaBiblioteca")}</>}
             </p>
           </div>
         </div>
@@ -85,7 +86,7 @@ export function DuplicateMediaDialog({
             disabled={isConfirming}
             className="flex h-11 flex-1 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] px-4 font-mono text-xs font-bold uppercase tracking-wide text-neutral-300 transition-colors hover:border-white/20 hover:bg-white/[0.06] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Cancelar
+            {t("app.cancelar")}
           </button>
 
           <button
@@ -95,7 +96,7 @@ export function DuplicateMediaDialog({
             className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-noir-gold/35 bg-noir-gold/15 px-4 font-mono text-xs font-bold uppercase tracking-wide text-noir-champagne transition-colors hover:border-noir-gold/55 hover:bg-noir-gold/25 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <CopyPlus size={16} />
-            {isConfirming ? "Salvando" : confirmLabel}
+            {isConfirming ? t("app.salvando") : confirmLabel}
           </button>
         </footer>
       </section>

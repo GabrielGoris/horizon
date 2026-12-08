@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { getAuthErrorMessage } from '../../lib/auth';
 import { supabase } from '../../lib/supabase';
 import type { MfaChallengeScreenProps } from './types';
+import { t } from '../../i18n/index.ts';
 
 export function MfaChallengeScreen({ onVerified }: MfaChallengeScreenProps) {
   const [factorId, setFactorId] = useState<string | null>(null);
@@ -23,7 +24,7 @@ export function MfaChallengeScreen({ onVerified }: MfaChallengeScreenProps) {
 
       const factor = data.totp.find((candidate) => candidate.status === 'verified');
       setFactorId(factor?.id ?? null);
-      if (!factor) setErrorMessage('Nenhum autenticador verificado foi encontrado.');
+      if (!factor) setErrorMessage(t("auth.nenhumAutenticadorVerificadoFoiEncontrado"));
     });
 
     return () => {
@@ -55,9 +56,9 @@ export function MfaChallengeScreen({ onVerified }: MfaChallengeScreenProps) {
         <span className="flex h-12 w-12 items-center justify-center rounded-full border border-noir-gold/25 bg-noir-gold/10 text-noir-gold">
           <KeyRound size={22} />
         </span>
-        <p className="mt-7 font-mono text-[10px] font-bold uppercase tracking-[0.28em] text-noir-gold">Verificação em duas etapas</p>
-        <h1 className="mt-3 font-serif text-4xl font-black italic text-noir-champagne">Confirme que é você.</h1>
-        <p className="mt-4 text-sm leading-6 text-neutral-400">Digite o código de seis dígitos do seu aplicativo autenticador.</p>
+        <p className="mt-7 font-mono text-[10px] font-bold uppercase tracking-[0.28em] text-noir-gold">{t("auth.verificacaoEmDuasEtapas")}</p>
+        <h1 className="mt-3 font-serif text-4xl font-black italic text-noir-champagne">{t("auth.confirmeQueEVoce")}</h1>
+        <p className="mt-4 text-sm leading-6 text-neutral-400">{t("auth.digiteOCodigoDeSeis")}</p>
 
         <form noValidate onSubmit={handleSubmit} className="mt-7 flex flex-col gap-4">
           <input
@@ -69,7 +70,7 @@ export function MfaChallengeScreen({ onVerified }: MfaChallengeScreenProps) {
             value={code}
             onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
             placeholder="000000"
-            aria-label="Codigo do autenticador"
+            aria-label={t("auth.codigoDoAutenticador")}
             className="h-14 rounded-xl border border-white/10 bg-[#101012] px-4 text-center font-mono text-2xl tracking-[0.45em] outline-none focus:border-noir-gold"
             required
           />

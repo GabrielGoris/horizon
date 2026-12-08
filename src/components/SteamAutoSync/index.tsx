@@ -20,6 +20,7 @@ import {
 } from "../../utils/libraryEvents";
 import { SteamGamesAddedDialog } from "../SteamGamesAddedDialog";
 import { mergeSteamGames, readSteamNews, reconcileSteamNews, saveSteamNews, type SteamNews } from "../../utils/steamNews";
+import { t } from "../../i18n/index.ts";
 
 type SteamAutoSyncProps = {
   session: Session;
@@ -39,10 +40,10 @@ export function SteamAutoSync({ session }: SteamAutoSyncProps) {
         setIsActing(true); setActionError("");
         try {
           const item = await fetchMediaItem({ source: "steam", externalId: String(game.appId) });
-          if (!item) throw new Error("Este jogo não está mais na biblioteca.");
+          if (!item) throw new Error(t("library.esteJogoNaoEstaMais"));
           if (action === "delete") setItemToDelete(item);
           else navigate(`/dossier/${item.id}`, { state: { returnTo: "/games" } });
-        } catch (error) { setActionError(error instanceof Error ? error.message : "Não foi possível abrir o item."); }
+        } catch (error) { setActionError(error instanceof Error ? error.message : t("library.naoFoiPossivelAbrirO")); }
         finally { setIsActing(false); }
       })();
     });
@@ -146,8 +147,8 @@ export function SteamAutoSync({ session }: SteamAutoSyncProps) {
         } catch (error) {
           if (isActive.current && newGames.length > 0) {
             setDetailError(error instanceof Error
-              ? `Os jogos foram adicionados, mas o detalhamento parou: ${error.message}`
-              : "Os jogos foram adicionados, mas o detalhamento não foi concluído.");
+              ? t("library.enrichmentStopped", { error: error.message })
+              : t("library.osJogosForamAdicionadosMas"));
           }
         } finally {
           if (isActive.current) setIsDetailing(false);
@@ -191,7 +192,7 @@ export function SteamAutoSync({ session }: SteamAutoSyncProps) {
         setNews((previous) => previous ? { ...previous, pending: previous.pending.filter((game) => String(game.appId) !== itemToDelete.external_id) } : previous);
         notifyLibraryUpdated();
         setItemToDelete(null);
-      } catch { setActionError("Não foi possível excluir o jogo. Tente novamente."); setItemToDelete(null); }
+      } catch { setActionError(t("library.naoFoiPossivelExcluirO")); setItemToDelete(null); }
       finally { setIsActing(false); }
     }} /> :
     <SteamGamesAddedDialog

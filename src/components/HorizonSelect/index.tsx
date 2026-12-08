@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { t } from "../../i18n/index.ts";
 
 export type HorizonSelectOption = {
   label: string;
@@ -64,7 +65,7 @@ export function HorizonSelect({ ariaLabel, className = "", onChange, options, va
           isOpen ? "border-noir-gold ring-1 ring-noir-gold" : "border-white/10 hover:border-white/20"
         }`}
       >
-        <span className="min-w-0 truncate text-white">{selectedOption?.label ?? "Selecione uma opção"}</span>
+        <span className="min-w-0 truncate text-white">{selectedOption?.label ?? t("app.selecioneUmaOpcao")}</span>
         <ChevronDown aria-hidden="true" size={15} className={`shrink-0 text-neutral-500 transition-transform ${isOpen ? "rotate-180" : ""}`} />
       </button>
 

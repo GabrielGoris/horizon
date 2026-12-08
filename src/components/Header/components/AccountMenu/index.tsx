@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useMyProfile } from '../../../../hooks/useMyProfile'
 import { useSocialBadges } from '../../../../hooks/useSocialBadges'
+import { t } from '../../../../i18n/index.ts'
 import { supabase } from '../../../../lib/supabase'
 import { CountBadge } from '../../../CountBadge'
 import { ProfileAvatar } from '../../../ProfileAvatar'
@@ -15,7 +16,7 @@ export function AccountMenu({ userEmail }: AccountMenuProps) {
   const { profile } = useMyProfile()
   const pendingRequests = useSocialBadges().total
   const email = userEmail ?? sessionEmail ?? ''
-  const name = profile?.display_name || profile?.username || email || 'Conta Horizon'
+  const name = profile?.display_name || profile?.username || email || t('header.accountFallback')
 
   useEffect(() => {
     if (userEmail) return
@@ -43,7 +44,7 @@ export function AccountMenu({ userEmail }: AccountMenuProps) {
 
   return (
     <div ref={menuRef} className="relative shrink-0">
-      <button type="button" onClick={() => setIsOpen((current) => !current)} aria-label="Abrir opções da conta" aria-expanded={isOpen} title={email || 'Conta'} className="relative flex rounded-full transition hover:opacity-85">
+      <button type="button" onClick={() => setIsOpen((current) => !current)} aria-label={t('header.openAccount')} aria-expanded={isOpen} title={email || t('settings.sections.account.title')} className="relative flex rounded-full transition hover:opacity-85">
         <ProfileAvatar avatarUrl={profile?.avatar_url} name={name} />
         {pendingRequests > 0 && <span aria-hidden className="pointer-events-none absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-[#131315] bg-noir-gold" />}
       </button>
@@ -58,7 +59,7 @@ export function AccountMenu({ userEmail }: AccountMenuProps) {
             </span>
           </div>
 
-          <nav className="flex flex-col gap-1 overflow-y-auto p-2" aria-label="Opções da conta">
+          <nav className="flex flex-col gap-1 overflow-y-auto p-2" aria-label={t('header.accountOptions')}>
             {ACCOUNT_LINKS.map((link) => (
               <NavLink
                 key={link.to}

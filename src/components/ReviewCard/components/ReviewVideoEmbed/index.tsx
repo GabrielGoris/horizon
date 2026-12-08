@@ -1,6 +1,7 @@
 import { ExternalLink, Play } from "lucide-react";
 import { useState } from "react";
 import type { ReviewVideoEmbedProps } from "../../types";
+import { t } from "../../../../i18n/index.ts";
 
 export function ReviewVideoEmbed({ video }: ReviewVideoEmbedProps) {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -8,7 +9,7 @@ export function ReviewVideoEmbed({ video }: ReviewVideoEmbedProps) {
   if (video.kind === "link") {
     return (
       <a href={video.url} target="_blank" rel="noreferrer" className="flex h-11 w-fit items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-4 text-xs font-semibold text-neutral-200 transition hover:border-white/25 hover:text-white">
-        <Play size={14} className="text-noir-gold" /> Ver vídeo no {video.platform} <ExternalLink size={12} className="text-neutral-500" />
+        <Play size={14} className="text-noir-gold" /> {t("social.watchVideoOn", { platform: video.platform })} <ExternalLink size={12} className="text-neutral-500" />
       </a>
     );
   }
@@ -18,7 +19,7 @@ export function ReviewVideoEmbed({ video }: ReviewVideoEmbedProps) {
       <div className="aspect-video w-full overflow-hidden rounded-lg bg-black">
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${video.videoId}?autoplay=1&rel=0`}
-          title="Vídeo da review"
+          title={t("social.videoDaReview")}
           allow="autoplay; encrypted-media; picture-in-picture"
           allowFullScreen
           className="h-full w-full"

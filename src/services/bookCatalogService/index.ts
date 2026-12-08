@@ -15,6 +15,7 @@ import type {
   OpenLibrarySearchResponse,
   OpenLibraryWork,
 } from "../types";
+import { t } from "../../i18n/index.ts";
 
 const searchCache = new CatalogCache<BookCatalogResult[]>();
 const knownBooksStorageKey = "horizon:known-isbn-books";
@@ -141,7 +142,7 @@ function getAmazonCover(isbn: string) {
     : "";
 }
 
-function getFallbackBookCover(isbn: string) {
+export function getFallbackBookCover(isbn: string) {
   return getAmazonCover(isbn) || getIsbnCover(isbn);
 }
 
@@ -647,7 +648,7 @@ export async function getBookByIsbn(isbn: string, signal?: AbortSignal): Promise
   const isbnVariants = getIsbnVariants(normalizedIsbn);
 
   if (isbnVariants.length === 0) {
-    throw new Error("ISBN inválido. Confira os 10 ou 13 dígitos informados.");
+    throw new Error(t("errors.isbnInvalidoConfiraOs10"));
   }
 
   const brasilApiBook = await getBookFromBrasilApi(normalizedIsbn, signal);
@@ -709,7 +710,7 @@ export async function getBookByIsbn(isbn: string, signal?: AbortSignal): Promise
       });
     }
 
-    throw new Error("Edição não encontrada na BrasilAPI, Google Books ou Open Library.");
+    throw new Error(t("errors.edicaoNaoEncontradaNaBrasilapi"));
   }
 
   const cover = book.cover?.large || book.cover?.medium || book.cover?.small || getFallbackBookCover(normalizedIsbn);

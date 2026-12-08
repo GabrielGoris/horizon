@@ -5,6 +5,7 @@ import { CustomCategoryIcon } from "../../../../../../components/CustomCategoryI
 import { MediaCard } from "../../../../../../components/MediaCard";
 import { CustomEntryCard } from "../CustomEntryCard";
 import type { GlobalSearchResultsProps } from "../types";
+import { t } from "../../../../../../i18n/index.ts";
 
 const CatalogSearchSheet = lazy(() => import("../../../../../../components/CatalogSearchSheet").then((module) => ({ default: module.CatalogSearchSheet })));
 
@@ -14,14 +15,14 @@ export function GlobalSearchResults({ customCategories, customSearchResults, isS
   return (
     <section className="flex flex-col gap-10">
       <div>
-        <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-noir-gold">Pesquisa global</span>
-        <h3 className="mt-2 font-serif text-2xl font-bold text-white">Resultados para “{query}”</h3>
+        <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-noir-gold">{t("library.pesquisaGlobal")}</span>
+        <h3 className="mt-2 font-serif text-2xl font-bold text-white">{t("library.resultsFor", { query })}</h3>
       </div>
 
       {isSearching ? (
-        <p className="py-12 text-center text-sm text-neutral-500">Buscando em todas as bibliotecas…</p>
+        <p className="py-12 text-center text-sm text-neutral-500">{t("library.buscandoEmTodasAsBibliotecas")}</p>
       ) : searchResults.length === 0 && customSearchResults.length === 0 ? (
-        <p className="py-12 text-center text-sm text-neutral-500">Nenhuma obra encontrada no seu acervo.</p>
+        <p className="py-12 text-center text-sm text-neutral-500">{t("library.nenhumaObraEncontradaNoSeu")}</p>
       ) : <>
       {searchCategories.map((category) => {
         const categoryResults = searchResults.filter((item) => item.type === category.id);
@@ -33,7 +34,7 @@ export function GlobalSearchResults({ customCategories, customSearchResults, isS
             <div className="mb-5 flex items-center justify-between gap-4">
               <h4 className="font-serif text-xl font-bold text-noir-champagne">{category.plural}</h4>
               <Link to={`/${category.id}`} className="font-mono text-[10px] uppercase tracking-widest text-neutral-500 transition-colors hover:text-noir-gold">
-                Abrir biblioteca
+                {t("library.abrirBiblioteca")}
               </Link>
             </div>
             <div className="grid grid-cols-3 gap-2.5 sm:gap-6 md:grid-cols-4 lg:grid-cols-5">
@@ -57,7 +58,7 @@ export function GlobalSearchResults({ customCategories, customSearchResults, isS
                 {category.name_plural}
               </h4>
               <Link to={`/c/${category.slug}`} className="font-mono text-[10px] uppercase tracking-widest text-neutral-500 transition-colors hover:text-noir-gold">
-                Abrir biblioteca
+                {t("library.abrirBiblioteca")}
               </Link>
             </div>
             <div className="grid grid-cols-3 gap-2.5 sm:gap-6 md:grid-cols-4 lg:grid-cols-5">
@@ -77,8 +78,8 @@ export function GlobalSearchResults({ customCategories, customSearchResults, isS
           className="flex items-center justify-between gap-4 rounded-xl border border-dashed border-white/15 px-5 py-4 text-left transition hover:border-noir-gold/40 hover:bg-noir-gold/5"
         >
           <span>
-            <span className="block text-sm font-semibold text-white">Buscar “{query.trim()}” nos catálogos</span>
-            <span className="mt-1 block text-xs text-neutral-500">Filmes, séries, animes, jogos e livros para adicionar direto na sua fila.</span>
+            <span className="block text-sm font-semibold text-white">{t("library.searchCatalogsFor", { query: query.trim() })}</span>
+            <span className="mt-1 block text-xs text-neutral-500">{t("library.filmesSeriesAnimesJogosE")}</span>
           </span>
           <Search size={18} className="shrink-0 text-noir-gold" />
         </button>

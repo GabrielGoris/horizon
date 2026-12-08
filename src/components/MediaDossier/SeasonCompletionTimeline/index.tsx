@@ -4,6 +4,7 @@ import { RatingStars } from "../../RatingStars";
 import type { MediaItem } from "../../../types";
 import { fetchAudiovisualSeasonCompletions, saveAudiovisualSeasonCompletion, type AudiovisualSeasonCompletion } from "../../../services/audiovisualSeasonService";
 import { formatDateInput, getDateInputValue } from "../utils";
+import { t } from "../../../i18n/index.ts";
 
 export function SeasonCompletionTimeline({ item }: { item: MediaItem }) {
   const totalSeasons = Math.max(1, Number(item.season_count) || 0);
@@ -21,7 +22,7 @@ export function SeasonCompletionTimeline({ item }: { item: MediaItem }) {
         setWatchedDates(Object.fromEntries(loaded.map((entry) => [entry.seasonNumber, getDateInputValue(entry.watchedAt)])));
         setRatings(Object.fromEntries(loaded.map((entry) => [entry.seasonNumber, entry.rating ?? 0])));
       })
-      .catch(() => setError("Não foi possível carregar as temporadas."));
+      .catch(() => setError(t("dossier.naoFoiPossivelCarregarAs")));
   }, [item.id]);
 
   const selectedEntry = entries.find((entry) => entry.seasonNumber === seasonNumber);
@@ -40,32 +41,32 @@ export function SeasonCompletionTimeline({ item }: { item: MediaItem }) {
       setRatings((current) => ({ ...current, [seasonNumber]: nextRating }));
       setError("");
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Não foi possível salvar a temporada.");
+      setError(saveError instanceof Error ? saveError.message : t("dossier.naoFoiPossivelSalvarA"));
     }
   };
 
   return (
     <section className="mt-8 rounded-xl border border-white/10 bg-white/[0.025] p-5">
       <div className="mb-4 flex items-baseline justify-between gap-3">
-        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-neutral-600">Temporadas assistidas</p>
+        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-neutral-600">{t("dossier.temporadasAssistidas")}</p>
         {period && <span className="font-mono text-[10px] font-bold tracking-[0.14em] text-noir-champagne">{period}</span>}
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="min-w-0">
-          <span className="mb-1.5 block font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-neutral-600">Temporada</span>
+          <span className="mb-1.5 block font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-neutral-600">{t("dossier.temporada")}</span>
           <HorizonSelect
-            ariaLabel="Selecionar temporada"
+            ariaLabel={t("dossier.selectSeason")}
             value={selectedSeason}
             onChange={setSelectedSeason}
-            options={Array.from({ length: totalSeasons }, (_, index) => ({ label: `Temporada ${index + 1}`, value: String(index + 1) }))}
+            options={Array.from({ length: totalSeasons }, (_, index) => ({ label: t("dossier.seasonNumber", { number: index + 1 }), value: String(index + 1) }))}
             className="[&_button]:h-10 [&_button]:py-0 [&_button]:font-mono [&_button]:text-xs"
           />
         </label>
         <label>
-          <span className="mb-1.5 block font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-neutral-600">Data assistida</span>
+          <span className="mb-1.5 block font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-neutral-600">{t("dossier.dataAssistida")}</span>
           <input
             value={watchedAt}
-            placeholder="DD/MM/AAAA"
+            placeholder={t("dossier.ddMmAaaa")}
             inputMode="numeric"
             onChange={(event) => setWatchedDates((current) => ({ ...current, [seasonNumber]: formatDateInput(event.target.value) }))}
             onBlur={() => { if (watchedAt.trim()) void save(); }}
@@ -75,7 +76,7 @@ export function SeasonCompletionTimeline({ item }: { item: MediaItem }) {
         </label>
       </div>
       <div className="mt-4 flex items-center justify-between gap-4 border-t border-white/[0.07] pt-4">
-        <span className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-neutral-600">Nota da temporada</span>
+        <span className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-neutral-600">{t("dossier.notaDaTemporada")}</span>
         <RatingStars value={rating} onChange={(nextRating) => setRatings((current) => ({ ...current, [seasonNumber]: nextRating }))} onCommit={(nextRating) => { if (watchedAt.trim()) return save(nextRating); }} size={17} emptyClassName="text-white/20" filledClassName="fill-noir-gold text-noir-gold" />
       </div>
       {error && <p className="mt-3 text-xs text-red-300">{error}</p>}

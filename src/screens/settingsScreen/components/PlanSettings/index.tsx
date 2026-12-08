@@ -1,3 +1,4 @@
+import { getIntlLocale, t } from "../../../../i18n/index.ts";
 import { BarChart3, CalendarHeart, Palette, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -10,18 +11,18 @@ import { useSupporterPackages } from "./hooks/useSupporterPackages";
 import type { PlanSettingsProps } from "./types";
 
 const BENEFITS = [
-  { description: "Um selo dourado no seu perfil e nas suas reviews.", icon: <Sparkles size={16} />, title: "Selo de apoiador" },
-  { description: "Totais, horas, páginas, notas médias e gêneros favoritos.", icon: <BarChart3 size={16} />, title: "Estatísticas" },
-  { description: "O resumo do seu ano, obra por obra.", icon: <CalendarHeart size={16} />, title: "Retrospectiva do ano" },
-  { description: "Carmesim, Esmeralda, Safira e Ametista, além do Noir.", icon: <Palette size={16} />, title: "Temas do app" },
+  { description: t("stats.umSeloDouradoNoSeu"), icon: <Sparkles size={16} />, title: t("stats.seloDeApoiador") },
+  { description: t("stats.totaisHorasPaginasNotasMedias"), icon: <BarChart3 size={16} />, title: t("stats.estatisticas") },
+  { description: t("stats.oResumoDoSeuAno"), icon: <CalendarHeart size={16} />, title: t("stats.retrospectivaDoAno") },
+  { description: t("stats.carmesimEsmeraldaSafiraEAmetista"), icon: <Palette size={16} />, title: t("stats.temasDoApp") },
 ];
 
-const PACKAGE_LABELS = { annual: "Apoiador anual", lifetime: "Apoiador vitalício", other: "Apoiador" };
-const PACKAGE_HINTS = { annual: "Renova a cada ano. Cancele quando quiser.", lifetime: "Pagamento único, para sempre.", other: "" };
+const PACKAGE_LABELS = { annual: t("stats.apoiadorAnual"), lifetime: t("stats.apoiadorVitalicio"), other: t("stats.apoiador") };
+const PACKAGE_HINTS = { annual: t("stats.renovaACadaAnoCancele"), lifetime: t("stats.pagamentoUnicoParaSempre"), other: "" };
 const CARD_CLASS = "overflow-hidden rounded-xl border border-white/10 bg-[#1a1a1e]";
 
 function formatDate(value: string) {
-  return new Date(value).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+  return new Date(value).toLocaleDateString(getIntlLocale(), { day: "2-digit", month: "long", year: "numeric" });
 }
 
 export function PlanSettings({ userId }: PlanSettingsProps) {
@@ -39,9 +40,9 @@ export function PlanSettings({ userId }: PlanSettingsProps) {
       if (!isActive) return;
 
       markSupporterPurchased();
-      notify({ tone: "success", title: "Obrigado por apoiar o Horizon!", message: "Seus benefícios já estão liberados." });
+      notify({ tone: "success", title: t("stats.obrigadoPorApoiarOHorizon"), message: t("stats.seusBeneficiosJaEstaoLiberados") });
     } catch (error) {
-      notify({ tone: "error", title: "Compra não concluída", message: error instanceof Error ? error.message : "Tente novamente." });
+      notify({ tone: "error", title: t("stats.compraNaoConcluida"), message: error instanceof Error ? error.message : t("stats.tenteNovamente") });
     } finally {
       setBusyPackage(null);
     }
@@ -53,9 +54,9 @@ export function PlanSettings({ userId }: PlanSettingsProps) {
       const isActive = await restoreSupporterPurchases(userId);
       if (isActive) markSupporterPurchased();
       else await refreshSupporter();
-      notify({ tone: isActive ? "success" : "info", title: isActive ? "Compra restaurada" : "Nenhuma compra encontrada", message: isActive ? "Seus benefícios voltaram." : "Não achamos compras do Horizon nesta conta da Google Play." });
+      notify({ tone: isActive ? "success" : "info", title: isActive ? t("stats.compraRestaurada") : t("stats.nenhumaCompraEncontrada"), message: isActive ? t("stats.seusBeneficiosVoltaram") : t("stats.naoAchamosComprasDoHorizon") });
     } catch (error) {
-      notify({ tone: "error", title: "Não foi possível restaurar", message: error instanceof Error ? error.message : "Tente novamente." });
+      notify({ tone: "error", title: t("stats.naoFoiPossivelRestaurar"), message: error instanceof Error ? error.message : t("stats.tenteNovamente") });
     } finally {
       setBusyPackage(null);
     }
@@ -65,16 +66,16 @@ export function PlanSettings({ userId }: PlanSettingsProps) {
     <>
       <section className={CARD_CLASS}>
         <div className="border-b border-white/5 px-6 py-6">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-noir-gold">Plano atual</p>
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-noir-gold">{t("stats.planoAtual")}</p>
           <h2 className="mt-3 flex items-center gap-3 font-serif text-3xl font-extrabold text-noir-champagne">
-            {isSupporter ? <>Apoiador <Sparkles size={22} className="text-noir-gold" /></> : "Horizon grátis"}
+            {isSupporter ? <>{t("stats.apoiador")} <Sparkles size={22} className="text-noir-gold" /></> : t("stats.horizonGratis")}
           </h2>
           <p className="mt-3 max-w-xl text-sm leading-6 text-neutral-400">
             {!isSupporter
-              ? "Tudo do Horizon continua grátis. Apoiando, você ajuda a manter o app e libera alguns extras."
+              ? t("stats.tudoDoHorizonContinuaGratis")
               : entitlement?.expires_at
-                ? `Plano anual, válido até ${formatDate(entitlement.expires_at)}.`
-                : "Apoiador vitalício. Obrigado por acreditar no Horizon!"}
+                ? t("stats.annualUntil", { date: formatDate(entitlement.expires_at) })
+                : t("stats.apoiadorVitalicioObrigadoPorAcreditar")}
           </p>
         </div>
         <ul className="grid gap-px bg-white/5 sm:grid-cols-2">
@@ -93,26 +94,26 @@ export function PlanSettings({ userId }: PlanSettingsProps) {
       {isSupporter && (
         <section className={`${CARD_CLASS} flex flex-col gap-5 px-6 py-6`}>
           <div>
-            <h2 className="text-sm font-bold text-white">Seus extras</h2>
-            <p className="mt-1 text-sm text-neutral-500">Escolha o tema do app e veja seus números.</p>
+            <h2 className="text-sm font-bold text-white">{t("stats.seusExtras")}</h2>
+            <p className="mt-1 text-sm text-neutral-500">{t("stats.escolhaOTemaDoApp")}</p>
           </div>
           <ThemePicker />
           <div className="flex flex-wrap gap-2">
-            <Link to="/stats" className="flex h-10 items-center gap-2 rounded-lg border border-white/10 px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-300 hover:border-white/25 hover:text-white"><BarChart3 size={14} /> Estatísticas</Link>
-            <Link to="/retrospective" className="flex h-10 items-center gap-2 rounded-lg border border-white/10 px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-300 hover:border-white/25 hover:text-white"><CalendarHeart size={14} /> Retrospectiva</Link>
+            <Link to="/stats" className="flex h-10 items-center gap-2 rounded-lg border border-white/10 px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-300 hover:border-white/25 hover:text-white"><BarChart3 size={14} /> {t("stats.estatisticas")}</Link>
+            <Link to="/retrospective" className="flex h-10 items-center gap-2 rounded-lg border border-white/10 px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-300 hover:border-white/25 hover:text-white"><CalendarHeart size={14} /> {t("stats.retrospectiva")}</Link>
           </div>
         </section>
       )}
 
       {!isLifetime && (
         <section className={`${CARD_CLASS} flex flex-col gap-4 px-6 py-6`}>
-          <h2 className="text-sm font-bold text-white">{isSupporter ? "Trocar para o vitalício" : "Escolha como apoiar"}</h2>
+          <h2 className="text-sm font-bold text-white">{isSupporter ? t("stats.trocarParaOVitalicio") : t("stats.escolhaComoApoiar")}</h2>
           {packages.status === "unavailable" ? (
-            <p className="text-sm text-neutral-500">Os pagamentos ainda não estão disponíveis nesta versão do app.</p>
+            <p className="text-sm text-neutral-500">{t("stats.osPagamentosAindaNaoEstao")}</p>
           ) : packages.status === "loading" ? (
             <div className="grid gap-3 sm:grid-cols-2">{Array.from({ length: 2 }, (_, index) => <div key={index} className="h-28 animate-pulse rounded-xl bg-white/[0.04]" />)}</div>
           ) : packages.status === "error" || packages.packages.length === 0 ? (
-            <p className="text-sm text-neutral-500">Não foi possível carregar os planos agora. Tente de novo mais tarde.</p>
+            <p className="text-sm text-neutral-500">{t("stats.naoFoiPossivelCarregarOs")}</p>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               {packages.packages
@@ -127,14 +128,14 @@ export function PlanSettings({ userId }: PlanSettingsProps) {
                   >
                     <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-noir-gold">{PACKAGE_LABELS[supporterPackage.kind]}</span>
                     <span className="font-serif text-2xl font-extrabold text-white">{supporterPackage.price}</span>
-                    <span className="text-xs text-neutral-500">{busyPackage === supporterPackage.id ? "Abrindo o pagamento..." : PACKAGE_HINTS[supporterPackage.kind]}</span>
+                    <span className="text-xs text-neutral-500">{busyPackage === supporterPackage.id ? t("stats.abrindoOPagamento") : PACKAGE_HINTS[supporterPackage.kind]}</span>
                   </button>
                 ))}
             </div>
           )}
           {canRestore && (
             <button type="button" disabled={Boolean(busyPackage)} onClick={() => void restore()} className="w-fit text-xs font-semibold text-neutral-400 underline-offset-4 hover:text-white hover:underline disabled:opacity-50">
-              Restaurar compras
+              {t("stats.restaurarCompras")}
             </button>
           )}
         </section>

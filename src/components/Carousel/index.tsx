@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { CarouselProps } from "./types";
+import { t } from "../../i18n/index.ts";
 
 export function Carousel({ children, itemCount }: CarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -46,7 +47,7 @@ export function Carousel({ children, itemCount }: CarouselProps) {
     <div data-horizontal-scroll className="relative lg:-mx-12 lg:px-12">
       {canScrollLeft && <button
         type="button"
-        aria-label="Ver item anterior"
+        aria-label={t("library.verItemAnterior")}
         onClick={() => move(-1)}
         className="absolute left-1 top-1/2 z-40 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#111113] text-noir-champagne shadow-[0_8px_24px_rgba(0,0,0,0.65)] transition hover:border-noir-gold/60 hover:text-noir-gold md:bg-[#111113]/95 md:backdrop-blur-md lg:h-10 lg:w-10"
       >
@@ -54,7 +55,7 @@ export function Carousel({ children, itemCount }: CarouselProps) {
       </button>}
       {canScrollRight && <button
         type="button"
-        aria-label="Ver próximo item"
+        aria-label={t("library.verProximoItem")}
         onClick={() => move(1)}
         className="absolute right-1 top-1/2 z-40 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#111113] text-noir-champagne shadow-[0_8px_24px_rgba(0,0,0,0.65)] transition hover:border-noir-gold/60 hover:text-noir-gold md:bg-[#111113]/95 md:backdrop-blur-md lg:h-10 lg:w-10"
       >

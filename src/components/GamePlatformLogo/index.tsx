@@ -14,6 +14,7 @@ import {
 } from "react-icons/si";
 import type { IconType } from "react-icons";
 import type { GamePlatformOption } from "../../consts/gamePlatforms";
+import { t } from "../../i18n/index.ts";
 
 function NintendoLogo({ className }: { className?: string }) {
   return (
@@ -134,8 +135,8 @@ export function GamePlatformLogo({ platform, className, compact = false }: { pla
   if (platform.kind === "nintendo") return <NintendoLogo className={className} />;
   if (platform.kind === "switch") return <SwitchLogo className={className} />;
   if (platform.kind === "gamecube") return <GameCubeLogo className={className} />;
-  if (platform.kind === "arcade") return <TextLogo label="ARCADE" className={className} />;
-  if (platform.kind === "emu") return <TextLogo label="EMU" className={className} />;
+  if (platform.kind === "arcade") return <TextLogo label={t("addMedia.arcade")} className={className} />;
+  if (platform.kind === "emu") return <TextLogo label={t("addMedia.emu")} className={className} />;
 
   const Icon = iconByKind[platform.kind];
 

@@ -9,6 +9,7 @@ import {
   type UpdateMediaDetailsDTO,
 } from "../../../schemas/media";
 import type { MediaItem } from "../../../types";
+import { t } from "../../../i18n/index.ts";
 
 type DossierEditFormProps = {
   item: MediaItem;
@@ -49,7 +50,7 @@ export function DossierEditForm({ item, onCancel, onSave }: DossierEditFormProps
       await onSave(details);
     } catch (error) {
       console.error(error);
-      setSaveError("Não foi possível salvar as alterações.");
+      setSaveError(t("dossier.saveFailed"));
     }
   });
   const cancel = useUnsavedChanges(isDirty, isSubmitting, onCancel);
@@ -59,45 +60,45 @@ export function DossierEditForm({ item, onCancel, onSave }: DossierEditFormProps
       <div className="animate-dossier-content-in flex-1 overflow-y-auto px-7 py-7">
         <div className="mb-7 border-b border-white/10 pb-5">
           <p className="font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-noir-gold">
-            Editar informações
+            {t("dossier.editarInformacoes")}
           </p>
           <h2 className="mt-2 font-serif text-2xl font-extrabold text-white">{item.title}</h2>
         </div>
 
         <div className="flex flex-col gap-5">
-          <EditField error={errors.title?.message} label="Título">
+          <EditField error={errors.title?.message} label={t("dossier.titulo")}>
             <input {...register("title")} className="dossier-edit-input" />
           </EditField>
 
           <div className="grid grid-cols-2 gap-4">
-            <EditField label={item.type === "books" ? "Autor" : item.type === "games" ? "Estúdio" : "Criador"}>
+            <EditField label={item.type === "books" ? t("dossier.autor") : item.type === "games" ? t("dossier.estudio") : t("dossier.criador")}>
               <input {...register("creator")} className="dossier-edit-input" />
             </EditField>
             {(item.type === "movies" || item.type === "animes") ? (
-              <EditField label="Diretor">
+              <EditField label={t("dossier.diretor")}>
                 <input {...register("director")} className="dossier-edit-input" />
               </EditField>
             ) : (
-              <EditField label="Ano">
+              <EditField label={t("dossier.ano")}>
                 <input {...register("release_year")} className="dossier-edit-input" />
               </EditField>
             )}
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <EditField label="Gêneros">
+            <EditField label={t("dossier.generos")}>
               <input {...register("category")} className="dossier-edit-input" />
             </EditField>
             {item.type === "games" ? (
-              <EditField label="Tempo de campanha">
+              <EditField label={t("dossier.tempoDeCampanha")}>
                 <input
                   {...register("campaign_hours")}
-                  placeholder="Ex: 8h 30 min"
+                  placeholder={t("dossier.ex8h30Min")}
                   className="dossier-edit-input"
                 />
               </EditField>
             ) : (
-              <EditField label="Ano">
+              <EditField label={t("dossier.ano")}>
                 <input {...register("release_year")} className="dossier-edit-input" />
               </EditField>
             )}
@@ -105,21 +106,21 @@ export function DossierEditForm({ item, onCancel, onSave }: DossierEditFormProps
 
           {item.type === "books" && (
             <div className="grid grid-cols-2 gap-4">
-              <EditField label="Tipo">
+              <EditField label={t("dossier.tipo")}>
                 <select {...register("book_format")} className="dossier-edit-input">
-                  <option value="">Automático</option>
-                  <option value="book">Livro</option>
-                  <option value="manga">Mangá</option>
+                  <option value="">{t("dossier.automatico")}</option>
+                  <option value="book">{t("dossier.livro")}</option>
+                  <option value="manga">{t("dossier.manga")}</option>
                   <option value="comic">HQ</option>
                 </select>
               </EditField>
-              <EditField error={errors.volume_number?.message} label="Volume">
-                <input {...register("volume_number")} inputMode="numeric" placeholder="Ex: 5" className="dossier-edit-input" />
+              <EditField error={errors.volume_number?.message} label={t("dossier.volume")}>
+                <input {...register("volume_number")} inputMode="numeric" placeholder={t("dossier.ex5")} className="dossier-edit-input" />
               </EditField>
             </div>
           )}
 
-          <EditField error={errors.cover?.message} label="Capa">
+          <EditField error={errors.cover?.message} label={t("dossier.capa")}>
             <input
               {...register("cover")}
               type="url"
@@ -128,7 +129,7 @@ export function DossierEditForm({ item, onCancel, onSave }: DossierEditFormProps
             />
           </EditField>
 
-          <EditField error={errors.backdrop?.message} label="Imagem de fundo">
+          <EditField error={errors.backdrop?.message} label={t("dossier.imagemDeFundo")}>
             <input
               {...register("backdrop")}
               type="url"
@@ -137,7 +138,7 @@ export function DossierEditForm({ item, onCancel, onSave }: DossierEditFormProps
             />
           </EditField>
 
-          <EditField label="Resumo / Arquivo">
+          <EditField label={t("dossier.resumoArquivo")}>
             <textarea
               {...register("description")}
               rows={6}
@@ -160,7 +161,7 @@ export function DossierEditForm({ item, onCancel, onSave }: DossierEditFormProps
           disabled={isSubmitting}
           className="flex h-11 flex-1 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] px-4 font-mono text-xs font-bold uppercase tracking-wide text-neutral-300 transition-colors hover:bg-white/[0.06] disabled:opacity-50"
         >
-          Cancelar
+          {t("dossier.cancelar")}
         </button>
         <button
           type="submit"
@@ -168,7 +169,7 @@ export function DossierEditForm({ item, onCancel, onSave }: DossierEditFormProps
           className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-noir-gold px-4 font-mono text-xs font-bold uppercase tracking-wide text-black transition-colors hover:bg-noir-champagne disabled:opacity-50"
         >
           {isSubmitting ? <LoaderCircle size={16} className="animate-spin" /> : <Save size={16} />}
-          Salvar
+          {t("dossier.salvar")}
         </button>
       </footer>
     </form>

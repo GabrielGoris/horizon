@@ -6,6 +6,7 @@ import type { MediaType } from "../../types";
 import { CatalogPreviewSheet } from "../CatalogPreviewSheet";
 import { CatalogSearchResults } from "../CatalogSearchResults";
 import type { CatalogSearchSheetProps, CatalogSelection } from "./types";
+import { t } from "../../i18n/index.ts";
 
 const ALL_TYPES = CATEGORIES.map((category) => category.id);
 
@@ -32,12 +33,12 @@ export function CatalogSearchSheet({ initialQuery, initialType, onClose }: Catal
 
   return (
     <div className="animate-dossier-overlay-in fixed inset-0 z-[70] flex justify-end bg-black/80 md:bg-black/75 md:backdrop-blur-[6px]">
-      <button type="button" aria-label="Fechar busca" className="absolute inset-0 cursor-default" onMouseDown={onClose} />
+      <button type="button" aria-label={t("addMedia.fecharBusca")} className="absolute inset-0 cursor-default" onMouseDown={onClose} />
 
-      <aside role="dialog" aria-modal="true" aria-label="Adicionar ao Horizon" className="animate-dossier-panel-in relative z-10 flex h-full w-full max-w-[430px] flex-col border-l border-white/10 bg-[#17171a] shadow-[-28px_0_80px_rgba(0,0,0,0.65)]">
+      <aside role="dialog" aria-modal="true" aria-label={t("addMedia.adicionarAoHorizon")} className="animate-dossier-panel-in relative z-10 flex h-full w-full max-w-[430px] flex-col border-l border-white/10 bg-[#17171a] shadow-[-28px_0_80px_rgba(0,0,0,0.65)]">
         <header className="flex h-[70px] shrink-0 items-center justify-between border-b border-white/10 px-7">
-          <span className="font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-noir-gold">Adicionar ao Horizon</span>
-          <button type="button" onClick={onClose} aria-label="Fechar" className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-neutral-400 transition-colors hover:border-white/20 hover:text-white">
+          <span className="font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-noir-gold">{t("addMedia.adicionarAoHorizon")}</span>
+          <button type="button" onClick={onClose} aria-label={t("addMedia.fechar")} className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-neutral-400 transition-colors hover:border-white/20 hover:text-white">
             <X size={18} />
           </button>
         </header>
@@ -49,12 +50,12 @@ export function CatalogSearchSheet({ initialQuery, initialType, onClose }: Catal
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Buscar filmes, animes, jogos e livros"
+              placeholder={t("addMedia.buscarFilmesAnimesJogosE")}
               className="h-11 w-full rounded-lg border border-white/10 bg-[#131315] pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-neutral-600 focus:border-noir-gold"
             />
           </div>
           <div data-horizontal-scroll className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <button type="button" onClick={() => setFilter("all")} className={chipClass(filter === "all")}>Tudo</button>
+            <button type="button" onClick={() => setFilter("all")} className={chipClass(filter === "all")}>{t("addMedia.tudo")}</button>
             {CATEGORIES.map((category) => (
               <button key={category.id} type="button" onClick={() => setFilter(category.id)} className={chipClass(filter === category.id)}>
                 {category.icon}

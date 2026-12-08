@@ -4,6 +4,7 @@ import { fetchWishlistMedia } from "../../../../services/mediaService";
 import { moveMediaToWishlist, removeMediaFromWishlist } from "../../../../services/wishlistService";
 import type { MediaItem, MediaType } from "../../../../types";
 import type { UseWishlistPriorityParams } from "../types";
+import { t } from "../../../../i18n/index.ts";
 
 export function useWishlistPriority({ refreshMedia }: UseWishlistPriorityParams) {
   const { notify } = useToast();
@@ -28,7 +29,7 @@ export function useWishlistPriority({ refreshMedia }: UseWishlistPriorityParams)
       setManagedWishlistType(null);
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Lista indisponível", message: "Não foi possível carregar a lista de prioridade." });
+      notify({ tone: "error", title: t("library.listaIndisponivel"), message: t("library.naoFoiPossivelCarregarA3") });
     }
   }, [loadWishlist, notify]);
 
@@ -39,7 +40,7 @@ export function useWishlistPriority({ refreshMedia }: UseWishlistPriorityParams)
       setMediaToPrioritize(null);
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Lista indisponível", message: "Não foi possível carregar a lista de prioridade." });
+      notify({ tone: "error", title: t("library.listaIndisponivel"), message: t("library.naoFoiPossivelCarregarA3") });
     }
   }, [loadWishlist, notify]);
 
@@ -56,7 +57,7 @@ export function useWishlistPriority({ refreshMedia }: UseWishlistPriorityParams)
       await Promise.all([refreshMedia(), loadWishlist(mediaToPrioritize.type)]);
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Prioridade não atualizada", message: "Não foi possível atualizar a lista de prioridade." });
+      notify({ tone: "error", title: t("library.prioridadeNaoAtualizada"), message: t("library.naoFoiPossivelAtualizarA2") });
       return;
     } finally {
       setIsSavingWishlist(false);
@@ -64,7 +65,7 @@ export function useWishlistPriority({ refreshMedia }: UseWishlistPriorityParams)
 
     setMediaToPrioritize(null);
     setManagedWishlistType(null);
-    notify({ tone: "success", title: "Prioridade atualizada", message: `“${mediaToPrioritize.title}” agora ocupa a posição #${position}.` });
+    notify({ tone: "success", title: t("library.prioridadeAtualizada"), message: t("library.nowAtPosition", { position, title: mediaToPrioritize.title }) });
   }, [loadWishlist, mediaToPrioritize, notify, refreshMedia, wishlistItems]);
 
   const moveWishlistItem = useCallback(async (item: MediaItem, position: number) => {
@@ -72,10 +73,10 @@ export function useWishlistPriority({ refreshMedia }: UseWishlistPriorityParams)
     try {
       await moveMediaToWishlist(wishlistItems, item, position);
       await Promise.all([refreshMedia(), loadWishlist(item.type)]);
-      notify({ tone: "success", title: "Prioridade atualizada", message: `“${item.title}” agora ocupa a posição #${position}.` });
+      notify({ tone: "success", title: t("library.prioridadeAtualizada"), message: t("library.nowAtPosition", { position, title: item.title }) });
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Prioridade não atualizada", message: "Não foi possível mover este item na lista." });
+      notify({ tone: "error", title: t("library.prioridadeNaoAtualizada"), message: t("library.naoFoiPossivelMoverEste") });
     } finally {
       setIsSavingWishlist(false);
     }
@@ -86,10 +87,10 @@ export function useWishlistPriority({ refreshMedia }: UseWishlistPriorityParams)
     try {
       await removeMediaFromWishlist(wishlistItems, item);
       await Promise.all([refreshMedia(), loadWishlist(item.type)]);
-      notify({ tone: "success", title: "Prioridade removida", message: `“${item.title}” saiu da lista de prioridade.` });
+      notify({ tone: "success", title: t("library.prioridadeRemovida"), message: t("library.priorityRemovedMessage", { title: item.title }) });
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Item não removido", message: "Não foi possível remover o item da lista de prioridade." });
+      notify({ tone: "error", title: t("library.itemNaoRemovido"), message: t("library.naoFoiPossivelRemoverO") });
     } finally {
       setIsSavingWishlist(false);
     }

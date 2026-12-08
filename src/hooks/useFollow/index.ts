@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useToast } from "../../components/ToastProvider/hooks/useToast";
 import { fetchFollowCounts, followUser, unfollowUser } from "../../services/followService";
 import type { FollowCounts } from "../../services/followService/types";
+import { t } from "../../i18n/index.ts";
 
 export function useFollow(userId: string | null) {
   const { notify } = useToast();
@@ -40,7 +41,7 @@ export function useFollow(userId: string | null) {
       });
     } catch (error) {
       console.error(error);
-      notify({ tone: "error", title: "Não foi possível concluir", message: error instanceof Error ? error.message : "Tente novamente." });
+      notify({ tone: "error", title: t("social.naoFoiPossivelConcluir"), message: error instanceof Error ? error.message : t("social.tenteNovamente") });
     } finally {
       setIsBusy(false);
     }

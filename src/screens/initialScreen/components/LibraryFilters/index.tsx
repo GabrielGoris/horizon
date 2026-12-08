@@ -8,13 +8,14 @@ import type { GamePlatformFilter, SortMode } from "../../types";
 import { MediaFormatFilters } from "../MediaFormatFilters/index";
 import { OriginFilters } from "../OriginFilters";
 import type { LibraryFiltersProps } from "../types";
+import { t } from "../../../../i18n/index.ts";
 
 function getCompletionYearLabel(activeTab: string) {
-  if (activeTab === "games") return "Ano que zerou";
-  if (activeTab === "movies" || activeTab === "animes") return "Ano que assistiu";
-  if (activeTab === "books") return "Ano que leu";
+  if (activeTab === "games") return t("library.anoQueZerou");
+  if (activeTab === "movies" || activeTab === "animes") return t("library.anoQueAssistiu");
+  if (activeTab === "books") return t("library.anoQueLeu");
 
-  return "Ano finalizado";
+  return t("library.anoFinalizado");
 }
 
 export function LibraryFilters({
@@ -48,14 +49,14 @@ export function LibraryFilters({
     mediaFormatFilter === "all" ? undefined : mediaFormatFilter
   );
   const statusFilterOptions = [
-    { value: "all", label: "Todos" },
+    { value: "all", label: t("library.todos") },
     ...statusOptions.map((status) => ({
       value: status,
       label: getMediaStatusLabel(status, mediaType),
     })),
   ];
   const platformOptions = [
-    { value: "all", label: "Todas as plataformas" },
+    { value: "all", label: t("library.todasAsPlataformas") },
     ...GAME_PLATFORM_OPTIONS.map((platform) => ({ value: platform.label, label: platform.label })),
   ];
 
@@ -74,7 +75,7 @@ export function LibraryFilters({
   return (
     <div ref={filtersRef} className="relative flex w-full items-center justify-between gap-3 md:w-auto md:justify-end">
       <span className="whitespace-nowrap rounded border border-white/10 bg-white/5 px-3 py-1 font-mono text-xs text-neutral-500">
-        {itemCount} itens catalogados
+        {t("library.itemsCount", { count: itemCount })}
       </span>
       <button
         type="button"
@@ -86,8 +87,8 @@ export function LibraryFilters({
         }`}
       >
         <SlidersHorizontal size={13} />
-        Filtros
-        {isLocked && <Lock size={11} aria-label="Predefinição de filtro fixada" />}
+        {t("library.filtros")}
+        {isLocked && <Lock size={11} aria-label={t("library.predefinicaoDeFiltroFixada")} />}
         {hasActiveFilters && (
           <span className="h-1.5 w-1.5 rounded-full bg-noir-gold" />
         )}
@@ -99,26 +100,26 @@ export function LibraryFilters({
         >
             <div className="flex items-center justify-between">
               <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-500">
-                Filtrar biblioteca
+                {t("library.filtrarBiblioteca")}
               </span>
               <div className="flex items-center gap-3">
                 {onToggleLock && <button
                   type="button"
                   onClick={onToggleLock}
-                  title={isLocked ? "Destravar predefinição" : "Fixar filtros como predefinição"}
+                  title={isLocked ? t("library.destravarPredefinicao") : t("library.fixarFiltrosComoPredefinicao")}
                   className={`flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest transition-colors ${
                     isLocked ? "text-noir-gold hover:text-noir-champagne" : "text-neutral-500 hover:text-white"
                   }`}
                 >
                   {isLocked ? <Lock size={12} /> : <LockKeyholeOpen size={12} />}
-                  {isLocked ? "Fixado" : "Fixar"}
+                  {isLocked ? t("library.fixado") : t("library.fixar")}
                 </button>}
                 <button
                   type="button"
                   onClick={onClearFilters}
                   className="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-500 transition-colors hover:text-white"
                 >
-                  Limpar
+                  {t("library.limpar")}
                 </button>
               </div>
             </div>
@@ -136,10 +137,10 @@ export function LibraryFilters({
 
             <div className="flex flex-col gap-2">
               <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-500">
-                Estado
+                {t("library.estado")}
               </span>
               <HorizonSelect
-                ariaLabel="Filtrar por estado"
+                ariaLabel={t("library.filterByStatus")}
                 value={statusFilter}
                 options={statusFilterOptions}
                 onChange={(value) => onStatusFilterChange(value as typeof statusFilter)}
@@ -148,9 +149,9 @@ export function LibraryFilters({
 
             <div className={`grid grid-cols-1 gap-3 ${activeTab === "games" ? "md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.35fr)_minmax(0,0.8fr)]" : "md:grid-cols-2"}`}>
               <label className="flex min-w-0 flex-col gap-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-                Ordenar por
+                {t("library.ordenarPor")}
                 <HorizonSelect
-                  ariaLabel="Ordenar por"
+                  ariaLabel={t("library.ordenarPor")}
                   value={sortMode}
                   options={sortOptions}
                   onChange={(value) => onSortModeChange(value as SortMode)}
@@ -159,9 +160,9 @@ export function LibraryFilters({
 
               {activeTab === "games" && (
                 <label className="flex min-w-0 flex-col gap-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-                  Plataforma
+                  {t("library.plataforma")}
                   <HorizonSelect
-                    ariaLabel="Filtrar por plataforma"
+                    ariaLabel={t("library.filterByPlatform")}
                     value={gamePlatformFilter}
                     options={platformOptions}
                     onChange={(value) => onGamePlatformFilterChange(value as GamePlatformFilter)}
@@ -174,7 +175,7 @@ export function LibraryFilters({
                 <input
                   value={completedYearFilter}
                   onChange={(event) => onCompletedYearFilterChange(event.target.value.replace(/\D/g, "").slice(0, 4))}
-                  placeholder="Ex: 2026"
+                  placeholder={t("library.ex2026")}
                   inputMode="numeric"
                   maxLength={4}
                   className="w-full min-w-0 rounded-lg border border-white/10 bg-[#131315] px-3 py-2 text-sm text-white placeholder-neutral-700 outline-none transition-all focus:border-noir-gold focus:ring-1 focus:ring-noir-gold"

@@ -1,3 +1,4 @@
+import { getIntlLocale, t } from "../../../i18n/index.ts";
 import { getYouTubeVideoId } from "../../../utils/youtube.ts";
 import type { ReviewVideo } from "../types";
 
@@ -27,7 +28,7 @@ export function parseReviewVideo(value: string | null | undefined): ReviewVideo 
 export function getReviewVideoError(value: string) {
   if (!value.trim()) return "";
 
-  return parseReviewVideo(value) ? "" : "Use um link do YouTube, TikTok ou Instagram.";
+  return parseReviewVideo(value) ? "" : t("errors.useUmLinkDoYoutube");
 }
 
 const RELATIVE_UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
@@ -41,7 +42,7 @@ const RELATIVE_UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
 
 export function formatRelativeTime(isoDate: string, now = Date.now()) {
   const seconds = Math.round((new Date(isoDate).getTime() - now) / 1000);
-  const formatter = new Intl.RelativeTimeFormat("pt-BR", { numeric: "auto" });
+  const formatter = new Intl.RelativeTimeFormat(getIntlLocale(), { numeric: "auto" });
 
   for (const [unit, size] of RELATIVE_UNITS) {
     if (Math.abs(seconds) >= size) return formatter.format(Math.round(seconds / size), unit);

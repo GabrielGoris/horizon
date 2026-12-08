@@ -2,6 +2,7 @@ import { Capacitor, CapacitorHttp } from "@capacitor/core";
 import type { Session } from "@supabase/supabase-js";
 import { getApiUrl } from "../apiUrl";
 import type { ApiResponse, SteamEnrichmentResult, SteamIntegrationState, SteamSyncResult } from "./types";
+import { t } from "../../i18n/index.ts";
 
 export type {
   SteamConnection,
@@ -45,7 +46,7 @@ async function requestSteamApi<T>(session: Session, path: string, init?: Request
     isSuccessful = response.ok;
   }
 
-  if (!isSuccessful) throw new Error(result.message ?? "Não foi possível acessar a integração com a Steam.");
+  if (!isSuccessful) throw new Error(result.message ?? t("errors.naoFoiPossivelAcessarA2"));
 
   return result;
 }

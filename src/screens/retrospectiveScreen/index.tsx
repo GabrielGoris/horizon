@@ -1,3 +1,4 @@
+import { getIntlLocale, t } from "../../i18n/index.ts";
 import { Award, Clock, MessageSquareText, Send, Share2, Star, Trophy } from "lucide-react";
 import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
@@ -18,19 +19,18 @@ import type { HighlightReason } from "../../utils/libraryStats";
 import { resizeTmdbImage, retryWithTmdbFallback } from "../../utils/mediaImages";
 import { CATEGORIES } from "../initialScreen/consts";
 
-const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const CARD_CLASS = "rounded-2xl border border-white/10 bg-[radial-gradient(circle_at_top_left,rgb(var(--noir-gold)/0.16),transparent_55%),rgba(255,255,255,0.02)] p-6 sm:p-8";
 
 function describeReason(reason: HighlightReason): { icon: ReactNode; label: string } {
   switch (reason.kind) {
     case "review":
-      return { icon: <MessageSquareText size={10} />, label: reason.hasVideo ? "Review com vídeo" : "Você escreveu review" };
+      return { icon: <MessageSquareText size={10} />, label: reason.hasVideo ? t("stats.reviewComVideo") : t("stats.voceEscreveuReview") };
     case "recommended":
-      return { icon: <Send size={10} />, label: reason.count === 1 ? "Recomendou a 1 amigo" : `Recomendou a ${reason.count} amigos` };
+      return { icon: <Send size={10} />, label: reason.count === 1 ? t("stats.recomendouA1Amigo") : t("stats.recommendedToFriends", { count: reason.count }) };
     case "platinum":
-      return { icon: <Trophy size={10} />, label: "Platinou" };
+      return { icon: <Trophy size={10} />, label: t("stats.platinou") };
     case "full_completion":
-      return { icon: <Award size={10} />, label: "Zerou 100%" };
+      return { icon: <Award size={10} />, label: t("stats.zerou100") };
     case "extra_hours":
       return { icon: <Clock size={10} />, label: `${reason.hours} h jogadas` };
   }
@@ -56,7 +56,7 @@ export function RetrospectiveScreen() {
       setMediaToDelete(null);
       notifyLibraryUpdated();
     } catch (error) {
-      notify({ tone: "error", title: "Não foi possível remover", message: error instanceof Error ? error.message : "Tente novamente." });
+      notify({ tone: "error", title: t("stats.naoFoiPossivelRemover"), message: error instanceof Error ? error.message : t("stats.tenteNovamente") });
     } finally {
       setIsDeletingMedia(false);
     }
@@ -69,18 +69,18 @@ export function RetrospectiveScreen() {
 
   const share = async () => {
     const lines = [
-      `Meu ${year} no Horizon: ${stats.totalCompleted} obras concluídas.`,
+      t("stats.shareSummary", { count: stats.totalCompleted, year }),
       ...typeEntries.map((entry) => `${entry.category.plural}: ${entry.count}`),
-      topGenre ? `Gênero favorito: ${topGenre.genre}` : "",
-      highlights[0] ? `Favorita do ano: ${highlights[0].item.title}` : "",
+      topGenre ? t("stats.favoriteGenre", { genre: topGenre.genre }) : "",
+      highlights[0] ? t("stats.favoriteOfYear", { title: highlights[0].item.title }) : "",
     ].filter(Boolean);
     const text = lines.join("\n");
 
     try {
-      if (navigator.share) await navigator.share({ text, title: `Retrospectiva ${year}` });
+      if (navigator.share) await navigator.share({ text, title: t("stats.retrospectiveYear", { year }) });
       else {
         await navigator.clipboard.writeText(text);
-        notify({ tone: "success", title: "Copiado", message: "O resumo foi copiado para colar onde quiser." });
+        notify({ tone: "success", title: t("stats.copiado"), message: t("stats.oResumoFoiCopiadoPara") });
       }
     } catch {
       return;
@@ -88,11 +88,11 @@ export function RetrospectiveScreen() {
   };
 
   return (
-    <AppLayout title="Retrospectiva">
+    <AppLayout title={t("stats.retrospectiva")}>
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/5 pb-4">
         <div>
-          <h1 className="font-serif text-3xl font-extrabold text-white">Retrospectiva</h1>
-          <p className="mt-1 text-sm text-neutral-500">O seu ano na estante.</p>
+          <h1 className="font-serif text-3xl font-extrabold text-white">{t("stats.retrospectiva")}</h1>
+          <p className="mt-1 text-sm text-neutral-500">{t("stats.oSeuAnoNaEstante")}</p>
         </div>
         {isSupporter && stats.totalCompleted > 0 && (
           <button type="button" onClick={() => void share()} className="flex h-10 items-center gap-2 rounded-lg border border-noir-gold/35 bg-noir-gold/10 px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-noir-champagne hover:bg-noir-gold/20">
@@ -102,13 +102,13 @@ export function RetrospectiveScreen() {
       </div>
 
       {!isLoaded ? null : !isSupporter ? (
-        <SupporterGate title="Retrospectiva para apoiadores" description="Veja o resumo do seu ano: quantas obras você concluiu, seu mês mais animado, gênero favorito e as obras que mais marcaram." />
+        <SupporterGate title={t("stats.retrospectivaParaApoiadores")} description={t("stats.vejaOResumoDoSeu")} />
       ) : library.status === "loading" ? (
         <div className="h-64 animate-pulse rounded-2xl bg-white/[0.03]" />
       ) : library.status === "error" ? (
-        <p className="py-16 text-center text-sm text-neutral-500">Não foi possível carregar sua biblioteca.</p>
+        <p className="py-16 text-center text-sm text-neutral-500">{t("stats.naoFoiPossivelCarregarSua")}</p>
       ) : years.length === 0 ? (
-        <p className="py-16 text-center text-sm text-neutral-500">Conclua obras para montar sua primeira retrospectiva.</p>
+        <p className="py-16 text-center text-sm text-neutral-500">{t("stats.concluaObrasParaMontarSua")}</p>
       ) : (
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
           <div data-horizontal-scroll className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -125,9 +125,9 @@ export function RetrospectiveScreen() {
           </div>
 
           <section className={CARD_CLASS}>
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-noir-gold">Seu {year}</p>
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-noir-gold">{t("stats.yourYear", { year })}</p>
             <p className="mt-4 font-serif text-6xl font-extrabold text-white">{stats.totalCompleted}</p>
-            <p className="mt-2 text-lg text-neutral-300">{stats.totalCompleted === 1 ? "obra concluída" : "obras concluídas"}</p>
+            <p className="mt-2 text-lg text-neutral-300">{stats.totalCompleted === 1 ? t("stats.obraConcluida") : t("stats.obrasConcluidas")}</p>
             {typeEntries.length > 0 && (
               <div className="mt-6 flex flex-wrap gap-2">
                 {typeEntries.map(({ category, count }) => (
@@ -142,30 +142,30 @@ export function RetrospectiveScreen() {
           <div className="grid gap-5 sm:grid-cols-2">
             {retrospective.busiestMonth && (
               <section className={CARD_CLASS}>
-                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">Mês mais animado</p>
-                <p className="mt-3 font-serif text-3xl font-extrabold capitalize text-white">{MONTHS[retrospective.busiestMonth.month - 1]}</p>
-                <p className="mt-1 text-sm text-neutral-400">{retrospective.busiestMonth.count} obras concluídas</p>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">{t("stats.mesMaisAnimado")}</p>
+                <p className="mt-3 font-serif text-3xl font-extrabold capitalize text-white">{new Date(2026, retrospective.busiestMonth.month - 1, 1).toLocaleDateString(getIntlLocale(), { month: "long" })}</p>
+                <p className="mt-1 text-sm text-neutral-400">{t("stats.completedCount", { count: retrospective.busiestMonth.count })}</p>
               </section>
             )}
             {topGenre && (
               <section className={CARD_CLASS}>
-                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">Gênero do ano</p>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">{t("stats.generoDoAno")}</p>
                 <p className="mt-3 font-serif text-3xl font-extrabold text-white">{topGenre.genre}</p>
-                <p className="mt-1 text-sm text-neutral-400">{topGenre.count} obras</p>
+                <p className="mt-1 text-sm text-neutral-400">{t("stats.titlesCount", { count: topGenre.count })}</p>
               </section>
             )}
             {(stats.hoursPlayed > 0 || stats.pagesRead > 0 || stats.minutesWatched > 0 || stats.episodes > 0) && (
               <section className={`${CARD_CLASS} sm:col-span-2`}>
-                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">Em números</p>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">{t("stats.emNumeros")}</p>
                 <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
                   {[
-                    { label: "horas de filmes", value: Math.round(stats.minutesWatched / 60) },
-                    { label: "episódios", value: stats.episodes },
-                    { label: "horas de jogo", value: stats.hoursPlayed },
-                    { label: "páginas", value: stats.pagesRead },
+                    { label: t("stats.horasDeFilmes"), value: Math.round(stats.minutesWatched / 60) },
+                    { label: t("stats.episodios"), value: stats.episodes },
+                    { label: t("stats.horasDeJogo"), value: stats.hoursPlayed },
+                    { label: t("stats.paginas"), value: stats.pagesRead },
                   ].filter((entry) => entry.value > 0).map((entry) => (
                     <div key={entry.label}>
-                      <p className="font-serif text-3xl font-extrabold text-white">{entry.value.toLocaleString("pt-BR")}</p>
+                      <p className="font-serif text-3xl font-extrabold text-white">{entry.value.toLocaleString(getIntlLocale())}</p>
                       <p className="text-xs text-neutral-500">{entry.label}</p>
                     </div>
                   ))}
@@ -176,7 +176,7 @@ export function RetrospectiveScreen() {
 
           {highlights.length > 0 && (
             <section className={CARD_CLASS}>
-              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">As que mais marcaram</p>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">{t("stats.asQueMaisMarcaram")}</p>
               <ol className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-5">
                 {highlights.map(({ item, reasons }, index) => (
                   <li key={item.id}>

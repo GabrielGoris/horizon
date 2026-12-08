@@ -7,6 +7,7 @@ import type { MediaItem, MediaType } from "../../../../types";
 import { LIBRARY_UPDATED_EVENT } from "../../../../utils/libraryEvents";
 import { getCompletionYear, isSeriesItem, sortMediaItems, sortMediaItemsByPriority } from "../../utils";
 import type { LibraryFilterState } from "../../types";
+import { t } from "../../../../i18n/index.ts";
 
 const PAGE_SIZE = 30;
 const INITIAL_LOAD_RETRY_DELAY_MS = 700;
@@ -234,7 +235,7 @@ export function useLibraryPage(params: LibraryPageParams) {
     } catch (loadError) {
       console.error(loadError);
       if (requestId === requestIdRef.current && !hasCachedItems) {
-        setError("Não foi possível carregar a biblioteca.");
+        setError(t("library.naoFoiPossivelCarregarA"));
       }
       throw loadError;
     } finally {
@@ -308,7 +309,7 @@ export function useLibraryPage(params: LibraryPageParams) {
       setNextCursor(page.nextCursor);
     } catch (loadError) {
       console.error(loadError);
-      setError("Não foi possível carregar mais obras.");
+      setError(t("library.naoFoiPossivelCarregarMais"));
     } finally {
       isLoadingMoreRef.current = false;
       setIsLoadingMore(false);
