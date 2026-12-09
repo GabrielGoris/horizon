@@ -371,6 +371,26 @@ const TEXTS = {
     en: "{{name}} accepted your friend request.",
     es: "{{name}} aceptó tu solicitud de amistad.",
   },
+  followTitle: {
+    "pt-BR": "Novo seguidor",
+    en: "New follower",
+    es: "Nuevo seguidor",
+  },
+  followBody: {
+    "pt-BR": "{{name}} começou a seguir você.",
+    en: "{{name}} started following you.",
+    es: "{{name}} empezó a seguirte.",
+  },
+  reviewTitle: {
+    "pt-BR": "Nova review",
+    en: "New review",
+    es: "Nueva reseña",
+  },
+  reviewBody: {
+    "pt-BR": "{{name}} escreveu sobre “{{title}}”.",
+    en: "{{name}} wrote about “{{title}}”.",
+    es: "{{name}} escribió sobre “{{title}}”.",
+  },
   recommendationTitle: {
     "pt-BR": "Nova recomendação",
     en: "New recommendation",

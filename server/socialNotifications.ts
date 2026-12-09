@@ -1,8 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { serverText } from "./i18n.js";
-import { sendUserPush } from "./pushDelivery.js";
+import { loadPushDevices, removeInvalidTokens, sendLocalizedPush, sendUserPush } from "./pushDelivery.js";
 
-export type SocialEvent = "friend_request" | "friend_accepted" | "recommendation" | "recommendation_accepted";
+export type SocialEvent = "follow" | "friend_request" | "friend_accepted" | "recommendation" | "recommendation_accepted" | "review";
 
 type ProfileRow = {
   display_name: string;
@@ -23,7 +23,8 @@ type RecommendationRow = {
   sender_id: string;
 };
 
-const SOCIAL_EVENTS: SocialEvent[] = ["friend_request", "friend_accepted", "recommendation", "recommendation_accepted"];
+const SOCIAL_EVENTS: SocialEvent[] = ["follow", "friend_request", "friend_accepted", "recommendation", "recommendation_accepted", "review"];
+const REVIEW_PUSH_WINDOW_HOURS = 6;
 const MAX_IDS = 20;
 const UUID_PATTERN = /^[0-9a-f-]{36}$/i;
 
@@ -144,7 +145,114 @@ async function notifyRecommendationAccepted(client: SupabaseClient, userId: stri
   return result.sentCount;
 }
 
+async function notifyFollow(client: SupabaseClient, userId: string, followedId: string) {
+  if (followedId === userId) return 0;
+
+  const { data, error } = await client
+    .from("follows")
+    .update({ notified_at: new Date().toISOString() })
+    .eq("follower_id", userId)
+    .eq("followed_id", followedId)
+    .is("notified_at", null)
+    .select("followed_id")
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) return 0;
+
+  const follower = await getSender(client, userId);
+  const result = await sendUserPush(client, followedId, (language) => ({
+    body: serverText(language, "followBody", { name: follower.name ?? serverText(language, "someone") }),
+    channelId: "horizon_social",
+    route: follower.username ? `/u/${follower.username}` : "/friends",
+    tag: `follow-${userId}`,
+    title: serverText(language, "followTitle"),
+  }));
+
+  return result.sentCount;
+}
+
+async function getAudience(client: SupabaseClient, userId: string) {
+  const [followers, friendships] = await Promise.all([
+    client.from("follows").select("follower_id").eq("followed_id", userId),
+    client.from("friendships").select("requester_id, addressee_id").eq("status", "accepted").or(`requester_id.eq.${userId},addressee_id.eq.${userId}`),
+  ]);
+
+  if (followers.error) throw followers.error;
+  if (friendships.error) throw friendships.error;
+
+  const audience = new Set<string>();
+  (followers.data ?? []).forEach((row) => audience.add((row as { follower_id: string }).follower_id));
+  (friendships.data ?? []).forEach((row) => {
+    const friendship = row as Pick<FriendshipRow, "addressee_id" | "requester_id">;
+    audience.add(friendship.requester_id === userId ? friendship.addressee_id : friendship.requester_id);
+  });
+  audience.delete(userId);
+
+  return [...audience];
+}
+
+async function reserveReviewWindow(client: SupabaseClient, userId: string) {
+  const now = new Date();
+  const { data, error } = await client
+    .from("notification_deliveries")
+    .upsert({
+      kind: `review_push:${Math.floor(now.getUTCHours() / REVIEW_PUSH_WINDOW_HOURS)}`,
+      period_start: now.toISOString().slice(0, 10),
+      user_id: userId,
+    }, { ignoreDuplicates: true, onConflict: "user_id,kind,period_start" })
+    .select("id")
+    .maybeSingle();
+
+  if (error) throw error;
+  return Boolean(data);
+}
+
+async function notifyReview(client: SupabaseClient, userId: string, reviewId: string) {
+  const { data, error } = await client
+    .from("reviews")
+    .update({ notified_at: new Date().toISOString() })
+    .eq("id", reviewId)
+    .eq("user_id", userId)
+    .is("notified_at", null)
+    .select("id, media_item_id")
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) return 0;
+
+  const audience = await getAudience(client, userId);
+  if (!audience.length || !(await reserveReviewWindow(client, userId))) return 0;
+
+  const [{ data: media }, author] = await Promise.all([
+    client.from("media_items").select("title").eq("id", (data as { media_item_id: string }).media_item_id).maybeSingle(),
+    getSender(client, userId),
+  ]);
+  const title = (media as { title?: string } | null)?.title;
+  let sentCount = 0;
+
+  for (let index = 0; index < audience.length; index += 500) {
+    const devices = await loadPushDevices(client, audience.slice(index, index + 500));
+    const result = await sendLocalizedPush(devices, (language) => ({
+      body: serverText(language, "reviewBody", {
+        name: author.name ?? serverText(language, "someone"),
+        title: title ?? serverText(language, "aTitle"),
+      }),
+      channelId: "horizon_social",
+      route: "/feed",
+      tag: `review-${reviewId}`,
+      title: serverText(language, "reviewTitle"),
+    }));
+    await removeInvalidTokens(client, result.invalidTokens);
+    sentCount += result.sentCount;
+  }
+
+  return sentCount;
+}
+
 export async function sendSocialNotification(client: SupabaseClient, userId: string, event: SocialEvent, ids: string[]) {
+  if (event === "follow") return notifyFollow(client, userId, ids[0]);
+  if (event === "review") return notifyReview(client, userId, ids[0]);
   if (event === "recommendation") return notifyRecommendations(client, userId, ids);
   if (event === "recommendation_accepted") return notifyRecommendationAccepted(client, userId, ids[0]);
 

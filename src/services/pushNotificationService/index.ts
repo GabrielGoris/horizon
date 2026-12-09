@@ -194,7 +194,7 @@ export async function sendSteamSyncNotification(
   if (!response.ok) throw new Error(response.data?.message ?? t("errors.naoFoiPossivelRegistrarA"));
 }
 
-export type SocialNotificationEvent = "friend_request" | "friend_accepted" | "recommendation" | "recommendation_accepted";
+export type SocialNotificationEvent = "follow" | "friend_request" | "friend_accepted" | "recommendation" | "recommendation_accepted" | "review";
 
 export async function sendSocialNotification(event: SocialNotificationEvent, ids: string[]) {
   const { data } = await supabase.auth.getSession();

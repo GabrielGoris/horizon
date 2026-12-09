@@ -1,5 +1,6 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { sendSocialNotification } from "../../../services/pushNotificationService";
 import { deleteReview, fetchMyReview, saveReview } from "../../../services/reviewService";
 import type { Review } from "../../../services/reviewService/types";
 import { getReviewVideoError, parseReviewVideo } from "../../../services/reviewService/utils";
@@ -54,6 +55,7 @@ export function ReviewSection({ mediaItemId }: ReviewSectionProps) {
     setIsSaving(true);
     try {
       const saved = await saveReview({ ...draft, mediaItemId });
+      if (!review) void sendSocialNotification("review", [saved.id]).catch((notifyError) => console.warn(notifyError));
       setLoaded({ mediaItemId, review: saved });
       setDraft(null);
       notify({ tone: "success", title: t("social.reviewPublicada"), message: t("social.quemSegueVoceJaPode") });
