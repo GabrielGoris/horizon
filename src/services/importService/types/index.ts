@@ -2,6 +2,11 @@ import type { BookFormat, MediaFormat, MediaStatus, MediaType } from "../../../t
 
 export type ImportSource = "anilist" | "goodreads" | "letterboxd" | "myanimelist";
 
+export type ImportReview = {
+  body: string;
+  date?: string;
+};
+
 export type ImportEntry = {
   altTitles?: string[];
   anilistId?: number;
@@ -15,6 +20,7 @@ export type ImportEntry = {
   mediaFormat?: MediaFormat;
   pages?: number;
   rating?: number;
+  review?: ImportReview;
   status: MediaStatus;
   title: string;
   tmdbId?: number;
@@ -61,5 +67,6 @@ export type ImportProgress = {
 export type ImportResult = {
   created: number;
   failed: Array<{ message: string; title: string }>;
+  reviews?: number;
   updated: number;
 };

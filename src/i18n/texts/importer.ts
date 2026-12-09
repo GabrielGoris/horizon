@@ -30,9 +30,9 @@ export const importer = {
           es: "Películas",
         },
         description: {
-          "pt-BR": "Filmes assistidos, notas, datas do diário e watchlist.",
-          en: "Watched films, ratings, diary dates and watchlist.",
-          es: "Películas vistas, notas, fechas del diario y watchlist.",
+          "pt-BR": "Filmes assistidos, notas, reviews, datas do diário e watchlist.",
+          en: "Watched films, ratings, reviews, diary dates and watchlist.",
+          es: "Películas vistas, notas, reseñas, fechas del diario y watchlist.",
         },
         howTo: {
           "pt-BR": "No Letterboxd, abra Settings → Data → Export your data e envie o .zip baixado.",
@@ -129,6 +129,16 @@ export const importer = {
       en: "{{created}} titles added and {{updated}} completed.",
       es: "{{created}} obras añadidas y {{updated}} completadas.",
     },
+    doneReviews: {
+      "pt-BR": "{{count}} reviews importadas.",
+      en: "{{count}} reviews imported.",
+      es: "{{count}} reseñas importadas.",
+    },
+    reviewsLabel: {
+      "pt-BR": "Reviews",
+      en: "Reviews",
+      es: "Reseñas",
+    },
     failedCount: {
       "pt-BR": "{{count}} não entraram",
       en: "{{count}} weren't imported",
@@ -174,6 +184,11 @@ export const importer = {
         "pt-BR": "Já estão iguais",
         en: "Already the same",
         es: "Ya son iguales",
+      },
+      reviews: {
+        "pt-BR": "{{count}} reviews",
+        en: "{{count}} reviews",
+        es: "{{count}} reseñas",
       },
       unmatched: {
         "pt-BR": "Sem capa encontrada",

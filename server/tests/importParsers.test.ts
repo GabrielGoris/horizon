@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { parseCsv, toHalfStars, toIsoDate } from "../../src/services/importService/parsers/csv.ts";
 import { parseGoodreads } from "../../src/services/importService/parsers/goodreads.ts";
-import { getLetterboxdFileKind, parseLetterboxd } from "../../src/services/importService/parsers/letterboxd.ts";
+import { cleanLetterboxdReview, getLetterboxdFileKind, parseLetterboxd } from "../../src/services/importService/parsers/letterboxd.ts";
 import { parseMyAnimeList } from "../../src/services/importService/parsers/myanimelist.ts";
 
 test("lê CSV com aspas, vírgulas e quebras de linha", () => {
@@ -29,6 +29,19 @@ test("junta assistidos, diário, notas e watchlist do Letterboxd", () => {
   assert.equal(getLetterboxdFileKind("letterboxd-goris/watched.csv"), "watched");
   assert.equal(getLetterboxdFileKind("lists/favoritos.csv"), undefined);
   assert.equal(getLetterboxdFileKind("likes/films.csv"), undefined);
+});
+
+test("lê as reviews do Letterboxd e fica com a mais recente", () => {
+  const entries = parseLetterboxd({
+    reviews: 'Date,Name,Year,Letterboxd URI,Rating,Rewatch,Review,Tags,Watched Date\n2024-01-02,Perfect Days,2023,https://boxd.it/a,4.5,,"Bonito.",,2024-01-01\n2024-03-02,Perfect Days,2023,https://boxd.it/b,5,Yes,"<i>Ainda</i> melhor<br />na segunda vez &amp; mais.",,2024-03-01\n',
+  });
+
+  assert.equal(entries.length, 1);
+  assert.deepEqual(entries[0].review, { body: "Ainda melhor\nna segunda vez & mais.", date: "2024-03-01" });
+  assert.equal(entries[0].rating, 4.5);
+  assert.equal(entries[0].status, "complete");
+  assert.equal(getLetterboxdFileKind("reviews.csv"), "reviews");
+  assert.equal(cleanLetterboxdReview("<p>Um</p><p>Dois &#33;</p>"), "Um\n\nDois !");
 });
 
 test("lê estante, nota, ISBN e volume da série no Goodreads", () => {

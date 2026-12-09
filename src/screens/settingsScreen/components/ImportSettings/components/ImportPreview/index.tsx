@@ -1,4 +1,4 @@
-import { Image } from "lucide-react";
+import { Image, PenLine } from "lucide-react";
 import { useMemo, useState } from "react";
 import { getMediaStatusLabel } from "../../../../../../consts/mediaStatus";
 import type { ImportPlan, ImportUpdate } from "../../../../../../services/importService";
@@ -36,7 +36,8 @@ export function ImportPreview({ onCancel, onConfirm, plan, sourceLabel, unmatche
   const queued = plan.creates.filter((entry) => entry.status === "queue").length;
   const [includeQueue, setIncludeQueue] = useState(true);
   const finalPlan = useMemo<ImportPlan>(() => (includeQueue ? plan : { ...plan, creates: plan.creates.filter((entry) => entry.status !== "queue") }), [includeQueue, plan]);
-  const total = finalPlan.creates.length + finalPlan.updates.length;
+  const reviews = [...finalPlan.creates, ...finalPlan.updates.map((update) => update.entry), ...plan.unchanged].filter((entry) => entry.review).length;
+  const total = finalPlan.creates.length + finalPlan.updates.length + (finalPlan.creates.length + finalPlan.updates.length === 0 ? reviews : 0);
   const byType = CATEGORIES.map((category) => ({ category, count: finalPlan.creates.filter((entry) => entry.type === category.id).length })).filter((entry) => entry.count > 0);
 
   return (
@@ -61,13 +62,18 @@ export function ImportPreview({ onCancel, onConfirm, plan, sourceLabel, unmatche
         ))}
       </div>
 
-      {byType.length > 0 && (
+      {(byType.length > 0 || reviews > 0) && (
         <div className="flex flex-wrap gap-2">
           {byType.map(({ category, count }) => (
             <span key={category.id} className="flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-3 py-1.5 text-sm text-neutral-200">
               <span className="text-noir-gold">{category.icon}</span>{count} {category.plural.toLowerCase()}
             </span>
           ))}
+          {reviews > 0 && (
+            <span className="flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-3 py-1.5 text-sm text-neutral-200">
+              <PenLine size={14} className="text-noir-gold" />{t("importer.preview.reviews", { count: reviews })}
+            </span>
+          )}
         </div>
       )}
 

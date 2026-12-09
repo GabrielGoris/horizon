@@ -67,6 +67,7 @@ export function ImportSettings() {
           </div>
           <p className="text-sm text-neutral-300">
             {t("importer.doneSummary", { created: state.result.created.toLocaleString(getIntlLocale()), updated: state.result.updated.toLocaleString(getIntlLocale()) })}
+            {state.result.reviews ? ` ${t("importer.doneReviews", { count: state.result.reviews })}` : ""}
           </p>
           {state.result.failed.length > 0 && (
             <details className="text-sm text-neutral-400">

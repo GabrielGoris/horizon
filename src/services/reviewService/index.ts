@@ -78,6 +78,22 @@ export async function saveReview(input: ReviewInput): Promise<Review> {
   return data as Review;
 }
 
+export async function importReviews(rows: Array<{ body: string; date?: string; mediaItemId: string }>) {
+  if (!rows.length) return 0;
+
+  const { data, error } = await supabase
+    .from("reviews")
+    .upsert(rows.map((row) => {
+      const date = row.date ? `${row.date}T12:00:00.000Z` : new Date().toISOString();
+      return { body: row.body, created_at: date, has_spoiler: false, media_item_id: row.mediaItemId, updated_at: date, video_url: null };
+    }), { ignoreDuplicates: true, onConflict: "media_item_id" })
+    .select("id");
+
+  if (error) throw error;
+
+  return data?.length ?? 0;
+}
+
 export async function deleteReview(id: string) {
   const { error } = await supabase.from("reviews").delete().eq("id", id);
 

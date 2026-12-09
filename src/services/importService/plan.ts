@@ -47,12 +47,22 @@ function findExisting(entry: ResolvedImportEntry, index: Map<string, MediaItem[]
   return null;
 }
 
-export function buildImportPlan(entries: ResolvedImportEntry[], library: MediaItem[]): ImportPlan {
+function buildLibraryIndex(library: MediaItem[]) {
   const index = new Map<string, MediaItem[]>();
   library.forEach((item) => {
     const key = `${getGroup(item.type)}|${normalizeImportTitle(item.title)}`;
     index.set(key, [...(index.get(key) ?? []), item]);
   });
+  return index;
+}
+
+export function findImportedItemIds(entries: ResolvedImportEntry[], library: MediaItem[]) {
+  const index = buildLibraryIndex(library);
+  return new Map(entries.map((entry) => [entry.key, findExisting(entry, index)?.id]));
+}
+
+export function buildImportPlan(entries: ResolvedImportEntry[], library: MediaItem[]): ImportPlan {
+  const index = buildLibraryIndex(library);
 
   const plan: ImportPlan = { creates: [], unchanged: [], updates: [] };
   const planned = new Set<string>();

@@ -9,7 +9,8 @@ import { parseGoodreads } from "./parsers/goodreads";
 import { getLetterboxdFileKind, parseLetterboxd } from "./parsers/letterboxd";
 import type { LetterboxdFiles } from "./parsers/letterboxd";
 import { parseMyAnimeList } from "./parsers/myanimelist";
-import { buildImportPlan } from "./plan";
+import { buildImportPlan, findImportedItemIds } from "./plan";
+import { importReviews } from "../reviewService";
 import type { ImportEntry, ImportPlan, ImportProgress, ImportResult, ImportSource, ResolvedImportEntry } from "./types";
 import { t } from "../../i18n/index.ts";
 
@@ -40,7 +41,7 @@ export async function readLetterboxdFiles(files: File[]) {
     }
   }
 
-  if (!collected.watched && !collected.diary && !collected.ratings && !collected.watchlist) {
+  if (!collected.watched && !collected.diary && !collected.ratings && !collected.reviews && !collected.watchlist) {
     throw new Error(t("errors.naoAchamosWatchedCsvDiary"));
   }
 
@@ -206,7 +207,27 @@ export async function runImport(plan: ImportPlan, onProgress: ProgressHandler): 
     report();
   }
 
-  await fetchMedia({ forceRemote: true }).catch((error) => console.warn("Não foi possível atualizar o cache da biblioteca.", error));
+  const library = await fetchMedia({ forceRemote: true }).catch((error) => {
+    console.warn(error);
+    return null;
+  });
+  const reviewed = [...plan.creates, ...plan.updates.map((update) => update.entry), ...plan.unchanged].filter((entry) => entry.review);
+
+  if (library && reviewed.length) {
+    const itemIds = findImportedItemIds(reviewed, library);
+    const rows = reviewed.flatMap((entry) => {
+      const mediaItemId = itemIds.get(entry.key);
+      return mediaItemId && entry.review ? [{ ...entry.review, mediaItemId }] : [];
+    });
+
+    try {
+      result.reviews = await importReviews(rows);
+    } catch (error) {
+      console.error(error);
+      result.failed.push({ message: error instanceof Error ? error.message : t("errors.erroAoSalvar"), title: t("importer.reviewsLabel") });
+    }
+  }
+
   notifyLibraryUpdated();
   return result;
 }
