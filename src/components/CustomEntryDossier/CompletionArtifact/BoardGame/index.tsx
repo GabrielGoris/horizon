@@ -19,7 +19,7 @@ export function BoardGame({ entry, ...props }: CompletionArtifactLayoutProps) {
               <h3 className="mt-1 font-serif text-2xl font-extrabold text-white">{entry.title}</h3>
             </div>
             <span className="flex shrink-0 items-center gap-1 rounded-md bg-emerald-200/10 px-2 py-1 font-mono text-[7px] font-bold uppercase text-emerald-100">
-              <Check size={9} /> Fim de jogo
+              <Check size={9} /> {t("custom.stampGameOver")}
             </span>
           </div>
           <div className="mt-2 flex items-center gap-1 font-mono text-[8px] uppercase tracking-wider text-white/35">

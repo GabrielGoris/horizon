@@ -30,7 +30,7 @@ export function CollectionRecord({ entry, ...props }: CompletionArtifactLayoutPr
           <div>
             <p className="font-mono text-[7px] font-bold uppercase tracking-[0.22em] text-amber-100/35">{t("custom.estadoDoInventario")}</p>
             <p className="mt-1 flex items-center gap-1.5 font-serif text-lg font-bold italic text-amber-100">
-              <Check size={13} /> Peça incorporada ao acervo
+              <Check size={13} /> {t("custom.stampCollected")}
             </p>
           </div>
           <CompletionDateInput value={props.completedAt} onChange={props.onCompletedAtChange} onCommit={props.onCompletedAtCommit} className="shrink-0 text-right text-amber-100/55 [color-scheme:dark]" />

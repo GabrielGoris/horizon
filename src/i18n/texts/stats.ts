@@ -2,6 +2,11 @@ import type { Texts } from "../types.ts";
 
 export const stats = {
   stats: {
+    share: {
+      "pt-BR": "Compartilhar",
+      en: "Share",
+      es: "Compartir",
+    },
     apoiadorDoHorizon: {
       "pt-BR": "Apoiador do Horizon",
       en: "Horizon supporter",

@@ -2,6 +2,16 @@ import type { Texts } from "../types.ts";
 
 export const settings = {
   settings: {
+    mfaActive: {
+      "pt-BR": "Ativa",
+      en: "Active",
+      es: "Activa",
+    },
+    steamProfile: {
+      "pt-BR": "Perfil",
+      en: "Profile",
+      es: "Perfil",
+    },
     verificandoConexao: {
       "pt-BR": "Verificando conexão…",
       en: "Checking connection…",

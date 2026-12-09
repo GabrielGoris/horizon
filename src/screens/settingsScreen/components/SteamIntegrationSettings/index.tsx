@@ -280,7 +280,7 @@ export function SteamIntegrationSettings({ session }: SteamIntegrationSettingsPr
                   rel="noreferrer"
                   className="flex h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-neutral-400 hover:bg-white/[0.04] hover:text-white"
                 >
-                  <ExternalLink size={14} /> Perfil
+                  <ExternalLink size={14} /> {t("settings.steamProfile")}
                 </a>
               )}
               <button

@@ -20,7 +20,7 @@ export function TheaterPlaybill({ entry, ...props }: CompletionArtifactLayoutPro
           <div className="mx-auto my-4 flex items-center gap-3">
             <span className="h-px flex-1 bg-amber-200/30" />
             <span className="flex items-center gap-1 rounded-full border border-amber-200/20 px-2 py-1 font-mono text-[7px] font-bold uppercase tracking-wider text-amber-100">
-              <Check size={9} /> Assistido
+              <Check size={9} /> {t("custom.stampWatched")}
             </span>
             <span className="h-px flex-1 bg-amber-200/30" />
           </div>

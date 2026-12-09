@@ -56,7 +56,7 @@ export function CompletionArtifact({
               </div>
             </div>
             <span className={`flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 font-mono text-[7px] font-bold uppercase tracking-wider ${preset.badgeClass}`}>
-              <Check size={9} /> Concluído
+              <Check size={9} /> {t("custom.concluido")}
             </span>
           </header>
 

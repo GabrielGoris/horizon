@@ -17,10 +17,10 @@ export function AcceptActions({ isBusy, onAccept, onDecline, recommendation }: A
         <HorizonSelect ariaLabel={t("social.statusOnAdd")} value={status} options={statusOptions} onChange={(value) => setStatus(value as MediaStatus)} />
       </div>
       <button type="button" disabled={isBusy} onClick={() => onAccept(status)} className="flex h-10 items-center gap-2 rounded-lg bg-noir-gold px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-black transition hover:bg-noir-champagne disabled:cursor-not-allowed disabled:opacity-50">
-        <Check size={14} /> Adicionar
+        <Check size={14} /> {t("social.adicionar")}
       </button>
       <button type="button" disabled={isBusy} onClick={onDecline} className="flex h-10 items-center gap-2 rounded-lg border border-white/10 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-400 transition hover:border-white/20 hover:text-white disabled:opacity-50">
-        <X size={14} /> Recusar
+        <X size={14} /> {t("social.recusar")}
       </button>
     </>
   );

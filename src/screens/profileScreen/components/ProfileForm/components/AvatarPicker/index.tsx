@@ -27,7 +27,7 @@ export function AvatarPicker({ avatarUrl, name, onRemove, onSelect }: AvatarPick
         </button>
         {avatarUrl && (
           <button type="button" onClick={onRemove} className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-500 transition hover:text-red-300">
-            <Trash2 size={13} /> Remover foto
+            <Trash2 size={13} /> {t("social.removePhoto")}
           </button>
         )}
       </div>

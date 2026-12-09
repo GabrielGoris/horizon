@@ -2,6 +2,21 @@ import type { Texts } from "../types.ts";
 
 export const social = {
   social: {
+    spoilerTapToRead: {
+      "pt-BR": "Contém spoiler · toque para ler",
+      en: "Contains spoilers · tap to read",
+      es: "Contiene spoilers · toca para leer",
+    },
+    writeReview: {
+      "pt-BR": "Escrever review",
+      en: "Write review",
+      es: "Escribir reseña",
+    },
+    removePhoto: {
+      "pt-BR": "Remover foto",
+      en: "Remove photo",
+      es: "Quitar foto",
+    },
     buscarPorUsuarioOuNome: {
       "pt-BR": "Buscar por @usuário ou nome...",
       en: "Search by @username or name...",

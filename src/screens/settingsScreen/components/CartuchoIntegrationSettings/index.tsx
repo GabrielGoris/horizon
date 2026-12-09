@@ -159,7 +159,7 @@ export function CartuchoIntegrationSettings({ session }: { session: Session }) {
                 onClick={() => console.log("[Cartucho] Clique em Abrir Cartucho:", pendingLink.deepLink)}
                 className="flex h-9 items-center gap-2 rounded-lg bg-white px-4 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-black hover:bg-fuchsia-200"
               >
-                <ExternalLink size={14} /> Abrir Cartucho
+                <ExternalLink size={14} /> {t("settings.abrirCartucho")}
               </a>
               <button
                 type="button"

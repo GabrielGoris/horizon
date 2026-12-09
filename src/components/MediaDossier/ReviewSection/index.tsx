@@ -136,7 +136,7 @@ export function ReviewSection({ mediaItemId }: ReviewSectionProps) {
         </div>
       ) : (
         <button type="button" onClick={() => setDraft(toDraft(null))} className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-white/15 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-400 transition hover:border-noir-gold/40 hover:text-noir-champagne">
-          <Pencil size={13} /> Escrever review
+          <Pencil size={13} /> {t("social.writeReview")}
         </button>
       )}
     </section>

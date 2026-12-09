@@ -16,7 +16,7 @@ export function ExhibitionPass({ entry, ...props }: CompletionArtifactLayoutProp
             <p className="mt-1 font-mono text-[7px] uppercase tracking-[0.2em] text-stone-500">{t("custom.arquivoDeVisita")}</p>
           </div>
           <span className="flex shrink-0 items-center gap-1 rounded-full border border-amber-100/20 bg-amber-100/5 px-2 py-1 font-mono text-[7px] font-bold uppercase tracking-wider text-amber-100">
-            <Check size={9} /> Visitada
+            <Check size={9} /> {t("custom.stampVisited")}
           </span>
         </header>
 

@@ -223,7 +223,7 @@ export function CustomCategoryDialog({
               <p className="mt-1 text-xs text-neutral-500">{t("custom.camposDePlanejamentoAparecemAntes")}</p>
             </div>
             <button type="button" onClick={addField} className="flex items-center gap-2 rounded-lg border border-noir-gold/25 bg-noir-gold/10 px-3 py-2 font-mono text-[9px] font-bold uppercase tracking-widest text-noir-gold hover:bg-noir-gold/15">
-              <Plus size={14} /> Campo
+              <Plus size={14} /> {t("custom.addField")}
             </button>
           </div>
 
@@ -282,7 +282,7 @@ export function CustomCategoryDialog({
         <footer className="flex items-center gap-3 border-t border-white/10 px-7 py-5">
           {category && onDelete && (
             <button type="button" disabled={isSaving} onClick={() => void onDelete(category)} className="mr-auto flex items-center gap-2 rounded-lg border border-red-400/20 px-4 py-2.5 font-mono text-[10px] font-bold uppercase text-red-300 hover:bg-red-500/10 disabled:opacity-50">
-              <Trash2 size={14} /> Excluir categoria
+              <Trash2 size={14} /> {t("custom.deleteCategory")}
             </button>
           )}
           <button type="button" onClick={onClose} disabled={isSaving} className="rounded-lg border border-white/10 px-5 py-2.5 text-xs font-bold text-neutral-400 hover:text-white disabled:opacity-50">{t("custom.cancelar")}</button>

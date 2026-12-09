@@ -256,7 +256,7 @@ export function SecuritySettings({ session }: SecuritySettingsProps) {
               </div>
               {verifiedFactorId && (
                 <span className="flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-200">
-                  <CheckCircle2 size={14} /> Ativa
+                  <CheckCircle2 size={14} /> {t("settings.mfaActive")}
                 </span>
               )}
             </div>

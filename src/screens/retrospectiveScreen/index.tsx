@@ -96,7 +96,7 @@ export function RetrospectiveScreen() {
         </div>
         {isSupporter && stats.totalCompleted > 0 && (
           <button type="button" onClick={() => void share()} className="flex h-10 items-center gap-2 rounded-lg border border-noir-gold/35 bg-noir-gold/10 px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-noir-champagne hover:bg-noir-gold/20">
-            <Share2 size={14} /> Compartilhar
+            <Share2 size={14} /> {t("stats.share")}
           </button>
         )}
       </div>

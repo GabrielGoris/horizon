@@ -41,7 +41,7 @@ export function DiscoverListScreen({ section, type }: DiscoverListScreenProps) {
     <AppLayout title={copy.title}>
       <div className="border-b border-white/5 pb-4">
         <Link to={`/discover?tipo=${type}`} className="mb-3 inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-500 transition hover:text-noir-champagne">
-          <ChevronLeft size={14} /> Descobrir
+          <ChevronLeft size={14} /> {t("discover.descobrir")}
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>

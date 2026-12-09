@@ -2,6 +2,41 @@ import type { Texts } from "../types.ts";
 
 export const custom = {
   custom: {
+    stampVisited: {
+      "pt-BR": "Visitada",
+      en: "Visited",
+      es: "Visitada",
+    },
+    stampWatched: {
+      "pt-BR": "Assistido",
+      en: "Watched",
+      es: "Visto",
+    },
+    stampGameOver: {
+      "pt-BR": "Fim de jogo",
+      en: "Game over",
+      es: "Fin del juego",
+    },
+    stampCollected: {
+      "pt-BR": "Peça incorporada ao acervo",
+      en: "Piece added to the collection",
+      es: "Pieza incorporada a la colección",
+    },
+    addField: {
+      "pt-BR": "Campo",
+      en: "Field",
+      es: "Campo",
+    },
+    deleteCategory: {
+      "pt-BR": "Excluir categoria",
+      en: "Delete category",
+      es: "Eliminar categoría",
+    },
+    configure: {
+      "pt-BR": "Configurar",
+      en: "Configure",
+      es: "Configurar",
+    },
     exRestaurante: {
       "pt-BR": "Ex.: Restaurante",
       en: "E.g. Restaurant",
