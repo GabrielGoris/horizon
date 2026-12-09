@@ -39,6 +39,12 @@ function load(type: MediaType) {
     .finally(() => loading.delete(type));
 }
 
+export async function restoreDismissal(dismissal: MediaDismissal) {
+  await deleteDismissal(dismissal.id);
+  const current = cache.get(dismissal.media_type);
+  if (current) setDismissals(dismissal.media_type, current.filter((item) => item.id !== dismissal.id));
+}
+
 export function useDismissals(type: MediaType) {
   const { notify } = useToast();
   const dismissals = useSyncExternalStore(subscribe, () => cache.get(type) ?? EMPTY, () => EMPTY);
@@ -49,8 +55,7 @@ export function useDismissals(type: MediaType) {
 
   const undo = useCallback(async (dismissal: MediaDismissal) => {
     try {
-      await deleteDismissal(dismissal.id);
-      setDismissals(dismissal.media_type, (cache.get(dismissal.media_type) ?? []).filter((item) => item.id !== dismissal.id));
+      await restoreDismissal(dismissal);
     } catch (error) {
       console.error(error);
       notify({ tone: "error", title: t("app.naoFoiPossivelDesfazer"), message: t("app.tenteNovamente") });

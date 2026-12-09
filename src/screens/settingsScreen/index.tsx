@@ -8,6 +8,7 @@ import { getApiUrl } from '../../services/apiUrl';
 import { ConfirmationDialog } from '../../components/ConfirmationDialog';
 import { AccountMenu } from '../../components/Header/components/AccountMenu';
 import { ImportSettings } from './components/ImportSettings';
+import { DismissalSettings } from './components/DismissalSettings';
 import { LibrarySettings } from './components/LibrarySettings';
 import { PlanSettings } from './components/PlanSettings';
 import { RegionSettings } from './components/RegionSettings';
@@ -92,7 +93,10 @@ export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
           </header>
 
           {isLibrarySection ? (
-            <LibrarySettings />
+            <div className="space-y-6">
+              <LibrarySettings />
+              <DismissalSettings />
+            </div>
           ) : isSecuritySection ? (
             <SecuritySettings session={session} />
           ) : isIntegrationsSection ? (

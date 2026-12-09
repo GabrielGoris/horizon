@@ -21,6 +21,18 @@ export async function fetchDismissals(type: MediaType): Promise<MediaDismissal[]
   return (data ?? []) as MediaDismissal[];
 }
 
+export async function fetchAllDismissals(): Promise<MediaDismissal[]> {
+  const { data, error } = await supabase
+    .from("media_dismissals")
+    .select(`${DISMISSAL_COLUMNS}, created_at`)
+    .order("created_at", { ascending: false })
+    .limit(1000);
+
+  if (error) throw error;
+
+  return (data ?? []) as MediaDismissal[];
+}
+
 export async function createDismissal(media: DismissableMedia): Promise<MediaDismissal> {
   const { data, error } = await supabase
     .from("media_dismissals")

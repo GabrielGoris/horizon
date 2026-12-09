@@ -1,6 +1,7 @@
 import type { MediaType } from "../../../types";
 
 export type MediaDismissal = {
+  created_at?: string;
   genres: string[];
   similar_keys: string[];
   id: string;

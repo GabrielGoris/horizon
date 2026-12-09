@@ -457,9 +457,9 @@ export const settings = {
           es: "Biblioteca",
         },
         description: {
-          "pt-BR": "Defina quais categorias são principais, secundárias ou ocultas.",
-          en: "Choose which categories are main, secondary or hidden.",
-          es: "Define qué categorías son principales, secundarias u ocultas.",
+          "pt-BR": "Defina quais categorias são principais, secundárias ou ocultas e reveja as obras sem interesse.",
+          en: "Choose which categories are main, secondary or hidden, and review titles you're not interested in.",
+          es: "Define qué categorías son principales, secundarias u ocultas y revisa las obras sin interés.",
         },
       },
       security: {
@@ -615,6 +615,48 @@ export const settings = {
         "pt-BR": "Busque pessoas e veja seus amigos.",
         en: "Find people and see your friends.",
         es: "Busca personas y ve a tus amigos.",
+      },
+    },
+    dismissals: {
+      title: {
+        "pt-BR": "Obras sem interesse",
+        en: "Not interested",
+        es: "Sin interés",
+      },
+      description: {
+        "pt-BR": "Obras que você marcou com “Não tenho interesse”. Elas e as parecidas ficam escondidas no Descobrir.",
+        en: "Titles you marked as “Not interested”. They and similar titles are hidden in Discover.",
+        es: "Obras que marcaste con “No me interesa”. Ellas y las parecidas se ocultan en Descubrir.",
+      },
+      empty: {
+        "pt-BR": "Nenhuma obra marcada.",
+        en: "No titles marked.",
+        es: "Ninguna obra marcada.",
+      },
+      loading: {
+        "pt-BR": "Carregando...",
+        en: "Loading...",
+        es: "Cargando...",
+      },
+      loadError: {
+        "pt-BR": "Não foi possível carregar a lista.",
+        en: "Couldn't load the list.",
+        es: "No se pudo cargar la lista.",
+      },
+      restore: {
+        "pt-BR": "Mostrar de novo",
+        en: "Show again",
+        es: "Mostrar de nuevo",
+      },
+      restoredTitle: {
+        "pt-BR": "Obra liberada",
+        en: "Title restored",
+        es: "Obra restaurada",
+      },
+      restoredMessage: {
+        "pt-BR": "“{{title}}” e as parecidas voltam a aparecer no Descobrir.",
+        en: "“{{title}}” and similar titles will show up in Discover again.",
+        es: "“{{title}}” y las parecidas vuelven a aparecer en Descubrir.",
       },
     },
     region: {
