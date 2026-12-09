@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { GripVertical, Trash2 } from 'lucide-react'
 import { WISHLIST_LIMIT } from '../../services/wishlistService'
 import type { PriorityItem } from '../../services/wishlistService/types'
@@ -27,15 +27,11 @@ function reorderItems<T extends PriorityItem>(list: T[], draggedId: string, targ
 export function PriorityList<T extends PriorityItem>({ items, pendingItem, isManagingList, isSaving = false, onPositionPreview, onMoveItem, onRemoveItem }: PriorityListProps<T>) {
   const [draggedItemId, setDraggedItemId] = useState<string | null>(null)
   const [dragOverPosition, setDragOverPosition] = useState<number | null>(null)
-  const [optimisticItems, setOptimisticItems] = useState<T[] | null>(null)
+  const [optimisticState, setOptimisticState] = useState<{ items: T[]; source: T[] } | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const dragStartRef = useRef({ x: 0, y: 0, moved: false, originalPosition: 1 })
 
-  useEffect(() => {
-    setOptimisticItems(null)
-  }, [items])
-
-  const baseItems = optimisticItems ?? items
+  const baseItems = optimisticState?.source === items ? optimisticState.items : items
   const displayedItems = draggedItemId && dragOverPosition
     ? reorderItems(baseItems, draggedItemId, dragOverPosition)
     : baseItems
@@ -74,7 +70,7 @@ export function PriorityList<T extends PriorityItem>({ items, pendingItem, isMan
 
     if (isManagingList) {
       if (targetPosition !== originalPosition) {
-        setOptimisticItems(reorderItems(baseItems, dragged.id, targetPosition))
+        setOptimisticState({ items: reorderItems(baseItems, dragged.id, targetPosition), source: items })
         void onMoveItem?.(dragged, targetPosition)
       }
     } else if (pendingItem?.id === dragged.id && (moved || targetPosition !== originalPosition)) {

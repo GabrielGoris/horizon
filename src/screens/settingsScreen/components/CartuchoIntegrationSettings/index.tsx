@@ -43,8 +43,23 @@ export function CartuchoIntegrationSettings({ session }: { session: Session }) {
   }, [session]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let isActive = true;
+
+    getCartuchoConnection(session)
+      .then((data) => {
+        if (isActive) setConnection(data);
+      })
+      .catch((e) => {
+        if (isActive) setError(e instanceof Error ? e.message : t("settings.naoFoiPossivelCarregarO"));
+      })
+      .finally(() => {
+        if (isActive) setLoading(false);
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [session]);
 
   const handleConnect = async () => {
     setAction("connect");
