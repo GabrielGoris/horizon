@@ -29,6 +29,7 @@ const RecommendationNotifier = lazy(() => import('./components/RecommendationNot
 const FriendRequestNotifier = lazy(() => import('./components/FriendRequestNotifier').then((module) => ({ default: module.FriendRequestNotifier })))
 const SteamAutoSync = lazy(() => import('./components/SteamAutoSync').then((module) => ({ default: module.SteamAutoSync })))
 const LibraryAutoSync = lazy(() => import('./components/LibraryAutoSync').then((module) => ({ default: module.LibraryAutoSync })))
+const BookCoverSync = lazy(() => import('./components/BookCoverSync').then((module) => ({ default: module.BookCoverSync })))
 const ProfileOnboarding = lazy(() => import('./components/ProfileOnboarding').then((module) => ({ default: module.ProfileOnboarding })))
 const ShareTargetHandler = lazy(() => import('./components/ShareTargetHandler').then((module) => ({ default: module.ShareTargetHandler })))
 
@@ -151,6 +152,7 @@ function App() {
       {session && <Suspense fallback={null}><SupporterGuard key={session.user.id} /></Suspense>}
       {session && <Suspense fallback={null}><ProfileOnboarding key={session.user.id} session={session} /></Suspense>}
       {session && <Suspense fallback={null}><LibraryAutoSync key={session.user.id} /></Suspense>}
+      {session && <Suspense fallback={null}><BookCoverSync key={session.user.id} userId={session.user.id} /></Suspense>}
       {session && Capacitor.getPlatform() === 'android' && <Suspense fallback={null}><ShareTargetHandler key={session.user.id} /></Suspense>}
       <ConnectionStatus />
       <AppUpdateDialog />

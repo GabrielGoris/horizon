@@ -1,5 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { HowLongToBeatService, SearchModifier } from "howlongtobeat-ts";
+import { persistBookCover } from "../server/bookCovers.js";
+import { ingestCatalogBooks } from "../server/catalogBooks.js";
 import { getCatalogCacheKey, readCatalogCache, writeCatalogCache } from "../server/catalogCache.js";
 import { getCatalogCacheTtlSeconds, trimCatalogPayload } from "../server/catalogCacheRules.js";
 import { ingestCatalogWorks } from "../server/catalogIngest.js";
@@ -635,6 +637,19 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
     const { service, endpoint } = getRequestParams(req);
 
+    if (service === "book-cover") {
+      if (req.method !== "POST") {
+        sendJson(res, 405, { ok: false, message: serverText(language, "methodNotAllowed") });
+        return;
+      }
+
+      const body = JSON.parse(await readRequestBody(req) || "{}") as { mediaItemId?: unknown };
+      const mediaItemId = typeof body.mediaItemId === "string" && /^[0-9a-f-]{36}$/i.test(body.mediaItemId) ? body.mediaItemId : null;
+      const cover = mediaItemId ? await persistBookCover(clients.adminClient, user.id, mediaItemId) : null;
+      sendJson(res, 200, { ok: true, cover });
+      return;
+    }
+
     if (!service && !endpoint) {
       sendJson(res, 200, { ok: true, name: "catalog-proxy" });
       return;
@@ -680,6 +695,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       await Promise.all([
         writeCatalogCache(clients.adminClient, { contentType, endpoint, key: cacheKey, payload, service, ttlSeconds }),
         ingestCatalogWorks(clients.adminClient, service, endpoint, payload),
+        ingestCatalogBooks(clients.adminClient, service, endpoint, payload),
       ]);
       res.statusCode = response.status;
       res.setHeader("Content-Type", contentType);

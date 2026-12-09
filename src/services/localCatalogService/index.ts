@@ -1,5 +1,5 @@
 import { supabase } from "../../lib/supabase";
-import type { IgdbGame, TmdbSearchItem } from "../types";
+import type { BookCatalogResult, IgdbGame, TmdbSearchItem } from "../types";
 
 export const LOCAL_RESULTS_ENOUGH = 6;
 
@@ -35,4 +35,18 @@ export function searchLocalIgdb(query: string) {
     console.warn("Busca no catálogo local falhou.", error);
     return [];
   });
+}
+
+export async function searchLocalBooks(query: string): Promise<BookCatalogResult[]> {
+  const normalized = normalizeQuery(query);
+  if (normalized.length < 2) return [];
+
+  const { data, error } = await supabase.rpc("search_catalog_books", { p_limit: 20, p_query: normalized });
+
+  if (error) {
+    console.warn("Busca de livros no catálogo local falhou.", error);
+    return [];
+  }
+
+  return ((data ?? []) as BookCatalogResult[]).map((book) => ({ ...book, searchScore: 1_000 }));
 }

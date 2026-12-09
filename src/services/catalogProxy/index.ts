@@ -2,7 +2,7 @@ import { getApiUrl } from "../apiUrl";
 import { supabase } from "../../lib/supabase";
 import { getLanguage, t } from "../../i18n/index.ts";
 
-export type CatalogProxyService = "books" | "brasil-api" | "goodreads" | "google-books" | "hltb" | "igdb" | "itunes" | "letterboxd" | "myanimelist" | "steam" | "streaming-availability" | "tmdb" | "youtube";
+export type CatalogProxyService = "book-cover" | "books" | "brasil-api" | "goodreads" | "google-books" | "hltb" | "igdb" | "itunes" | "letterboxd" | "myanimelist" | "steam" | "streaming-availability" | "tmdb" | "youtube";
 
 type CatalogRequestOptions = Omit<RequestInit, "signal"> & {
   searchParams?: URLSearchParams;

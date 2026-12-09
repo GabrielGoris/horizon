@@ -1,6 +1,7 @@
 import type { CreateMediaDTO } from "../../schemas/media";
 import { CatalogCache } from "../catalogCache";
 import { requestCatalog } from "../catalogProxy";
+import { LOCAL_RESULTS_ENOUGH, searchLocalBooks } from "../localCatalogService";
 import type {
   BookCatalogDetails,
   BookCatalogResult,
@@ -504,6 +505,23 @@ export async function searchBooks(query: string, signal?: AbortSignal): Promise<
       .slice(0, 20);
   }
 
+  const localResults = await searchLocalBooks(query);
+
+  if (localResults.length >= LOCAL_RESULTS_ENOUGH) {
+    const results = [...knownResults, ...localResults]
+      .filter((book, index, books) => {
+        const key = normalizeIsbn(book.isbn ?? "") || normalizeSearchText(book.title);
+
+        return books.findIndex((candidate) =>
+          (normalizeIsbn(candidate.isbn ?? "") || normalizeSearchText(candidate.title)) === key
+        ) === index;
+      })
+      .slice(0, 20);
+
+    searchCache.set(normalizedQuery, results);
+    return results;
+  }
+
   const [openLibraryRequest, googleBooksRequest] = await Promise.allSettled([
     requestBooks<OpenLibrarySearchResponse>(
       "search.json",
@@ -529,7 +547,7 @@ export async function searchBooks(query: string, signal?: AbortSignal): Promise<
     .map((item) => mapOpenLibraryBook(item))
     .filter((item): item is BookCatalogResult => Boolean(item))
     .sort((first, second) => (second.searchScore ?? 0) - (first.searchScore ?? 0));
-  const results = [...knownResults, ...googleBooks, ...openLibraryBooks]
+  const results = [...knownResults, ...localResults, ...googleBooks, ...openLibraryBooks]
     .filter((book, index, books) => {
       const key = normalizeIsbn(book.isbn ?? "") || normalizeSearchText(book.title);
 
