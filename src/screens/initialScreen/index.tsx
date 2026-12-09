@@ -34,6 +34,7 @@ const RecommendationOverlays = lazy(() => import("./components/RecommendationOve
 const WishlistOverlays = lazy(() => import("./components/WishlistOverlays").then((module) => ({ default: module.WishlistOverlays })));
 const CustomLibraryOverlays = lazy(() => import("./components/CustomLibraryOverlays").then((module) => ({ default: module.CustomLibraryOverlays })));
 const SWIPE_MIN_DISTANCE = 84;
+const SWIPE_EDGE_GUARD = 32;
 
 export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, userEmail }: InitialScreenProps) {
   const navigate = useNavigate();
@@ -236,7 +237,8 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
 
   const handleTouchStart = (event: TouchEvent<HTMLElement>) => {
     const touch = event.touches[0];
-    if (!touch || event.touches.length !== 1) return;
+    if (!touch || event.touches.length !== 1 || activeTab === "overview") return;
+    if (touch.clientX < SWIPE_EDGE_GUARD || touch.clientX > window.innerWidth - SWIPE_EDGE_GUARD) return;
 
     swipeStartRef.current = { target: event.target, x: touch.clientX, y: touch.clientY };
   };
@@ -254,8 +256,8 @@ export function InitialScreen({ activeTab, customCategorySlug, dossierMediaId, u
 
     if (Math.abs(horizontalDistance) < SWIPE_MIN_DISTANCE || Math.abs(horizontalDistance) < Math.abs(verticalDistance) * 1.4) return;
 
-    const tabs = ["/", ...categoryNavigation.mainSidebarCategories.map((category) => category.to)];
-    const currentPath = activeTab === "custom" ? `/c/${customCategorySlug ?? ""}` : activeTab === "overview" ? "/" : `/${activeTab}`;
+    const tabs = categoryNavigation.mainSidebarCategories.map((category) => category.to);
+    const currentPath = activeTab === "custom" ? `/c/${customCategorySlug ?? ""}` : `/${activeTab}`;
     const currentIndex = tabs.indexOf(currentPath);
 
     if (currentIndex < 0) return;
