@@ -1,6 +1,5 @@
 import type { CategoryDef } from "../../components/Sidebar/types";
 import { CATEGORIES } from "../../screens/initialScreen/consts";
-import { MAX_MAIN_CATEGORIES } from "../../services/userPreferencesService/consts";
 import type { CategoryPreferences } from "../../services/userPreferencesService/types";
 import type { CustomLibraryCategory } from "../../types/customLibrary";
 
@@ -23,9 +22,7 @@ export function resolveCategoryLayout(preferences: CategoryPreferences, customCa
   ];
   const existingKeys = new Set(entries.map((entry) => entry.key));
   const mainKeys = new Set(
-    mainSource
-      .filter((key) => existingKeys.has(key) && !hiddenKeys.has(key))
-      .slice(0, MAX_MAIN_CATEGORIES),
+    mainSource.filter((key) => existingKeys.has(key) && !hiddenKeys.has(key)),
   );
 
   return entries.map((entry) => ({
@@ -41,5 +38,5 @@ export function setCategoryPlacement(layout: LayoutCategory[], key: string, plac
   if (placement === "main") main.push(key);
   if (placement === "hidden") hidden.push(key);
 
-  return { hidden, main: main.slice(0, MAX_MAIN_CATEGORIES) };
+  return { hidden, main };
 }

@@ -1,10 +1,9 @@
 import { CustomCategoryIcon } from '../../../../../../components/CustomCategoryIcon';
-import { MAX_MAIN_CATEGORIES } from '../../../../../../services/userPreferencesService/consts';
 import { PLACEMENT_DESCRIPTIONS, PLACEMENT_OPTIONS } from '../../consts';
 import type { CategoryPlacementRowProps } from '../../types';
 import { t } from '../../../../../../i18n/index.ts';
 
-export function CategoryPlacementRow({ entry, isDisabled, isMainLimitReached, isSaving, onChange }: CategoryPlacementRowProps) {
+export function CategoryPlacementRow({ entry, isDisabled, isSaving, onChange }: CategoryPlacementRowProps) {
   const label = entry.kind === 'media' ? entry.definition.plural : entry.category.name_plural;
   const icon = entry.kind === 'media' ? entry.definition.icon : <CustomCategoryIcon name={entry.category.icon} size={15} />;
   const accentColor = entry.kind === 'custom' && entry.placement !== 'hidden' ? entry.category.accent_color : undefined;
@@ -28,7 +27,6 @@ export function CategoryPlacementRow({ entry, isDisabled, isMainLimitReached, is
       <div role="radiogroup" aria-label={t("settings.placementOf", { label })} className={`flex shrink-0 rounded-lg border border-white/10 bg-[#131315] p-1 ${isSaving ? 'animate-pulse' : ''}`}>
         {PLACEMENT_OPTIONS.map((option) => {
           const isSelected = entry.placement === option.value;
-          const isBlockedByLimit = option.value === 'main' && !isSelected && isMainLimitReached;
 
           return (
             <button
@@ -36,8 +34,7 @@ export function CategoryPlacementRow({ entry, isDisabled, isMainLimitReached, is
               type="button"
               role="radio"
               aria-checked={isSelected}
-              title={isBlockedByLimit ? t("settings.mainCategoryLimit", { max: MAX_MAIN_CATEGORIES }) : undefined}
-              disabled={isDisabled || isBlockedByLimit}
+              disabled={isDisabled}
               onClick={() => {
                 if (!isSelected) onChange(entry.key, option.value);
               }}

@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { useCategoryPreferences } from '../../../../hooks/useCategoryPreferences';
-import { MAX_MAIN_CATEGORIES } from '../../../../services/userPreferencesService/consts';
 import { resolveCategoryLayout, setCategoryPlacement, type CategoryPlacement } from '../../../../utils/categoryLayout';
 import { useCustomCategories } from '../../../initialScreen/hooks/useCustomCategories';
 import { CategoryPlacementRow } from './components/CategoryPlacementRow';
@@ -16,7 +15,6 @@ export function LibrarySettings() {
     [customCategories.categories, preferences],
   );
   const mainCount = layout.filter((entry) => entry.placement === 'main').length;
-  const isMainLimitReached = mainCount >= MAX_MAIN_CATEGORIES;
   const isLoading = status === 'idle' || status === 'loading' || customCategories.isLoading;
 
   const handlePlacementChange = async (key: string, placement: CategoryPlacement) => {
@@ -38,11 +36,11 @@ export function LibrarySettings() {
         <div>
           <h2 className="text-sm font-bold text-white">{t("settings.categorias")}</h2>
           <p className="mt-1 max-w-xl text-sm leading-5 text-neutral-500">
-            {t("settings.mainCategoriesHint", { max: MAX_MAIN_CATEGORIES })}
+            {t("settings.mainCategoriesHint")}
           </p>
         </div>
-        <span className={`shrink-0 rounded-full border px-3 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.14em] ${isMainLimitReached ? 'border-noir-gold/40 bg-noir-gold/10 text-noir-champagne' : 'border-white/10 bg-white/[0.03] text-neutral-400'}`}>
-          {t("settings.mainCount", { count: mainCount, max: MAX_MAIN_CATEGORIES })}
+        <span className="shrink-0 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-neutral-400">
+          {t("settings.mainCount", { count: mainCount })}
         </span>
       </div>
 
@@ -51,7 +49,6 @@ export function LibrarySettings() {
           key={entry.key}
           entry={entry}
           isDisabled={isLoading || savingKey !== null}
-          isMainLimitReached={isMainLimitReached}
           isSaving={savingKey === entry.key}
           onChange={(key, placement) => void handlePlacementChange(key, placement)}
         />

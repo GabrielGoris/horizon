@@ -1,5 +1,5 @@
 import { supabase } from "../../lib/supabase";
-import { CUSTOM_CATEGORY_KEY_PATTERN, DEFAULT_CATEGORY_PREFERENCES, MAIN_MEDIA_TYPES, MAX_MAIN_CATEGORIES } from "./consts";
+import { CUSTOM_CATEGORY_KEY_PATTERN, DEFAULT_CATEGORY_PREFERENCES, MAIN_MEDIA_TYPES } from "./consts";
 import type { CategoryPreferences } from "./types";
 
 function isCategoryKey(value: unknown): value is string {
@@ -17,7 +17,7 @@ export function normalizeCategoryPreferences(value: unknown): CategoryPreference
   const source = value as { hidden?: unknown; main?: unknown };
   const main = source.main === null || source.main === undefined
     ? null
-    : normalizeKeys(source.main).slice(0, MAX_MAIN_CATEGORIES);
+    : normalizeKeys(source.main);
   const hidden = normalizeKeys(source.hidden).filter((key) => !main?.includes(key));
 
   return { hidden, main };

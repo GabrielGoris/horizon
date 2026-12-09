@@ -358,14 +358,14 @@ export const settings = {
       es: "Cartucho envía las actualizaciones de tu biblioteca y horas jugadas automáticamente en segundo plano.",
     },
     mainCategoriesHint: {
-      "pt-BR": "Escolha até {{max}} categorias principais. As demais podem ficar como secundárias ou ocultas.",
-      en: "Choose up to {{max}} main categories. The rest can be secondary or hidden.",
-      es: "Elige hasta {{max}} categorías principales. Las demás pueden ser secundarias u ocultas.",
+      "pt-BR": "Escolha quais categorias ficam como principais. As demais podem ficar como secundárias ou ocultas.",
+      en: "Choose which categories are main. The rest can be secondary or hidden.",
+      es: "Elige qué categorías son principales. Las demás pueden ser secundarias u ocultas.",
     },
     mainCount: {
-      "pt-BR": "Principais {{count}}/{{max}}",
-      en: "Main {{count}}/{{max}}",
-      es: "Principales {{count}}/{{max}}",
+      "pt-BR": "{{count}} principais",
+      en: "{{count}} main",
+      es: "{{count}} principales",
     },
     passwordRules: {
       "pt-BR": "Mínimo de {{min}} caracteres, com maiúscula, minúscula, número e símbolo.",
@@ -396,11 +396,6 @@ export const settings = {
       "pt-BR": "Para a importação funcionar, abra seu perfil Steam e deixe “Detalhes de jogos” como público. A senha da Steam nunca passa pelo Horizon.",
       en: "For the import to work, open your Steam profile and set “Game details” to public. Your Steam password never goes through Horizon.",
       es: "Para que la importación funcione, abre tu perfil de Steam y deja “Detalles de juegos” como público. Tu contraseña de Steam nunca pasa por Horizon.",
-    },
-    mainCategoryLimit: {
-      "pt-BR": "Limite de {{max}} categorias principais atingido.",
-      en: "Limit of {{max}} main categories reached.",
-      es: "Se alcanzó el límite de {{max}} categorías principales.",
     },
     steamEnrichmentStopped: {
       "pt-BR": "Os jogos foram importados, mas o detalhamento parou: {{error}}",

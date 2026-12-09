@@ -3,7 +3,6 @@ import type { CategoryPlacement, LayoutCategory } from '../../../../../utils/cat
 export type CategoryPlacementRowProps = {
   entry: LayoutCategory;
   isDisabled: boolean;
-  isMainLimitReached: boolean;
   isSaving: boolean;
   onChange: (key: string, placement: CategoryPlacement) => void;
 };
