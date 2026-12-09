@@ -29,6 +29,7 @@ function loadAuthorLibrary(authorId: string) {
 function toMediaItem({ media }: ReviewEntry): MediaItem {
   return {
     backdrop: media.backdrop ?? undefined,
+    book_format: media.book_format ?? undefined,
     category: media.category ?? "",
     cover: media.cover ?? "",
     creator: media.creator ?? "",
@@ -41,6 +42,7 @@ function toMediaItem({ media }: ReviewEntry): MediaItem {
     status: media.status,
     title: media.title,
     type: media.type,
+    volume_number: media.volume_number ?? undefined,
   };
 }
 

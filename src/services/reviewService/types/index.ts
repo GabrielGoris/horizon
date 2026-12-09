@@ -1,4 +1,4 @@
-import type { MediaFormat, MediaStatus, MediaType } from "../../../types";
+import type { BookFormat, MediaFormat, MediaStatus, MediaType } from "../../../types";
 
 export type Review = {
   body: string;
@@ -13,6 +13,7 @@ export type Review = {
 
 export type ReviewMedia = {
   backdrop: string | null;
+  book_format?: BookFormat | null;
   category: string | null;
   cover: string | null;
   creator: string | null;
@@ -23,6 +24,7 @@ export type ReviewMedia = {
   status: MediaStatus;
   title: string;
   type: MediaType;
+  volume_number?: number | null;
 };
 
 export type ReviewAuthor = {
