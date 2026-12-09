@@ -103,15 +103,41 @@ export function TypeSpecificFields({
         )}
 
         {selectedType === "books" && (
-          <label className={labelClass}>
-            {t("addMedia.paginasDaEdicao")}
-            <input
-              placeholder={t("addMedia.ex416")}
-              inputMode="numeric"
-              {...register("page_count")}
-              className={inputClass}
-            />
-          </label>
+          <>
+            <div className="grid grid-cols-2 gap-6">
+              <label className={labelClass}>
+                {t("addMedia.tipo")}
+                <span className="relative">
+                  <select {...register("book_format")} className={`${inputClass} w-full appearance-none pr-10 normal-case tracking-normal`}>
+                    <option value="">{t("dossier.automatico")}</option>
+                    <option value="book">{t("mediaType.book")}</option>
+                    <option value="manga">{t("mediaType.manga")}</option>
+                    <option value="comic">{t("mediaType.comic")}</option>
+                  </select>
+                  <ChevronDown aria-hidden="true" size={15} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500" />
+                </span>
+              </label>
+              <label className={labelClass}>
+                {t("dossier.volume")}
+                <input
+                  placeholder={t("addMedia.ex5")}
+                  inputMode="numeric"
+                  {...register("volume_number")}
+                  className={inputClass}
+                />
+                {errors.volume_number && <span className={errorClass}>{errors.volume_number.message}</span>}
+              </label>
+            </div>
+            <label className={labelClass}>
+              {t("addMedia.paginasDaEdicao")}
+              <input
+                placeholder={t("addMedia.ex416")}
+                inputMode="numeric"
+                {...register("page_count")}
+                className={inputClass}
+              />
+            </label>
+          </>
         )}
 
         {selectedType === "games" && (

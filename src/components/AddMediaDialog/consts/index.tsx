@@ -146,6 +146,8 @@ export function getDefaultValues(type: MediaType): CreateMediaDTO {
     watched_at: "",
     isbn: "",
     page_count: "",
+    book_format: "",
+    volume_number: "",
     runtime_minutes: "",
     season_count: "",
     episode_count: "",
