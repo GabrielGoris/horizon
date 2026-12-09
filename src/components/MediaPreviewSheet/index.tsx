@@ -1,6 +1,7 @@
 import { getIntlLocale, t } from "../../i18n/index.ts";
 import { Star, X } from "lucide-react";
 import { useEffect } from "react";
+import { HorizonRating } from "../HorizonRating";
 import { MediaObjectPreview } from "../MediaDossier/MediaObjectPreview";
 import { formatAuthorLine } from "../MediaDossier/utils";
 import { ReleaseInfo } from "../ReleaseInfo";
@@ -61,6 +62,7 @@ export function MediaPreviewSheet({ actions, context, isLoadingDetails = false, 
                 </span>
               )}
             </div>
+            <HorizonRating className="mt-4" item={item} />
             {source && <ReleaseInfo className="mt-4" source={source} />}
           </div>
 

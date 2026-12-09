@@ -5,6 +5,7 @@ import { getGamePlatformOption } from "../../consts/gamePlatforms";
 import { RatingStars } from "../RatingStars";
 import { getMediaStatusLabel, getMediaStatusOptions } from "../../consts/mediaStatus";
 import { GamePlatformSelect } from "../GamePlatformSelect";
+import { HorizonRating } from "../HorizonRating";
 import { CompletionArtifacts } from "./CompletionArtifacts";
 import { DossierEditForm } from "./DossierEditForm";
 import { DossierFacts } from "./DossierFacts";
@@ -197,6 +198,7 @@ export function MediaDossier({
                     )}
                   </div>
                 </div>
+                <HorizonRating className="mt-4" item={item} refreshKey={item.rating} />
                 {watchSource && <ReleaseInfo className="mt-4" source={watchSource} />}
               </div>
 

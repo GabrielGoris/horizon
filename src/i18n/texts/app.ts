@@ -157,6 +157,26 @@ export const app = {
       en: "Try again.",
       es: "Inténtalo de nuevo.",
     },
+    horizonRating: {
+      "pt-BR": "Nota Horizon",
+      en: "Horizon rating",
+      es: "Nota Horizon",
+    },
+    horizonRatingHint: {
+      "pt-BR": "Média das notas dadas pelos usuários do Horizon.",
+      en: "Average of the ratings given by Horizon users.",
+      es: "Promedio de las notas de los usuarios de Horizon.",
+    },
+    horizonRatingCount_one: {
+      "pt-BR": "{{count}} avaliação",
+      en: "{{count}} rating",
+      es: "{{count}} valoración",
+    },
+    horizonRatingCount_other: {
+      "pt-BR": "{{count}} avaliações",
+      en: "{{count}} ratings",
+      es: "{{count}} valoraciones",
+    },
     semInteresse: {
       "pt-BR": "Sem interesse",
       en: "Not interested",
