@@ -1,6 +1,7 @@
 import type { ServerResponse } from "node:http";
 import type { ApiRequest } from "../http.js";
 import { getRequestOrigin, sendJson } from "../http.js";
+import { getRequestLanguage, serverText } from "../i18n.js";
 import { authenticateRequest, getSupabaseServerClients } from "../supabaseAdmin.js";
 import { createOauthState, getSteamApiKey, getSteamAuthorizationUrl } from "../steam.js";
 
@@ -13,9 +14,10 @@ if (!process.env.VERCEL) {
 }
 
 export default async function handler(req: ApiRequest, res: ServerResponse) {
+  const language = getRequestLanguage(req);
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
-    sendJson(res, 405, { ok: false, message: "Método não permitido." });
+    sendJson(res, 405, { ok: false, message: serverText(language, "methodNotAllowed") });
     return;
   }
 
@@ -23,14 +25,14 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
 
   if (!clients || !getSteamApiKey()) {
     console.error("[steam-connect] Missing server credentials.");
-    sendJson(res, 500, { ok: false, message: "Integração com a Steam indisponível." });
+    sendJson(res, 500, { ok: false, message: serverText(language, "steamUnavailable") });
     return;
   }
 
   const user = await authenticateRequest(req, clients);
 
   if (!user) {
-    sendJson(res, 401, { ok: false, message: "Sua sessão expirou. Entre novamente." });
+    sendJson(res, 401, { ok: false, message: serverText(language, "sessionExpired") });
     return;
   }
 
@@ -43,7 +45,7 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
 
   if (error) {
     console.error("[steam-connect] Failed to persist OAuth state:", error.message);
-    sendJson(res, 500, { ok: false, message: "Não foi possível iniciar a conexão com a Steam." });
+    sendJson(res, 500, { ok: false, message: serverText(language, "steamConnectFailed") });
     return;
   }
 

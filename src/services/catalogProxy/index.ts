@@ -1,6 +1,6 @@
 import { getApiUrl } from "../apiUrl";
 import { supabase } from "../../lib/supabase";
-import { t } from "../../i18n/index.ts";
+import { getLanguage, t } from "../../i18n/index.ts";
 
 export type CatalogProxyService = "books" | "brasil-api" | "goodreads" | "google-books" | "hltb" | "igdb" | "itunes" | "letterboxd" | "myanimelist" | "steam" | "streaming-availability" | "tmdb" | "youtube";
 
@@ -80,6 +80,7 @@ async function requestCatalogRaw(
 
     const headers = new Headers(requestInit.headers);
     headers.set("Authorization", `Bearer ${accessToken}`);
+    headers.set("Accept-Language", getLanguage());
 
     const response = await fetch(getCatalogProxyUrl(service, endpoint, searchParams), {
       ...requestInit,

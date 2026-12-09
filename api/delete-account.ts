@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { getRequestLanguage, serverText } from "../server/i18n.js";
 
 if (!process.env.VERCEL) {
   try {
@@ -58,9 +59,10 @@ async function readRequestBody(req: ApiRequest): Promise<DeleteAccountBody | nul
 }
 
 export default async function handler(req: ApiRequest, res: ServerResponse) {
+  const language = getRequestLanguage(req);
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
-    sendJson(res, 405, { ok: false, message: "Método não permitido." });
+    sendJson(res, 405, { ok: false, message: serverText(language, "methodNotAllowed") });
     return;
   }
 
@@ -73,7 +75,7 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
 
   if (!supabaseUrl || !supabasePublicKey || !supabaseSecretKey) {
     console.error("[delete-account] Missing Supabase server credentials.");
-    sendJson(res, 500, { ok: false, message: "Serviço de exclusão indisponível." });
+    sendJson(res, 500, { ok: false, message: serverText(language, "deleteUnavailable") });
     return;
   }
 
@@ -83,12 +85,12 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
   const password = typeof body?.password === "string" ? body.password : "";
 
   if (!accessToken) {
-    sendJson(res, 401, { ok: false, message: "Sua sessão expirou. Entre novamente e tente excluir a conta." });
+    sendJson(res, 401, { ok: false, message: serverText(language, "deleteSessionExpired") });
     return;
   }
 
   if (!email || !password) {
-    sendJson(res, 400, { ok: false, message: "Informe seu e-mail e sua senha." });
+    sendJson(res, 400, { ok: false, message: serverText(language, "deleteCredentialsRequired") });
     return;
   }
 
@@ -105,12 +107,12 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
   const { data: sessionData, error: sessionError } = await sessionClient.auth.getUser();
 
   if (sessionError || !sessionData.user) {
-    sendJson(res, 401, { ok: false, message: "Sua sessão expirou. Entre novamente e tente excluir a conta." });
+    sendJson(res, 401, { ok: false, message: serverText(language, "deleteSessionExpired") });
     return;
   }
 
   if (sessionData.user.email?.toLowerCase() !== email) {
-    sendJson(res, 400, { ok: false, message: "O e-mail informado não corresponde à conta atual." });
+    sendJson(res, 400, { ok: false, message: serverText(language, "deleteEmailMismatch") });
     return;
   }
 
@@ -128,7 +130,7 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
 
   if (deleteError) {
     console.error("[delete-account] Supabase deleteUser failed:", deleteError.message);
-    sendJson(res, 500, { ok: false, message: "Não foi possível excluir a conta agora." });
+    sendJson(res, 500, { ok: false, message: serverText(language, "deleteFailed") });
     return;
   }
 

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { serverText } from "./i18n.js";
 import { sendUserPush } from "./pushDelivery.js";
 
 export type SocialEvent = "friend_request" | "friend_accepted" | "recommendation" | "recommendation_accepted";
@@ -44,7 +45,7 @@ async function getSender(client: SupabaseClient, userId: string) {
   const profile = data as ProfileRow | null;
 
   return {
-    name: profile ? profile.display_name || `@${profile.username}` : "Alguém",
+    name: profile ? profile.display_name || `@${profile.username}` : null,
     username: profile?.username ?? null,
   };
 }
@@ -67,13 +68,13 @@ async function notifyFriendship(client: SupabaseClient, userId: string, event: "
 
   const friendship = data as FriendshipRow;
   const sender = await getSender(client, userId);
-  const result = await sendUserPush(client, isRequest ? friendship.addressee_id : friendship.requester_id, {
-    body: isRequest ? `${sender.name} quer ser seu amigo no Horizon.` : `${sender.name} aceitou seu pedido de amizade.`,
+  const result = await sendUserPush(client, isRequest ? friendship.addressee_id : friendship.requester_id, (language) => ({
+    body: serverText(language, isRequest ? "friendRequestBody" : "friendAcceptedBody", { name: sender.name ?? serverText(language, "someone") }),
     channelId: "horizon_social",
     route: isRequest || !sender.username ? "/friends" : `/u/${sender.username}`,
     tag: `friendship-${event}-${friendship.id}`,
-    title: isRequest ? "Novo pedido de amizade" : "Pedido de amizade aceito",
-  });
+    title: serverText(language, isRequest ? "friendRequestTitle" : "friendAcceptedTitle"),
+  }));
 
   return result.sentCount;
 }
@@ -97,13 +98,16 @@ async function notifyRecommendations(client: SupabaseClient, userId: string, ids
   let sentCount = 0;
 
   for (const recommendation of recommendations) {
-    const result = await sendUserPush(client, recommendation.recipient_id, {
-      body: `${sender.name} recomendou “${recommendation.media?.title ?? "uma obra"}” para você.`,
+    const result = await sendUserPush(client, recommendation.recipient_id, (language) => ({
+      body: serverText(language, "recommendationBody", {
+        name: sender.name ?? serverText(language, "someone"),
+        title: recommendation.media?.title ?? serverText(language, "aTitle"),
+      }),
       channelId: "horizon_social",
       route: `/${recommendation.media_type}`,
       tag: `recommendation-${recommendation.id}`,
-      title: "Nova recomendação",
-    });
+      title: serverText(language, "recommendationTitle"),
+    }));
     sentCount += result.sentCount;
   }
 
@@ -126,13 +130,16 @@ async function notifyRecommendationAccepted(client: SupabaseClient, userId: stri
 
   const recommendation = data as RecommendationRow;
   const recipient = await getSender(client, userId);
-  const result = await sendUserPush(client, recommendation.sender_id, {
-    body: `${recipient.name} adicionou “${recommendation.media?.title ?? "sua recomendação"}” à lista.`,
+  const result = await sendUserPush(client, recommendation.sender_id, (language) => ({
+    body: serverText(language, "recommendationAcceptedBody", {
+      name: recipient.name ?? serverText(language, "someone"),
+      title: recommendation.media?.title ?? serverText(language, "yourRecommendation"),
+    }),
     channelId: "horizon_social",
     route: recipient.username ? `/u/${recipient.username}` : "/",
     tag: `recommendation-accepted-${recommendation.id}`,
-    title: "Recomendação aceita",
-  });
+    title: serverText(language, "recommendationAcceptedTitle"),
+  }));
 
   return result.sentCount;
 }

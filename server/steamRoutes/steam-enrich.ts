@@ -11,6 +11,7 @@ import {
   stripSteamHtml,
 } from "../steam.js";
 import { getIncompleteSteamGame } from "../steamEnrichment.js";
+import { getRequestLanguage, getSteamReasonFormatter, serverText, type ServerLanguage } from "../i18n.js";
 
 if (!process.env.VERCEL) {
   try {
@@ -72,36 +73,37 @@ function normalizeCampaignHours(value: number | string | null | undefined) {
   return Number.isFinite(duration) ? duration : null;
 }
 
-function getEnrichmentErrorMessage(error: unknown) {
+function getEnrichmentErrorMessage(error: unknown, language: ServerLanguage) {
   const databaseMessage = error && typeof error === "object" && "message" in error
     ? String(error.message)
     : "";
 
   if (databaseMessage.includes("enrichment_checked_at")) {
-    return "Os jogos foram importados.";
+    return serverText(language, "steamImported");
   }
 
-  return "Os jogos foram importados, mas alguns detalhes não puderam ser salvos.";
+  return serverText(language, "steamEnrichPartial");
 }
 
 export default async function handler(req: ApiRequest, res: ServerResponse) {
+  const language = getRequestLanguage(req);
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
-    sendJson(res, 405, { ok: false, message: "Método não permitido." });
+    sendJson(res, 405, { ok: false, message: serverText(language, "methodNotAllowed") });
     return;
   }
 
   const clients = getSupabaseServerClients();
 
   if (!clients) {
-    sendJson(res, 500, { ok: false, message: "Integração com a Steam indisponível." });
+    sendJson(res, 500, { ok: false, message: serverText(language, "steamUnavailable") });
     return;
   }
 
   const user = await authenticateRequest(req, clients);
 
   if (!user) {
-    sendJson(res, 401, { ok: false, message: "Sua sessão expirou. Entre novamente." });
+    sendJson(res, 401, { ok: false, message: serverText(language, "sessionExpired") });
     return;
   }
 
@@ -109,7 +111,7 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
   const appIds = normalizeAppIds(body?.appIds);
 
   if (!appIds.length) {
-    sendJson(res, 400, { ok: false, message: "Informe os jogos que devem receber detalhes." });
+    sendJson(res, 400, { ok: false, message: serverText(language, "steamEnrichGamesRequired") });
     return;
   }
 
@@ -212,8 +214,8 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
         mediaId: rowsByAppId.get(appId)?.id ?? "",
         title: rowsByAppId.get(appId)?.title || `Steam App ${appId}`,
         reason: rowsByAppId.has(appId)
-          ? "Não encontrado na loja da Steam nem no IGDB."
-          : "Registro importado não encontrado no Horizon.",
+          ? serverText(language, "steamGameNotFound")
+          : serverText(language, "steamImportedNotFound"),
       }))
       .map((game) => [game.appId, game]));
 
@@ -221,7 +223,7 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
       const incompleteGame = getIncompleteSteamGame({
         ...game,
         id: rowsByAppId.get(Number(game.external_id))?.id,
-      });
+      }, getSteamReasonFormatter(language));
 
       if (incompleteGame) incompleteGamesByAppId.set(incompleteGame.appId, incompleteGame);
     });
@@ -252,7 +254,7 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
               appId,
               mediaId: rowsByAppId.get(appId)?.id ?? "",
               title: game.title,
-              reason: "As informações foram encontradas, mas não puderam ser salvas.",
+              reason: serverText(language, "steamDetailsNotSaved"),
             });
           } else {
             successfulAttemptAppIds.add(appId);
@@ -287,6 +289,6 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
     });
   } catch (error) {
     console.error("[steam-enrich] Request failed:", error);
-    sendJson(res, 500, { ok: false, message: getEnrichmentErrorMessage(error) });
+    sendJson(res, 500, { ok: false, message: getEnrichmentErrorMessage(error, language) });
   }
 }

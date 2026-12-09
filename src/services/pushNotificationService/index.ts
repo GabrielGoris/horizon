@@ -3,7 +3,7 @@ import { PushNotifications } from "@capacitor/push-notifications";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabase";
 import { getApiUrl } from "../apiUrl";
-import { t } from "../../i18n/index.ts";
+import { getLanguage, t } from "../../i18n/index.ts";
 
 const PUSH_TOKEN_STORAGE_KEY = "horizon-push-token";
 export const PUSH_NAVIGATION_EVENT = "horizon:push-navigation";
@@ -24,6 +24,7 @@ type PushApiResponse = {
 
 async function requestPushApi(path: string, options: { body?: Record<string, unknown>; method: "DELETE" | "POST" }) {
   const headers = {
+    "Accept-Language": getLanguage(),
     Authorization: `Bearer ${currentAccessToken}`,
     ...(options.body ? { "Content-Type": "application/json" } : {}),
   };
@@ -73,6 +74,7 @@ async function savePushDevice(token: string) {
 
   const response = await requestPushApi("/api/push-devices", {
     body: {
+      language: getLanguage(),
       token,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
     },

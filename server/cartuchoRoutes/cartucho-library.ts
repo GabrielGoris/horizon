@@ -11,6 +11,7 @@ import {
 } from "../cartuchoMetadata.js";
 import { getHltbCampaignHoursByGames } from "../hltb.js";
 import type { ApiRequest } from "../http.js";
+import { getRequestLanguage, serverText } from "../i18n.js";
 import { readJsonBody, sendJson } from "../http.js";
 import { authenticateRequest, getSupabaseServerClients } from "../supabaseAdmin.js";
 
@@ -492,16 +493,17 @@ async function synchronizeCartuchoLibrary(
 }
 
 export default async function handler(req: ApiRequest, res: ServerResponse) {
+  const language = getRequestLanguage(req);
   console.log("[cartucho-library] request:", req.method, req.url);
   if (!req.method || !["GET", "POST", "DELETE"].includes(req.method)) {
     res.setHeader("Allow", "GET, POST, DELETE");
-    sendJson(res, 405, { ok: false, message: "Método não permitido." });
+    sendJson(res, 405, { ok: false, message: serverText(language, "methodNotAllowed") });
     return;
   }
 
   const clients = getSupabaseServerClients();
   if (!clients) {
-    sendJson(res, 500, { ok: false, message: "Integração com o Cartucho indisponível." });
+    sendJson(res, 500, { ok: false, message: serverText(language, "cartuchoUnavailable") });
     return;
   }
 
@@ -518,7 +520,7 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
 
       if (connErr) throw connErr;
       if (!conn) {
-        sendJson(res, 401, { ok: false, message: "Token do Cartucho inválido ou desconectado." });
+        sendJson(res, 401, { ok: false, message: serverText(language, "cartuchoInvalidToken") });
         return;
       }
 
@@ -537,7 +539,7 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
       const body = await readJsonBody<{ games?: CartuchoSyncGame[]; deviceName?: string }>(req);
       const games = Array.isArray(body?.games) ? body.games : null;
       if (!games) {
-        sendJson(res, 400, { ok: false, message: "Lista de jogos inválida." });
+        sendJson(res, 400, { ok: false, message: serverText(language, "cartuchoInvalidList") });
         return;
       }
 
@@ -550,7 +552,7 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
     // Authenticated Horizon web/app user
     const user = await authenticateRequest(req, clients);
     if (!user) {
-      sendJson(res, 401, { ok: false, message: "Sua sessão expirou. Entre novamente." });
+      sendJson(res, 401, { ok: false, message: serverText(language, "sessionExpired") });
       return;
     }
 
@@ -590,7 +592,7 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
     console.error("[cartucho-library] Request failed:", error);
     const detail = error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "PGRST205"
       ? "A tabela cartucho_connections ainda não existe no Supabase. Rode a migração SQL primeiro."
-      : "Não foi possível processar a integração com o Cartucho.";
+      : serverText(language, "cartuchoFailed");
     sendJson(res, 500, { ok: false, message: detail });
   }
 }

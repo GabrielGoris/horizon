@@ -1,6 +1,7 @@
 import type { ServerResponse } from "node:http";
 import type { ApiRequest } from "../server/http.js";
 import { sendJson } from "../server/http.js";
+import { getRequestLanguage, serverText } from "../server/i18n.js";
 import { sendPushMessage } from "../server/pushNotifications.js";
 import { authenticateRequest, getSupabaseServerClients } from "../server/supabaseAdmin.js";
 
@@ -15,21 +16,22 @@ if (!process.env.VERCEL) {
 type PushDevice = { token: string };
 
 export default async function handler(req: ApiRequest, res: ServerResponse) {
+  const language = getRequestLanguage(req);
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
-    sendJson(res, 405, { ok: false, message: "Método não permitido." });
+    sendJson(res, 405, { ok: false, message: serverText(language, "methodNotAllowed") });
     return;
   }
 
   const clients = getSupabaseServerClients();
   if (!clients) {
-    sendJson(res, 503, { ok: false, message: "Serviço de notificações indisponível." });
+    sendJson(res, 503, { ok: false, message: serverText(language, "notificationsUnavailable") });
     return;
   }
 
   const user = await authenticateRequest(req, clients);
   if (!user) {
-    sendJson(res, 401, { ok: false, message: "Sua sessão expirou. Entre novamente e tente continuar." });
+    sendJson(res, 401, { ok: false, message: serverText(language, "sessionExpired") });
     return;
   }
 
@@ -40,22 +42,22 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
 
   if (devicesError) {
     console.error("[push-test] Failed to load devices:", devicesError.message);
-    sendJson(res, 500, { ok: false, message: "Não foi possível localizar este dispositivo." });
+    sendJson(res, 500, { ok: false, message: serverText(language, "deviceLookupFailed") });
     return;
   }
 
   const tokens = (devices ?? []).map((device) => (device as PushDevice).token);
   if (tokens.length === 0) {
-    sendJson(res, 409, { ok: false, message: "Este dispositivo ainda não está registrado para notificações." });
+    sendJson(res, 409, { ok: false, message: serverText(language, "deviceNotRegistered") });
     return;
   }
 
   const result = await sendPushMessage(tokens, {
-    body: "O Horizon está pronto para acompanhar o seu acervo.",
+    body: serverText(language, "pushTestBody"),
     channelId: "horizon_library",
     route: "/settings/notifications",
     tag: `push-test-${user.id}`,
-    title: "Notificações ativadas",
+    title: serverText(language, "pushTestTitle"),
   });
 
   if (result.invalidTokens.length > 0) {
@@ -68,7 +70,7 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
   }
 
   if (result.sentCount === 0) {
-    sendJson(res, 503, { ok: false, message: "Não foi possível entregar a notificação. Tente abrir o Horizon novamente." });
+    sendJson(res, 503, { ok: false, message: serverText(language, "pushDeliveryFailed") });
     return;
   }
 

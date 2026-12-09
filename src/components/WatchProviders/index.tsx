@@ -44,7 +44,7 @@ export function WatchProviders({ className = "", source }: WatchProvidersProps) 
 
   return (
     <section className={`rounded-xl border border-white/10 bg-white/[0.025] p-5 ${className}`}>
-      <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-neutral-500">{t("dossier.ondeAssistirNoBrasil")}</p>
+      <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-neutral-500">{t("dossier.ondeAssistir")}</p>
 
       {!current ? (
         <div className="flex gap-2">{Array.from({ length: 4 }, (_, index) => <span key={index} className="h-10 w-10 animate-pulse rounded-lg bg-white/[0.06]" />)}</div>

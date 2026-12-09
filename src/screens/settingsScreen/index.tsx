@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Trans } from 'react-i18next';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useGoBack } from '../../hooks/useGoBack';
-import { t } from '../../i18n/index.ts';
+import { getLanguage, t } from '../../i18n/index.ts';
 import { getApiUrl } from '../../services/apiUrl';
 import { ConfirmationDialog } from '../../components/ConfirmationDialog';
 import { AccountMenu } from '../../components/Header/components/AccountMenu';
@@ -59,6 +59,7 @@ export function SettingsScreen({ onSignOut, session }: SettingsScreenProps) {
       const response = await fetch(getApiUrl('/api/delete-account'), {
         method: 'POST',
         headers: {
+          'Accept-Language': getLanguage(),
           Authorization: `Bearer ${session.access_token}`,
           'Content-Type': 'application/json',
         },

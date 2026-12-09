@@ -12,6 +12,7 @@ import {
   type SteamOwnedGame,
 } from "../steam.js";
 import { getIncompleteSteamGames, needsSteamEnrichment } from "../steamEnrichment.js";
+import { getRequestLanguage, getSteamReasonFormatter, serverText, type ServerLanguage } from "../i18n.js";
 
 if (!process.env.VERCEL) {
   try {
@@ -46,7 +47,7 @@ type ImportedMedia = {
   id: string;
 };
 
-function getRequestErrorMessage(error: unknown, method: string) {
+function getRequestErrorMessage(error: unknown, method: string, language: ServerLanguage) {
   const databaseError = error && typeof error === "object"
     ? error as { code?: unknown; message?: unknown }
     : null;
@@ -69,13 +70,13 @@ function getRequestErrorMessage(error: unknown, method: string) {
   }
 
   if (error instanceof Error && error.message.includes("biblioteca Steam não está pública")) {
-    return "A Steam não liberou sua biblioteca. Deixe os detalhes de jogos do perfil como públicos e tente novamente.";
+    return serverText(language, "steamPrivate");
   }
 
-  if (method === "GET") return "Não foi possível carregar sua conexão com a Steam.";
-  if (method === "DELETE") return "Não foi possível desconectar sua conta Steam.";
+  if (method === "GET") return serverText(language, "steamLoadFailed");
+  if (method === "DELETE") return serverText(language, "steamDisconnectFailed");
 
-  return "Não foi possível salvar sua biblioteca Steam no Horizon.";
+  return serverText(language, "steamSaveFailed");
 }
 
 function toImportPayload(game: SteamOwnedGame, userId: string, existing?: ExistingGame) {
@@ -116,6 +117,7 @@ async function getConnection(
 async function getIncompleteGames(
   userId: string,
   adminClient: NonNullable<ReturnType<typeof getSupabaseServerClients>>["adminClient"],
+  language: ServerLanguage,
 ) {
   const { data, error } = await adminClient
     .from("media_items")
@@ -127,7 +129,7 @@ async function getIncompleteGames(
 
   if (error) throw error;
 
-  return getIncompleteSteamGames(data ?? []);
+  return getIncompleteSteamGames(data ?? [], getSteamReasonFormatter(language));
 }
 
 async function synchronizeLibrary(
@@ -135,6 +137,7 @@ async function synchronizeLibrary(
   steamId: string,
   adminClient: NonNullable<ReturnType<typeof getSupabaseServerClients>>["adminClient"],
   apiKey: string,
+  language: ServerLanguage,
 ) {
   const games = (await getSteamOwnedGames(steamId, apiKey))
     .filter((game) => Number.isInteger(game.appid) && typeof game.name === "string" && Boolean(game.name.trim()));
@@ -245,7 +248,7 @@ async function synchronizeLibrary(
       return needsSteamEnrichment(existing);
     })
     .map((game) => game.appid);
-  const incompleteGames = await getIncompleteGames(userId, adminClient);
+  const incompleteGames = await getIncompleteGames(userId, adminClient, language);
 
   return {
     added: discoveredGames.length,
@@ -265,9 +268,10 @@ async function synchronizeLibrary(
 }
 
 export default async function handler(req: ApiRequest, res: ServerResponse) {
+  const language = getRequestLanguage(req);
   if (!req.method || !["GET", "POST", "DELETE"].includes(req.method)) {
     res.setHeader("Allow", "GET, POST, DELETE");
-    sendJson(res, 405, { ok: false, message: "Método não permitido." });
+    sendJson(res, 405, { ok: false, message: serverText(language, "methodNotAllowed") });
     return;
   }
 
@@ -276,14 +280,14 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
 
   if (!clients || !apiKey) {
     console.error("[steam-library] Missing server credentials.");
-    sendJson(res, 500, { ok: false, message: "Integração com a Steam indisponível." });
+    sendJson(res, 500, { ok: false, message: serverText(language, "steamUnavailable") });
     return;
   }
 
   const user = await authenticateRequest(req, clients);
 
   if (!user) {
-    sendJson(res, 401, { ok: false, message: "Sua sessão expirou. Entre novamente." });
+    sendJson(res, 401, { ok: false, message: serverText(language, "sessionExpired") });
     return;
   }
 
@@ -300,7 +304,7 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
 
     if (req.method === "GET") {
       const incompleteGames = connection
-        ? await getIncompleteGames(user.id, clients.adminClient)
+        ? await getIncompleteGames(user.id, clients.adminClient, language)
         : [];
 
       const libraryGames = [];
@@ -326,11 +330,11 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
     }
 
     if (!connection) {
-      sendJson(res, 409, { ok: false, message: "Conecte sua conta Steam antes de importar." });
+      sendJson(res, 409, { ok: false, message: serverText(language, "steamConnectFirst") });
       return;
     }
 
-    const result = await synchronizeLibrary(user.id, connection.steam_id, clients.adminClient, apiKey);
+    const result = await synchronizeLibrary(user.id, connection.steam_id, clients.adminClient, apiKey, language);
 
     sendJson(res, 200, { ok: true, result });
   } catch (error) {
@@ -338,7 +342,7 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
 
     sendJson(res, 500, {
       ok: false,
-      message: getRequestErrorMessage(error, req.method),
+      message: getRequestErrorMessage(error, req.method, language),
     });
   }
 }

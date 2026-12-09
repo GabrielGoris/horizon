@@ -1,6 +1,7 @@
 import type { ServerResponse } from "node:http";
 import type { ApiRequest } from "../server/http.js";
 import { readJsonBody, sendJson } from "../server/http.js";
+import { getRequestLanguage, serverText } from "../server/i18n.js";
 import { sendUserPushOnce } from "../server/pushDelivery.js";
 import { isPushMessagingConfigured } from "../server/pushNotifications.js";
 import { authenticateRequest, getSupabaseServerClients } from "../server/supabaseAdmin.js";
@@ -15,21 +16,22 @@ function getCurrentDay() {
 }
 
 export default async function handler(req: ApiRequest, res: ServerResponse) {
+  const language = getRequestLanguage(req);
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
-    sendJson(res, 405, { ok: false, message: "Método não permitido." });
+    sendJson(res, 405, { ok: false, message: serverText(language, "methodNotAllowed") });
     return;
   }
 
   const clients = getSupabaseServerClients();
   if (!clients || !isPushMessagingConfigured()) {
-    sendJson(res, 503, { ok: false, message: "Serviço de notificações indisponível." });
+    sendJson(res, 503, { ok: false, message: serverText(language, "notificationsUnavailable") });
     return;
   }
 
   const user = await authenticateRequest(req, clients);
   if (!user) {
-    sendJson(res, 401, { ok: false, message: "Sua sessão expirou. Entre novamente e tente continuar." });
+    sendJson(res, 401, { ok: false, message: serverText(language, "sessionExpired") });
     return;
   }
 
@@ -37,7 +39,7 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
   const event = payload?.event;
 
   if (event !== "discovered" && event !== "failed") {
-    sendJson(res, 400, { ok: false, message: "Evento de sincronização inválido." });
+    sendJson(res, 400, { ok: false, message: serverText(language, "invalidSyncEvent") });
     return;
   }
 
@@ -51,19 +53,19 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
       kind: isDiscovery ? "steam_discovery" : "steam_sync_failure",
       periodStart: getCurrentDay(),
       userId: user.id,
-    }, {
+    }, (deviceLanguage) => ({
       body: isDiscovery
-        ? `${gameCount === 1 ? "Encontramos 1 jogo novo" : `Encontramos ${gameCount} jogos novos`} na sua biblioteca Steam.`
-        : "Não foi possível sincronizar sua biblioteca Steam. Abra o Horizon para tentar novamente.",
+        ? gameCount === 1 ? serverText(deviceLanguage, "steamNewGameOne") : serverText(deviceLanguage, "steamNewGames", { count: gameCount })
+        : serverText(deviceLanguage, "steamSyncFailedBody"),
       channelId: "horizon_library",
       route: isDiscovery ? "/games" : "/settings/integrations",
       tag: `steam-${event}-${user.id}`,
-      title: isDiscovery ? "Novidades da Steam" : "Sincronização da Steam",
-    });
+      title: serverText(deviceLanguage, isDiscovery ? "steamDiscoveryTitle" : "steamSyncTitle"),
+    }));
 
     sendJson(res, 200, { ok: true, sent: result.sentCount });
   } catch (error) {
     console.error("[push-steam-sync] Failed to send notification:", error);
-    sendJson(res, 500, { ok: false, message: "Não foi possÃível enviar a notificação da Steam." });
+    sendJson(res, 500, { ok: false, message: serverText(language, "steamPushFailed") });
   }
 }

@@ -352,8 +352,8 @@ export const dossier = {
       en: "Buy",
       es: "Comprar",
     },
-    ondeAssistirNoBrasil: {
-      "pt-BR": "Onde assistir no Brasil",
+    ondeAssistir: {
+      "pt-BR": "Onde assistir",
       en: "Where to watch",
       es: "Dónde ver",
     },

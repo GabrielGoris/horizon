@@ -3,6 +3,7 @@ import { HowLongToBeatService, SearchModifier } from "howlongtobeat-ts";
 import { getCatalogCacheKey, readCatalogCache, writeCatalogCache } from "../server/catalogCache.js";
 import { getCatalogCacheTtlSeconds, trimCatalogPayload } from "../server/catalogCacheRules.js";
 import { ingestCatalogWorks } from "../server/catalogIngest.js";
+import { getRequestLanguage, serverText } from "../server/i18n.js";
 import { authenticateRequest, getSupabaseServerClients } from "../server/supabaseAdmin.js";
 
 function loadLocalEnvironment() {
@@ -372,13 +373,13 @@ async function fetchHltb(req: ApiRequest, endpoint: string): Promise<ProxyFetchR
   const title = url.searchParams.get("title")?.trim() ?? "";
 
   if (title.length < 2 || title.length > 150) {
-    return { response: null, error: "Informe um titulo valido para o HLTB.", statusCode: 400 };
+    return { response: null, error: serverText(getRequestLanguage(req), "invalidHltbTitle"), statusCode: 400 };
   }
 
   const result = await hltbService.search(title, { modifier: SearchModifier.HIDE_DLC });
 
   if (!result.success) {
-    return { response: null, error: "Não foi possivel consultar o HowLongToBeat.", statusCode: 502 };
+    return { response: null, error: serverText(getRequestLanguage(req), "hltbFailed"), statusCode: 502 };
   }
 
   const items = result.data.slice(0, 10).map((item) => ({
@@ -443,7 +444,7 @@ async function fetchPublicFeed(service: "goodreads" | "letterboxd" | "myanimelis
   });
 
   if (response.status === 404) {
-    return { response: null, error: "Não encontramos esse perfil ou ele é privado.", statusCode: 404 };
+    return { response: null, error: serverText(getRequestLanguage(req), "profileNotFoundOrPrivate"), statusCode: 404 };
   }
 
   return { response, error: "", statusCode: response.status };
@@ -524,7 +525,7 @@ async function fetchYoutube(req: ApiRequest, endpoint: string): Promise<ProxyFet
   const videoId = url.searchParams.get("videoId")?.trim() ?? "";
 
   if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
-    return { response: null, error: "Link do YouTube inválido.", statusCode: 400 };
+    return { response: null, error: serverText(getRequestLanguage(req), "invalidYoutubeLink"), statusCode: 400 };
   }
 
   const metadataUrl = new URL("https://www.youtube.com/oembed");
@@ -603,6 +604,8 @@ function isAbortError(error: unknown) {
 }
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
+  const language = getRequestLanguage(req);
+
   try {
     setCorsHeaders(res);
 
@@ -614,19 +617,19 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
     const clients = getSupabaseServerClients();
     if (!clients) {
-      sendJson(res, 503, { ok: false, message: "Serviço de catálogo indisponível." });
+      sendJson(res, 503, { ok: false, message: serverText(language, "catalogUnavailable") });
       return;
     }
 
     const user = await authenticateRequest(req, clients);
     if (!user) {
-      sendJson(res, 401, { ok: false, message: "Entre na sua conta para consultar o catálogo." });
+      sendJson(res, 401, { ok: false, message: serverText(language, "catalogSignIn") });
       return;
     }
 
     if (!isWithinRateLimit(req, user.id)) {
       res.setHeader("Retry-After", "60");
-      sendJson(res, 429, { ok: false, message: "Muitas consultas ao catálogo. Tente novamente em instantes." });
+      sendJson(res, 429, { ok: false, message: serverText(language, "catalogRateLimited") });
       return;
     }
 
@@ -638,7 +641,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }
 
     if (!isCatalogProxyService(service)) {
-      sendJson(res, 400, { ok: false, message: "Serviço de catálogo inválido." });
+      sendJson(res, 400, { ok: false, message: serverText(language, "catalogInvalidService") });
       return;
     }
 
@@ -691,9 +694,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     console.error("[catalog-proxy]", error);
     sendJson(res, isAbortError(error) ? 504 : 500, {
       ok: false,
-      message: isAbortError(error)
-        ? "O servico de catálogo demorou demais para responder."
-        : error instanceof Error ? error.message : "Erro ao consultar catálogo.",
+      message: serverText(language, isAbortError(error) ? "catalogTimeout" : "catalogError"),
     });
   }
 }

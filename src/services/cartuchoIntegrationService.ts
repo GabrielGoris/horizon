@@ -1,7 +1,7 @@
 import { Capacitor, CapacitorHttp } from "@capacitor/core";
 import type { Session } from "@supabase/supabase-js";
 import { getApiUrl } from "./apiUrl";
-import { t } from "../i18n/index.ts";
+import { getLanguage, t } from "../i18n/index.ts";
 
 export type CartuchoConnection = {
   connected_at: string;
@@ -14,6 +14,7 @@ type ApiResp<T> = T & { ok: boolean; message?: string };
 
 async function requestCartuchoApi<T>(session: Session, init?: RequestInit) {
   const headers: Record<string, string> = {
+    "Accept-Language": getLanguage(),
     Authorization: `Bearer ${session.access_token}`,
   };
   new Headers(init?.headers).forEach((v, k) => {

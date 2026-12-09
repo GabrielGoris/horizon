@@ -1,7 +1,9 @@
 import type { ServerResponse } from "node:http";
 import type { ApiRequest } from "./http.js";
 import { sendJson } from "./http.js";
-import { isPushMessagingConfigured, sendPushMessage } from "./pushNotifications.js";
+import { serverText, type ServerLanguage } from "./i18n.js";
+import { loadPushDevices, sendLocalizedPush, type PushDevice } from "./pushDelivery.js";
+import { isPushMessagingConfigured } from "./pushNotifications.js";
 import { getSupabaseServerClients } from "./supabaseAdmin.js";
 
 type ReminderCandidate = {
@@ -18,11 +20,6 @@ type WishlistCandidate = {
   wishlist_added_at: string;
 };
 
-type PushDevice = {
-  token: string;
-  user_id: string;
-};
-
 const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1_000;
 
 function isAuthorizedCronRequest(req: ApiRequest) {
@@ -30,11 +27,11 @@ function isAuthorizedCronRequest(req: ApiRequest) {
   return Boolean(secret) && req.headers.authorization === `Bearer ${secret}`;
 }
 
-function buildReminderBody(item: ReminderCandidate) {
+function buildReminderBody(item: ReminderCandidate, language: ServerLanguage) {
   const itemCount = Number(item.item_count);
-  if (itemCount <= 1) return `Como está o andamento de “${item.title}”?`;
+  if (itemCount <= 1) return serverText(language, "weeklyOne", { title: item.title });
 
-  return `Você tem ${itemCount} obras em andamento. Como está “${item.title}”?`;
+  return serverText(language, "weeklyMany", { count: itemCount, title: item.title });
 }
 
 function getWeekStart() {
@@ -144,30 +141,27 @@ export async function pushWeeklyReminders(req: ApiRequest, res: ServerResponse) 
     ...reminders.map((item) => item.user_id),
     ...wishlistByUser.keys(),
   ])];
-  const { data: devices, error: devicesError } = await clients.adminClient
-    .from("push_devices")
-    .select("token, user_id")
-    .in("user_id", userIds);
+  let devices: PushDevice[];
 
-  if (devicesError) {
-    console.error("[push-weekly-reminders] Failed to load devices:", devicesError.message);
+  try {
+    devices = await loadPushDevices(clients.adminClient, userIds);
+  } catch (error) {
+    console.error("[push-weekly-reminders] Failed to load devices:", error);
     sendJson(res, 500, { ok: false, message: "Não foi possível consultar os dispositivos." });
     return;
   }
 
-  const tokensByUser = new Map<string, string[]>();
-  for (const device of (devices ?? []) as PushDevice[]) {
-    const tokens = tokensByUser.get(device.user_id) ?? [];
-    tokens.push(device.token);
-    tokensByUser.set(device.user_id, tokens);
+  const devicesByUser = new Map<string, PushDevice[]>();
+  for (const device of devices) {
+    devicesByUser.set(device.user_id, [...(devicesByUser.get(device.user_id) ?? []), device]);
   }
 
   const invalidTokens: string[] = [];
   let sent = 0;
 
   for (const item of reminders) {
-    const tokens = tokensByUser.get(item.user_id) ?? [];
-    if (tokens.length === 0) continue;
+    const userDevices = devicesByUser.get(item.user_id) ?? [];
+    if (userDevices.length === 0) continue;
 
     const { data: delivery, error: deliveryError } = await clients.adminClient
       .from("notification_deliveries")
@@ -186,21 +180,21 @@ export async function pushWeeklyReminders(req: ApiRequest, res: ServerResponse) 
 
     if (!delivery) continue;
 
-    const result = await sendPushMessage(tokens, {
-      body: buildReminderBody(item),
+    const result = await sendLocalizedPush(userDevices, (language) => ({
+      body: buildReminderBody(item, language),
       channelId: "horizon_library",
       route: Number(item.item_count) === 1 ? `/dossier/${item.media_id}` : "/",
       tag: `weekly-progress-${item.user_id}`,
-      title: "Seu acervo está chamando",
-    });
+      title: serverText(language, "weeklyTitle"),
+    }));
 
     invalidTokens.push(...result.invalidTokens);
     sent += result.sentCount;
   }
 
   for (const [userId, items] of wishlistByUser) {
-    const tokens = tokensByUser.get(userId) ?? [];
-    if (tokens.length === 0) continue;
+    const userDevices = devicesByUser.get(userId) ?? [];
+    if (userDevices.length === 0) continue;
 
     for (const item of items) {
       const { data: delivery, error: deliveryError } = await clients.adminClient
@@ -220,13 +214,13 @@ export async function pushWeeklyReminders(req: ApiRequest, res: ServerResponse) 
 
       if (!delivery) continue;
 
-      const result = await sendPushMessage(tokens, {
-        body: `${item.title} está na sua wishlist há mais de seis meses. Ainda faz sentido para você?`,
+      const result = await sendLocalizedPush(userDevices, (language) => ({
+        body: serverText(language, "wishlistBody", { title: item.title }),
         channelId: "horizon_library",
         route: `/dossier/${item.media_id}`,
         tag: `wishlist-stale-${item.media_id}`,
-        title: "Uma escolha pendente",
-      });
+        title: serverText(language, "wishlistTitle"),
+      }));
 
       invalidTokens.push(...result.invalidTokens);
       sent += result.sentCount;

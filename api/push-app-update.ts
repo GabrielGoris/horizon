@@ -1,6 +1,7 @@
 import type { ServerResponse } from "node:http";
 import type { ApiRequest } from "../server/http.js";
 import { readJsonBody, sendJson } from "../server/http.js";
+import { serverText } from "../server/i18n.js";
 import { sendGlobalPushOnce } from "../server/pushDelivery.js";
 import { isPushMessagingConfigured } from "../server/pushNotifications.js";
 import { getSupabaseServerClients } from "../server/supabaseAdmin.js";
@@ -42,13 +43,13 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
     const result = await sendGlobalPushOnce(clients.adminClient, {
       kind: `app_update:${version}`,
       periodStart: "2000-01-01",
-    }, {
-      body: `A versÃ£o ${version} está pronta para baixar.`,
+    }, (language) => ({
+      body: serverText(language, "appUpdateBody", { version }),
       channelId: "horizon_library",
       route: "/",
       tag: `app-update-${version}`,
-      title: "Atualização do Horizon",
-    });
+      title: serverText(language, "appUpdateTitle"),
+    }));
 
     sendJson(res, 200, { ok: true, sent: result.sentCount });
   } catch (error) {
